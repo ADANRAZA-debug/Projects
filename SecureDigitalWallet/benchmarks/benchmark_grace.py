@@ -13,7 +13,6 @@ from urllib.parse import quote
 
 import cv2
 import numpy as np
-import onnxruntime as ort
 import torch
 from PIL import Image, ImageOps
 
@@ -85,6 +84,7 @@ def score_percent(logit):
 
 class CudaScorer:
     def __init__(self, path):
+        import onnxruntime as ort
         from numba import cuda
 
         if not torch.cuda.is_available() or "CUDAExecutionProvider" not in ort.get_available_providers():
@@ -147,6 +147,8 @@ class CudaScorer:
 
 
 def benchmark(cache, device, output):
+    import onnxruntime as ort
+
     url = f"https://huggingface.co/{MODEL}/resolve/{REVISION}/v2_full_ffpp/grace_student.onnx"
     model = verified_file(cache / "grace_student.onnx", url, ONNX_SHA256)
     yunet_url = (f"https://media.githubusercontent.com/media/opencv/opencv_zoo/{YUNET_REVISION}"

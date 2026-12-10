@@ -102,6 +102,22 @@ We tested the GRACE v2 EfficientNet-B0 student against the original ViT and Deep
 
 GRACE flagged 45 of 48 swaps overall while falsely flagging 20 of 48 genuine images. DeepGuard flagged 34 of 48 swaps and falsely flagged 6 genuine images. GRACE remains an experimental benchmark due to the still-photo false alarms. The verified Colab evidence in this report is for the existing ViT path. The GRACE notebook is prepared for a separate CUDA run with ONNX Runtime's CUDA provider, a custom pixel normalization kernel, and CPU–GPU pixel and model score comparisons. [Per-image comparison](../benchmarks/grace_fresh_comparison_cpu.json) · [CUDA notebook](../kaggle/grace_cuda_comparison.ipynb)
 
+### Comparing a candidate with a known original
+
+This CPU experiment checks whether a qualifying candidate keeps the face in a trusted source photo. The existing 60% pHash filter runs first. YuNet locates and aligns the largest face in each image and SFace measures cosine similarity between the two face representations in memory. Low similarity sends the pair to manual review. The report saves scores, digests and decisions. Its use requires a trusted original of the same image, since an unrelated genuine photo of someone else can also produce low face similarity. [OpenCV models and published threshold](https://docs.opencv.org/4.x/d0/dd4/tutorial_dnn_face.html)
+
+On the first 48 known-original pairs, the published 0.363 cosine threshold flagged 41 swaps. We tested an exploratory 0.50 threshold from a 0.05-spaced grid, favoring higher recall with zero false alarms among qualifying genuine edits on these development pairs. At 0.50, it flagged 46 of 48 swaps and none of the 48 ordinary edits. It flagged none of the 47 heavier edits that reached the face check. One heavier edit fell below the pHash cutoff. The 0.50 threshold was fixed before scoring the second RTFS sample. [Development results](../benchmarks/reference_face_swap_cpu.json)
+
+The second RTFS sample uses 16 new original clips, with eight InsightFace and eight UniFace swaps. No original video IDs or image digests overlap with the first sample. The side-by-side test uses the same 16 swaps and 32 genuine edits, with one ordinary and one heavy edit per original. All 48 candidates qualified under the wallet's pHash rule.
+
+| CPU test on the 48 holdout candidates | Correct | Swaps sent to review | Genuine edits sent to review |
+|---|---:|---:|---:|
+| GRACE, 68.836% cutoff | 30/48 (62.50%) | 13/16 | 15/32 |
+| SFace with original, published 0.363 cutoff | 42/48 (87.50%) | 10/16 | 0/32 |
+| SFace with original, calibrated 0.50 cutoff | 48/48 (100.00%) | 16/16 | 0/32 |
+
+The reference test scored two edited versions of each of 16 originals, so the 48 outcomes share 16 source clips. The result applies to this known-original workflow and small holdout. The experiment used CPU and runs outside the deployed wallet. [Holdout selection](../benchmarks/rtfs_reference_holdout.json) · [Per-image comparison](../benchmarks/grace_rtfs_holdout_cpu.json)
+
 ## Forensics and handoff
 
 Matched images are digest-checked before parsing EXIF after classifier results are imported. The report carries source IDs, collection timestamps, evidence SHA-256, pHash match and model results, missing or inconsistent metadata flags, GPS presence, image thumbnails and related audit links. Coordinates stay out of the report. The consent action is bound to a reviewed PDF digest and records a simulated handoff. It provides the official complaint-channel link. [NCCIA complaint portal](https://complaint.nccia.gov.pk/)
