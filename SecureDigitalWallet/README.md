@@ -68,6 +68,16 @@ python -m benchmarks.benchmark_face_swaps --html artifacts/face_swap_live.html -
 
 For a CUDA rerun on an NVIDIA Colab runtime, run the notebook's dependency and CUDA setup cells, upload `benchmarks/benchmark_face_swaps.py` into the notebook working directory, then run **Optional paired face-swap test**. It uses the wallet's CUDA kernel and writes separate GPU results. In the wallet, scores within five percentage points of the selected cutoff carry a manual-review notice in both the dashboard and evidence PDF.
 
+### DeepGuard face-swap jobs
+
+Choose **Face swaps (DeepGuard B4)** in the Evidence tab before exporting a GPU job. Open [the face-swap comparison notebook](kaggle/face_swap_comparison.ipynb) with a Colab NVIDIA runtime. Run the setup cells, then either run the public paired comparison or upload the wallet export as `gpu_job.zip` and run the optional wallet export cell. Import the results into the original job ID. The General image classifier setting uses the original ViT notebook.
+
+DeepGuard scores two RGB views of each image, the full image and a crop around its largest detected face. Both views must reach the selected cutoff to flag a face swap. When their decisions differ, review the case manually. The report identifies images where face detection could not produce a crop. [Model checkpoint](https://huggingface.co/Sowaiba01/deepguard-ai/tree/d2527973ab262a4db398c6f1ff86a2a0f9b84747)
+
+### GRACE comparison
+
+The GRACE benchmark scores 48 still photos and 48 still frames from RTFS-10K. Each set has 24 genuine images and 24 face swaps. GRACE improved both recall and false alarms on RTFS compared with the wallet's two tested classifiers. On the still photos it falsely flagged 16 genuine images. GRACE is available in the evaluation notebook while the wallet retains its existing detector choices. The recorded comparison used CPU inference. [Accuracy, false alarms, and methods](docs/TECHNICAL_REPORT.md#grace-on-fresh-images) · [Per-image CPU results](benchmarks/grace_fresh_comparison_cpu.json) · [Colab CUDA notebook](kaggle/grace_cuda_comparison.ipynb)
+
 The script-generated ZIP is bound to the isolated demo database. To import that exact ZIP's results via the UI, point `DATABASE_PATH` to `artifacts/demo/wallet.db` and `PRIVATE_EVIDENCE_DIR` to `artifacts/demo/private` before starting FastAPI, then use the disposable account stored locally in `artifacts/demo/demo_login.json`. Do not include that file, the demo database, or the private folder in a submission.
 
 [Technical report](docs/TECHNICAL_REPORT.md) · [Dataset](datasets/README.md) · [MPI measurements](benchmarks/mpi_benchmark_results.csv) · [CUDA measurements](benchmarks/cuda_benchmark_results.csv) · [Synthetic evidence PDF](artifacts/demo/evidence-final.pdf)

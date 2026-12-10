@@ -1,0 +1,545 @@
+{
+  "device": "cpu",
+  "torch": "2.15.0+cpu",
+  "opencv": "5.1.0",
+  "threshold_percent": 50.0,
+  "rows": [
+    {
+      "dataset": "original",
+      "file": "real_00000.jpg",
+      "sha256": "ee7d2146d18103deb225725acf7fe75593ce35fa2349fc611c1d9a49bbcf0953",
+      "truth": "genuine",
+      "old_score": 15.19,
+      "new_score": 2.46,
+      "new_view_scores": [
+        2.46,
+        47.11
+      ],
+      "view_disagreement": false,
+      "old_verdict": "TN",
+      "new_verdict": "TN"
+    },
+    {
+      "dataset": "original",
+      "file": "fake_00000.jpg",
+      "sha256": "c69d7dc0e14fbb4cde40647c31480a09f233fbefd077bcc00963f7a3832335f5",
+      "truth": "face swap",
+      "old_score": 1.49,
+      "new_score": 99.99,
+      "new_view_scores": [
+        99.99,
+        100.0
+      ],
+      "view_disagreement": false,
+      "old_verdict": "FN",
+      "new_verdict": "TP"
+    },
+    {
+      "dataset": "original",
+      "file": "real_00500.jpg",
+      "sha256": "550b068dd049275ce14e5dea73c73d4870951f608e80daaacce4eb89f7d547d8",
+      "truth": "genuine",
+      "old_score": 99.72,
+      "new_score": 0.05,
+      "new_view_scores": [
+        0.05,
+        0.1
+      ],
+      "view_disagreement": false,
+      "old_verdict": "FP",
+      "new_verdict": "TN"
+    },
+    {
+      "dataset": "original",
+      "file": "fake_00500.jpg",
+      "sha256": "0bea333757b8926dd8be3ef03adb97c7b237470b1318f8cfd946cd51c3f7c1c9",
+      "truth": "face swap",
+      "old_score": 4.32,
+      "new_score": 99.96,
+      "new_view_scores": [
+        99.96,
+        99.99
+      ],
+      "view_disagreement": false,
+      "old_verdict": "FN",
+      "new_verdict": "TP"
+    },
+    {
+      "dataset": "original",
+      "file": "real_01000.jpg",
+      "sha256": "501daeeffbd3ff94e8d7e84edff007abbf15882f8a921ddffb6847ca8fef1e94",
+      "truth": "genuine",
+      "old_score": 69.9,
+      "new_score": 0.06,
+      "new_view_scores": [
+        0.06,
+        3.58
+      ],
+      "view_disagreement": false,
+      "old_verdict": "FP",
+      "new_verdict": "TN"
+    },
+    {
+      "dataset": "original",
+      "file": "fake_01000.jpg",
+      "sha256": "31b1c6c3c41a742aa3e1931b9d9eef0d735ba5c157628030c83c323d42c39aa5",
+      "truth": "face swap",
+      "old_score": 10.52,
+      "new_score": 95.85,
+      "new_view_scores": [
+        95.85,
+        99.96
+      ],
+      "view_disagreement": false,
+      "old_verdict": "FN",
+      "new_verdict": "TP"
+    },
+    {
+      "dataset": "original",
+      "file": "real_01500.jpg",
+      "sha256": "8fc701e6f57366338f754bf1035463f641d23766c967a604146366c3265be200",
+      "truth": "genuine",
+      "old_score": 99.89,
+      "new_score": 0.06,
+      "new_view_scores": [
+        0.06,
+        0.1
+      ],
+      "view_disagreement": false,
+      "old_verdict": "FP",
+      "new_verdict": "TN"
+    },
+    {
+      "dataset": "original",
+      "file": "fake_01500.jpg",
+      "sha256": "be8eee34fb87ae8a9d15f66e296933bc8c456fa3e531e343da25ce0361c4d099",
+      "truth": "face swap",
+      "old_score": 99.79,
+      "new_score": 100.0,
+      "new_view_scores": [
+        100.0,
+        100.0
+      ],
+      "view_disagreement": false,
+      "old_verdict": "TP",
+      "new_verdict": "TP"
+    },
+    {
+      "dataset": "original",
+      "file": "real_02000.jpg",
+      "sha256": "5ffa024ef9a9e867f8ae5ae4ce1b7270de16d02d271f4fc5bfdce2a414e2db7e",
+      "truth": "genuine",
+      "old_score": 0.71,
+      "new_score": 1.17,
+      "new_view_scores": [
+        1.17,
+        31.91
+      ],
+      "view_disagreement": false,
+      "old_verdict": "TN",
+      "new_verdict": "TN"
+    },
+    {
+      "dataset": "original",
+      "file": "fake_02000.jpg",
+      "sha256": "b95429790182393b41c0b0013d51cfd8c974dcf95a3443968b3b8a7d7474a427",
+      "truth": "face swap",
+      "old_score": 1.24,
+      "new_score": 99.97,
+      "new_view_scores": [
+        99.97,
+        100.0
+      ],
+      "view_disagreement": false,
+      "old_verdict": "FN",
+      "new_verdict": "TP"
+    },
+    {
+      "dataset": "original",
+      "file": "real_02500.jpg",
+      "sha256": "d952000f4738a7c45543f35138299430324492a2ffc10653375a3f9cb262ab09",
+      "truth": "genuine",
+      "old_score": 74.74,
+      "new_score": 1.97,
+      "new_view_scores": [
+        1.97,
+        76.33
+      ],
+      "view_disagreement": true,
+      "old_verdict": "FP",
+      "new_verdict": "TN"
+    },
+    {
+      "dataset": "original",
+      "file": "fake_02500.jpg",
+      "sha256": "51b0ad7663b5c9eee94b516f9e7a3b101c9f06a6572ec2db50067094c07530c0",
+      "truth": "face swap",
+      "old_score": 81.86,
+      "new_score": 100.0,
+      "new_view_scores": [
+        100.0,
+        100.0
+      ],
+      "view_disagreement": false,
+      "old_verdict": "TP",
+      "new_verdict": "TP"
+    },
+    {
+      "dataset": "original",
+      "file": "real_03000.jpg",
+      "sha256": "4b6b458b1881fb643115c8ef1d98ff3ba6d39c5342a6eb915fc8fa164a98a10c",
+      "truth": "genuine",
+      "old_score": 24.64,
+      "new_score": 0.34,
+      "new_view_scores": [
+        0.34,
+        50.53
+      ],
+      "view_disagreement": true,
+      "old_verdict": "TN",
+      "new_verdict": "TN"
+    },
+    {
+      "dataset": "original",
+      "file": "fake_03000.jpg",
+      "sha256": "7a090092cfbd90b01d5671c33c8af5b4d0d53cf6d457a66b9b88b2a93010a797",
+      "truth": "face swap",
+      "old_score": 0.54,
+      "new_score": 98.71,
+      "new_view_scores": [
+        98.71,
+        100.0
+      ],
+      "view_disagreement": false,
+      "old_verdict": "FN",
+      "new_verdict": "TP"
+    },
+    {
+      "dataset": "original",
+      "file": "real_03500.jpg",
+      "sha256": "a1de4b2c87366e2fa85e64de884bbf5034bbf3b14ade310e8d081611ce9a3dac",
+      "truth": "genuine",
+      "old_score": 99.61,
+      "new_score": 2.67,
+      "new_view_scores": [
+        2.67,
+        13.91
+      ],
+      "view_disagreement": false,
+      "old_verdict": "FP",
+      "new_verdict": "TN"
+    },
+    {
+      "dataset": "original",
+      "file": "fake_03500.jpg",
+      "sha256": "0aec4b5911ee722c4c0813c7145d120811ccad5500491ed004702dac3f9accfc",
+      "truth": "face swap",
+      "old_score": 99.88,
+      "new_score": 99.99,
+      "new_view_scores": [
+        99.99,
+        100.0
+      ],
+      "view_disagreement": false,
+      "old_verdict": "TP",
+      "new_verdict": "TP"
+    },
+    {
+      "dataset": "independent",
+      "file": "real_00000.jpg",
+      "sha256": "4661b870b566cf13bc42311947419f0ee76d7eca074bcfae5eb9c32891e9070a",
+      "truth": "genuine",
+      "old_score": 1.11,
+      "new_score": 69.54,
+      "new_view_scores": [
+        69.54,
+        99.92
+      ],
+      "view_disagreement": false,
+      "old_verdict": "TN",
+      "new_verdict": "FP"
+    },
+    {
+      "dataset": "independent",
+      "file": "real_00001.jpg",
+      "sha256": "d509d2da7dfe24cd09abc5f95f92ff96dc846f9a8454123ac6cea3f1702286e8",
+      "truth": "genuine",
+      "old_score": 1.45,
+      "new_score": 0.51,
+      "new_view_scores": [
+        0.51,
+        7.02
+      ],
+      "view_disagreement": false,
+      "old_verdict": "TN",
+      "new_verdict": "TN"
+    },
+    {
+      "dataset": "independent",
+      "file": "real_00002.jpg",
+      "sha256": "a76edb488ce8e9030c9041c449c343b4712d93d8425841280c178ad77da2084f",
+      "truth": "genuine",
+      "old_score": 2.23,
+      "new_score": 0.07,
+      "new_view_scores": [
+        0.07,
+        99.98
+      ],
+      "view_disagreement": true,
+      "old_verdict": "TN",
+      "new_verdict": "TN"
+    },
+    {
+      "dataset": "independent",
+      "file": "real_00003.jpg",
+      "sha256": "7b765b57cc8db539bbfa9d57481c115088d3800ccef19ce56c5d1877cf4980d0",
+      "truth": "genuine",
+      "old_score": 0.16,
+      "new_score": 0.26,
+      "new_view_scores": [
+        0.26,
+        99.99
+      ],
+      "view_disagreement": true,
+      "old_verdict": "TN",
+      "new_verdict": "TN"
+    },
+    {
+      "dataset": "independent",
+      "file": "real_00004.jpg",
+      "sha256": "3564858c0a9808ad309d73ce379322065780170b0400d053bc9be9a51e0076b4",
+      "truth": "genuine",
+      "old_score": 34.46,
+      "new_score": 36.03,
+      "new_view_scores": [
+        36.03,
+        99.43
+      ],
+      "view_disagreement": true,
+      "old_verdict": "TN",
+      "new_verdict": "TN"
+    },
+    {
+      "dataset": "independent",
+      "file": "real_00005.jpg",
+      "sha256": "57d36bff2e061913f8c7e234b47876babb3f65a8710dd5a51b3bea3e710655d9",
+      "truth": "genuine",
+      "old_score": 0.05,
+      "new_score": 91.48,
+      "new_view_scores": [
+        91.48,
+        100.0
+      ],
+      "view_disagreement": false,
+      "old_verdict": "TN",
+      "new_verdict": "FP"
+    },
+    {
+      "dataset": "independent",
+      "file": "real_00006.jpg",
+      "sha256": "748b51214e9b7cd27f033a618d2776d0a8ded0f7e4e0a9dabce4b681317d31df",
+      "truth": "genuine",
+      "old_score": 0.92,
+      "new_score": 11.46,
+      "new_view_scores": [
+        11.46,
+        99.78
+      ],
+      "view_disagreement": true,
+      "old_verdict": "TN",
+      "new_verdict": "TN"
+    },
+    {
+      "dataset": "independent",
+      "file": "real_00007.jpg",
+      "sha256": "1c526f7e9a6d32e1d7c9f81352b5360f42c454861b15bdbad91a697139d6d032",
+      "truth": "genuine",
+      "old_score": 9.08,
+      "new_score": 3.62,
+      "new_view_scores": [
+        3.62,
+        100.0
+      ],
+      "view_disagreement": true,
+      "old_verdict": "TN",
+      "new_verdict": "TN"
+    },
+    {
+      "dataset": "independent",
+      "file": "fake_00000.jpg",
+      "sha256": "85ec7e68b135ebe39061e70a737b65fa288686bf9498857597c377f0add33616",
+      "truth": "face swap",
+      "old_score": 0.24,
+      "new_score": 5.85,
+      "new_view_scores": [
+        5.85,
+        100.0
+      ],
+      "view_disagreement": true,
+      "old_verdict": "FN",
+      "new_verdict": "FN"
+    },
+    {
+      "dataset": "independent",
+      "file": "fake_00001.jpg",
+      "sha256": "bbffabddba0d2eb19163f1b07c1dc8d436837fab2489a5d31b4cef1269175a2f",
+      "truth": "face swap",
+      "old_score": 32.96,
+      "new_score": 32.08,
+      "new_view_scores": [
+        32.08,
+        73.29
+      ],
+      "view_disagreement": true,
+      "old_verdict": "FN",
+      "new_verdict": "FN"
+    },
+    {
+      "dataset": "independent",
+      "file": "fake_00002.jpg",
+      "sha256": "a017df00f57a04f1f94c0108291739129235b361598f619a8879ec06c5ce516f",
+      "truth": "face swap",
+      "old_score": 1.59,
+      "new_score": 11.08,
+      "new_view_scores": [
+        11.08,
+        99.62
+      ],
+      "view_disagreement": true,
+      "old_verdict": "FN",
+      "new_verdict": "FN"
+    },
+    {
+      "dataset": "independent",
+      "file": "fake_00003.jpg",
+      "sha256": "76d2960c0967067c00d6b76be77b3392b6e9ebcfd6a5ea0586c5e8645dc4d8fa",
+      "truth": "face swap",
+      "old_score": 0.67,
+      "new_score": 20.73,
+      "new_view_scores": [
+        20.73,
+        99.7
+      ],
+      "view_disagreement": true,
+      "old_verdict": "FN",
+      "new_verdict": "FN"
+    },
+    {
+      "dataset": "independent",
+      "file": "fake_00004.jpg",
+      "sha256": "f0a766774f7ed16f7db31b6f45ac07b23fe79b943d071706635650e9f3164642",
+      "truth": "face swap",
+      "old_score": 0.19,
+      "new_score": 21.44,
+      "new_view_scores": [
+        21.44,
+        99.91
+      ],
+      "view_disagreement": true,
+      "old_verdict": "FN",
+      "new_verdict": "FN"
+    },
+    {
+      "dataset": "independent",
+      "file": "fake_00005.jpg",
+      "sha256": "833b4bc0117e2d06101d0de6bd6b176b547ce153b29ffcb7348a02bd5d5dfc4c",
+      "truth": "face swap",
+      "old_score": 0.33,
+      "new_score": 50.48,
+      "new_view_scores": [
+        50.48,
+        100.0
+      ],
+      "view_disagreement": false,
+      "old_verdict": "FN",
+      "new_verdict": "TP"
+    },
+    {
+      "dataset": "independent",
+      "file": "fake_00006.jpg",
+      "sha256": "e927f58063e927c1dd73a5e21c42b593a28114dd61810422ad0934b6c2f53748",
+      "truth": "face swap",
+      "old_score": 0.06,
+      "new_score": 68.92,
+      "new_view_scores": [
+        68.92,
+        99.98
+      ],
+      "view_disagreement": false,
+      "old_verdict": "FN",
+      "new_verdict": "TP"
+    },
+    {
+      "dataset": "independent",
+      "file": "fake_00007.jpg",
+      "sha256": "3ce4d6c2660497b902bde5867ba972ce66df6b739f095b5d03c0b476b0d9086e",
+      "truth": "face swap",
+      "old_score": 0.13,
+      "new_score": 85.15,
+      "new_view_scores": [
+        85.15,
+        99.9
+      ],
+      "view_disagreement": false,
+      "old_verdict": "FN",
+      "new_verdict": "TP"
+    }
+  ],
+  "baseline": {
+    "model": "dima806/deepfake_vs_real_image_detection",
+    "revision": "29e4cf9efc543845610045f6ba7e88e5cf9d9301"
+  },
+  "replacement": {
+    "model": "Sowaiba01/deepguard-ai",
+    "revision": "d2527973ab262a4db398c6f1ff86a2a0f9b84747",
+    "weights_sha256": "2ab7bf75ef6ca81ecf2ca6b8d9c4f9349fbe4b083d0829f3edfa243b916e59b3"
+  },
+  "datasets": {
+    "original": [
+      "Sowaiba01/Deepfake",
+      "d8b189507fc026b3e0c794a06c318cb13d0c8743"
+    ],
+    "independent": [
+      "OpenRL/DeepFakeFace",
+      "eb2a54fbf2567790bd3dc61d09fdaade6bb6c31c"
+    ]
+  },
+  "summary": {
+    "original": {
+      "old_verdict": {
+        "TP": 3,
+        "TN": 3,
+        "FP": 5,
+        "FN": 5,
+        "abstained_swap": 0,
+        "abstained_genuine": 0
+      },
+      "new_verdict": {
+        "TP": 8,
+        "TN": 8,
+        "FP": 0,
+        "FN": 0,
+        "abstained_swap": 0,
+        "abstained_genuine": 0
+      }
+    },
+    "independent": {
+      "old_verdict": {
+        "TP": 0,
+        "TN": 8,
+        "FP": 0,
+        "FN": 8,
+        "abstained_swap": 0,
+        "abstained_genuine": 0
+      },
+      "new_verdict": {
+        "TP": 3,
+        "TN": 6,
+        "FP": 2,
+        "FN": 5,
+        "abstained_swap": 0,
+        "abstained_genuine": 0
+      }
+    }
+  }
+}

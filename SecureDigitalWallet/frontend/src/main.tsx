@@ -60,6 +60,7 @@ function App() {
   const [scan, setScan] = useState<ScanDetail>();
   const [review, setReview] = useState<Review>();
   const [jobId, setJobId] = useState("");
+  const [detector, setDetector] = useState("general");
   const [report, setReport] = useState<Report>();
   const [downloaded, setDownloaded] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -203,8 +204,8 @@ function App() {
       <Panel title="Candidate analysis" icon={<Cpu size={20}/>}><p><strong>{review.outcome}</strong> · {review.image.filename}</p>
         <div className="checks"><span className="tag">{review.gpu_state}</span>{review.threshold !== null && <span className="tag">Threshold {review.threshold}%</span>}<span className="tag">Integrity {review.image.integrity}</span></div>
         {review.threshold !== null && <p className="hint">Genuine photos can score high and face swaps can score low. Review the source and other evidence before drawing a conclusion.</p>}
-        {!!review.candidates.length && <><p className="hint">Export saves candidate files to your device. Upload only images you have permission to process in the GPU service.</p><div className="actions"><button disabled={!!busy} onClick={() => void work("Packaging authorized candidates", async () => {
-          const response = await request("/gpu-jobs/export", token, { method: "POST", body: JSON.stringify({scan_id: scan.scan.id}) });
+        {!!review.candidates.length && <><p className="hint">Export saves candidate files to your device. Upload only images you have permission to process in the GPU service.</p><div className="actions"><label>Detector <select value={detector} onChange={event => setDetector(event.target.value)}><option value="face_swap">Face swaps (DeepGuard B4)</option><option value="general">General image classifier (ViT)</option></select></label><button disabled={!!busy} onClick={() => void work("Packaging authorized candidates", async () => {
+          const response = await request("/gpu-jobs/export", token, { method: "POST", body: JSON.stringify({scan_id: scan.scan.id, detector}) });
           const id = response.headers.get("X-GPU-Job-Id") || "";
           setJobId(id); sessionStorage.setItem("sdwJob-" + scan.scan.id, id); download(await response.blob(), "gpu_job.zip");
         })}>Export GPU job</button></div>

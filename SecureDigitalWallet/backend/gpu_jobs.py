@@ -6,6 +6,7 @@ import uuid
 import zipfile
 from datetime import datetime, timezone
 from pathlib import PurePosixPath
+from typing import Literal
 from cryptography.exceptions import InvalidTag
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
@@ -16,17 +17,19 @@ from backend.audit import append_audit_record
 from backend.auth import get_current_user
 from backend.database import db_session
 from backend.fingerprint import compute_sha256
+from forensic_engine.detector_spec import FACE_SWAP_MODEL, FACE_SWAP_REVISION, LEGACY_MODEL
 from mpi_engine.sources import resolve_candidate
 
 
 router = APIRouter(prefix="/api/gpu-jobs", tags=["gpu-jobs"])
-MODEL_NAME = "dima806/deepfake_vs_real_image_detection"
+MODEL_NAME = LEGACY_MODEL
 RESULTS_MEMBER = "gpu_results/results.json"
 MAX_RESULTS_BYTES = 2 * 1024 * 1024
 
 
 class ExportJobRequest(BaseModel):
     scan_id: str
+    detector: Literal["general", "face_swap"] = "general"
 
 
 @router.post("/export")
@@ -48,6 +51,8 @@ def export_gpu_job(req: ExportJobRequest, current_user: dict = Depends(get_curre
     job_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
     manifest = {"job_id": job_id, "scan_id": req.scan_id, "exported_at": now, "candidates": []}
+    if req.detector == "face_swap":
+        manifest.update(model_name=FACE_SWAP_MODEL, model_revision=FACE_SWAP_REVISION)
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
         for match in matches:
@@ -136,6 +141,10 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
         if not job["manifest_json"]:
             raise HTTPException(409, "Export a fresh job from a verified scan.")
         manifest = json.loads(job["manifest_json"])
+        model = manifest.get("model_name", LEGACY_MODEL)
+        revision = manifest.get("model_revision")
+        if revision is not None and result.get("model_revision") != revision:
+            raise HTTPException(400, "Results used a different classifier revision than the job.")
         expected = {candidate["candidate_id"]: candidate["sha256"] for candidate in manifest["candidates"]}
         if len(items) != len(expected):
             raise HTTPException(400, "Results must contain every exported candidate.")
@@ -147,18 +156,28 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
                 raise HTTPException(400, "Unknown, duplicate, or SHA-256 mismatched candidate.")
             score = item.get("deepfake_score")
             label = "Uncertain / Unsupported"
+            if model == FACE_SWAP_MODEL and score is None and item.get("status") == "no_supported_face":
+                label = "Uncertain / No supported face detected"
             if score is not None:
                 if not valid_score(score):
                     raise HTTPException(400, "Invalid deepfake likelihood.")
                 label = "Likely manipulated" if score >= threshold else "Not flagged"
-            if item.get("model_name") != MODEL_NAME:
+                if model == FACE_SWAP_MODEL:
+                    views = item.get("view_scores")
+                    if (not isinstance(views, list) or len(views) != 2
+                            or not all(valid_score(value) for value in views)
+                            or score != min(views)):
+                        raise HTTPException(400, "Face-swap result must include two scores agreeing with its likelihood.")
+                    if score < threshold <= max(views):
+                        label = "Uncertain / Face crop and full image disagree"
+            if item.get("model_name") != model:
                 raise HTTPException(400, "Unexpected classifier model.")
             conn.execute(
                 """UPDATE scan_matches SET deepfake_score = ?, deepfake_label = ?, deepfake_model = ?
                    WHERE id = ? AND scan_id = ?""",
-                (score, label, MODEL_NAME, candidate_id, job["scan_id"]),
+                (score, label, model, candidate_id, job["scan_id"]),
             )
-        telemetry = {key: result[key] for key in ("benchmark", "cuda", "threshold") if key in result}
+        telemetry = {key: result[key] for key in ("benchmark", "cuda", "threshold", "model_revision") if key in result}
         conn.execute("UPDATE gpu_job_details SET telemetry_json = ? WHERE job_id = ?", (json.dumps(telemetry), job_id))
         conn.execute(
             "UPDATE gpu_jobs SET status = 'completed', gpu_device = ?, completed_at = ? WHERE id = ?",

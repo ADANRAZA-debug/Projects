@@ -1,0 +1,114 @@
+[
+  {
+    "file": "real_00000.jpg",
+    "archive": "wiki.zip",
+    "member": "wiki/18/31872118_1952-10-27_2014.jpg",
+    "sha256": "4661b870b566cf13bc42311947419f0ee76d7eca074bcfae5eb9c32891e9070a",
+    "is_swap": false
+  },
+  {
+    "file": "fake_00000.jpg",
+    "archive": "insight.zip",
+    "member": "insight/18/31872118_1952-10-27_2014.jpg",
+    "sha256": "85ec7e68b135ebe39061e70a737b65fa288686bf9498857597c377f0add33616",
+    "is_swap": true
+  },
+  {
+    "file": "real_00001.jpg",
+    "archive": "wiki.zip",
+    "member": "wiki/54/22192554_1969-06-15_2010.jpg",
+    "sha256": "d509d2da7dfe24cd09abc5f95f92ff96dc846f9a8454123ac6cea3f1702286e8",
+    "is_swap": false
+  },
+  {
+    "file": "fake_00001.jpg",
+    "archive": "insight.zip",
+    "member": "insight/54/22192554_1969-06-15_2010.jpg",
+    "sha256": "bbffabddba0d2eb19163f1b07c1dc8d436837fab2489a5d31b4cef1269175a2f",
+    "is_swap": true
+  },
+  {
+    "file": "real_00002.jpg",
+    "archive": "wiki.zip",
+    "member": "wiki/06/36180306_1995-02-18_2015.jpg",
+    "sha256": "a76edb488ce8e9030c9041c449c343b4712d93d8425841280c178ad77da2084f",
+    "is_swap": false
+  },
+  {
+    "file": "fake_00002.jpg",
+    "archive": "insight.zip",
+    "member": "insight/06/36180306_1995-02-18_2015.jpg",
+    "sha256": "a017df00f57a04f1f94c0108291739129235b361598f619a8879ec06c5ce516f",
+    "is_swap": true
+  },
+  {
+    "file": "real_00003.jpg",
+    "archive": "wiki.zip",
+    "member": "wiki/49/2343249_1967-08-25_2007.jpg",
+    "sha256": "7b765b57cc8db539bbfa9d57481c115088d3800ccef19ce56c5d1877cf4980d0",
+    "is_swap": false
+  },
+  {
+    "file": "fake_00003.jpg",
+    "archive": "insight.zip",
+    "member": "insight/49/2343249_1967-08-25_2007.jpg",
+    "sha256": "76d2960c0967067c00d6b76be77b3392b6e9ebcfd6a5ea0586c5e8645dc4d8fa",
+    "is_swap": true
+  },
+  {
+    "file": "real_00004.jpg",
+    "archive": "wiki.zip",
+    "member": "wiki/44/21174544_1988-04-10_2013.jpg",
+    "sha256": "3564858c0a9808ad309d73ce379322065780170b0400d053bc9be9a51e0076b4",
+    "is_swap": false
+  },
+  {
+    "file": "fake_00004.jpg",
+    "archive": "insight.zip",
+    "member": "insight/44/21174544_1988-04-10_2013.jpg",
+    "sha256": "f0a766774f7ed16f7db31b6f45ac07b23fe79b943d071706635650e9f3164642",
+    "is_swap": true
+  },
+  {
+    "file": "real_00005.jpg",
+    "archive": "wiki.zip",
+    "member": "wiki/83/36736083_1987-04-24_2013.jpg",
+    "sha256": "57d36bff2e061913f8c7e234b47876babb3f65a8710dd5a51b3bea3e710655d9",
+    "is_swap": false
+  },
+  {
+    "file": "fake_00005.jpg",
+    "archive": "insight.zip",
+    "member": "insight/83/36736083_1987-04-24_2013.jpg",
+    "sha256": "833b4bc0117e2d06101d0de6bd6b176b547ce153b29ffcb7348a02bd5d5dfc4c",
+    "is_swap": true
+  },
+  {
+    "file": "real_00006.jpg",
+    "archive": "wiki.zip",
+    "member": "wiki/79/22564579_1931-11-08_2011.jpg",
+    "sha256": "748b51214e9b7cd27f033a618d2776d0a8ded0f7e4e0a9dabce4b681317d31df",
+    "is_swap": false
+  },
+  {
+    "file": "fake_00006.jpg",
+    "archive": "insight.zip",
+    "member": "insight/79/22564579_1931-11-08_2011.jpg",
+    "sha256": "e927f58063e927c1dd73a5e21c42b593a28114dd61810422ad0934b6c2f53748",
+    "is_swap": true
+  },
+  {
+    "file": "real_00007.jpg",
+    "archive": "wiki.zip",
+    "member": "wiki/78/409978_1940-03-08_1991.jpg",
+    "sha256": "1c526f7e9a6d32e1d7c9f81352b5360f42c454861b15bdbad91a697139d6d032",
+    "is_swap": false
+  },
+  {
+    "file": "fake_00007.jpg",
+    "archive": "insight.zip",
+    "member": "insight/78/409978_1940-03-08_1991.jpg",
+    "sha256": "3ce4d6c2660497b902bde5867ba972ce66df6b739f095b5d03c0b476b0d9086e",
+    "is_swap": true
+  }
+]

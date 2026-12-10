@@ -149,3 +149,30 @@ def test_gpu_export_import_and_security_checks():
         files={"file": ("good.zip", good_zip, "application/zip")},
     )
     assert r_dup.status_code == 409
+
+    face_export = client.post("/api/gpu-jobs/export", headers=h1,
+                              json={"scan_id": scan_id, "detector": "face_swap"})
+    assert face_export.status_code == 200
+    face_job = face_export.headers["X-GPU-Job-Id"]
+    with zipfile.ZipFile(io.BytesIO(face_export.content)) as archive:
+        face_manifest = json.loads(archive.read("gpu_job/manifest.json"))
+    assert face_manifest["model_name"] == "Sowaiba01/deepguard-ai"
+    payload.update(job_id=face_job, model_revision="unexpected")
+    payload["results"] = [
+        {"candidate_id": candidate["candidate_id"], "sha256": candidate["sha256"],
+         "deepfake_score": None, "status": "no_supported_face", "model_name": face_manifest["model_name"]}
+        for candidate in face_manifest["candidates"]
+    ]
+    face_import = f"/api/gpu-jobs/import/{face_job}"
+    def submit_face_results():
+        return client.post(face_import, headers=h1, files={"file": ("face.zip", _make_results_zip(payload), "application/zip")})
+    assert submit_face_results().status_code == 400
+    payload["model_revision"] = face_manifest["model_revision"]
+    payload["results"][0].update(deepfake_score=30.0, status="scored", view_scores=[20.0, 92.0])
+    assert submit_face_results().status_code == 400
+    payload["results"][0]["deepfake_score"] = 20.0
+    assert submit_face_results().status_code == 200
+    review = client.get(f"/api/evidence/scans/{scan_id}/review", headers=h1).json()
+    assert {item["label"] for item in review["candidates"]} == {
+        "Uncertain / No supported face detected", "Uncertain / Face crop and full image disagree",
+    }

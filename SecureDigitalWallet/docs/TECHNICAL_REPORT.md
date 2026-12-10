@@ -60,6 +60,48 @@ For the paired face-swap evaluation, we selected eight fixed IDs at 500-image in
 
 The CPU evaluation detected 3 of 8 face swaps and missed 5. It correctly left 3 of 8 genuine photos unflagged and falsely flagged 5. All three detected swaps were paired with genuine photos that were also flagged. Some errors received scores far from the threshold. The prior GPU evidence applies to the separate Colab fixtures. This paired run tests one generator and is too small to estimate performance across other image sources. [Live-test capture](../benchmarks/face_swap_report.html) · [Raw results](../benchmarks/face_swap_results.json)
 
+### DeepGuard B4 face-swap comparison
+
+DeepGuard v2 receives two 224 × 224 RGB views, the full photo and a crop with a 25% margin around the largest YuNet face detection. Both views use bilinear resize and ImageNet channel normalization. The model produces one sigmoid score per view. The wallet reports their minimum and calls for manual review whenever their scores fall on opposite sides of the cutoff. The CUDA worker assigns one thread to one pixel per view with a 14 × 14 × 2 grid of 16 × 16 × 1 blocks. Its pixel check covers 100,352 positions and 301,056 RGB values. [Checkpoint](https://huggingface.co/Sowaiba01/deepguard-ai/tree/d2527973ab262a4db398c6f1ff86a2a0f9b84747) · [Upstream architecture](https://github.com/Sowaiba-01/DeepGuard/blob/main/backend/models/detector.py)
+
+| CPU evaluation at 50% | ViT swaps flagged | DeepGuard swaps flagged | ViT false alarms | DeepGuard false alarms |
+|---|---:|---:|---:|---:|
+| Original DeepGuard dataset sample | 3/8 | 8/8 | 5/8 | 0/8 |
+| Separate DeepFakeFace dataset | 0/8 | 3/8 | 0/8 | 2/8 |
+
+The fraction of swaps flagged is recall. Overall binary alert accuracy counts both correctly flagged swaps and genuine photos left unflagged. It changed from 6/16 to 16/16 on the original sample and from 8/16 to 9/16 (56.25%) on the separate sample. In the wallet's review workflow the separate sample produced six decisive results, four correct and two false alarms. Ten images went to review because the two views disagreed.
+
+Overlap between DeepGuard training data and the first sample is possible. On the separate sample the two views disagreed on five genuine photos and five swaps. The table counts alerts requiring agreement. The five missed swaps still carry the disagreement label. DeepFakeFace image pairs all fell below the wallet's 60% pHash search cutoff in this sample. The test feeds them directly to the classifier to measure classifier behavior independently of search. The measured comparison ran on CPU. The Colab notebook can repeat it on an NVIDIA GPU and save device, timing, and pixel evidence after execution. [CPU results](../benchmarks/deepguard_comparison_cpu.json) · [Separate dataset](https://huggingface.co/datasets/OpenRL/DeepFakeFace) · [Colab notebook](../kaggle/face_swap_comparison.ipynb)
+
+### Expanded independent test
+
+We extended the fixed selection to 24 genuine and 24 InsightFace images from DeepFakeFace and evaluated all three classifiers at a 50% threshold. Accuracy uses every image as the denominator, including unsupported images. A swap counts as detected only if it triggers an alert. DeepGuard sent 26 images to review because its two views disagreed and could not score one other swap. Review cases are counted as unflagged for the binary alert metric.
+
+| CPU model | Correct alerts and genuine passes | Swap alerts | Genuine false alarms |
+|---|---:|---:|---:|
+| Original ViT | 22/48 (45.83%) | 0/24 | 2/24 |
+| DeepGuard B4 | 24/48 (50.00%) | 8/24 | 8/24 |
+| RECCE | 26/48 (54.17%) | 6/24 | 4/24 |
+
+The RECCE trial used the DeepfakeBench c23 checkpoint, a YuNet face crop with a 25% margin, 256 × 256 bicubic resize, and channel normalization with mean and standard deviation 0.5. Its checkpoint is a separately released implementation of the same model family used in the DeepFakeFace paper. The paper reports 58.99% accuracy for RECCE on its InsightFace experiment. The published evaluation and this 48-image test use different experimental setups. [RECCE trial](../benchmarks/recce_comparison_cpu.json) · [DeepfakeBench checkpoint](https://huggingface.co/ADPer/verity-weights/blob/58439b8005cf25454841f5033e15a16b7e385ec8/deepfakebench/recce_best.pth) · [DeepFakeFace paper](https://arxiv.org/html/2309.02218)
+
+Each of the 24 DeepFakeFace pairs fell below the assignment's 60% pHash cutoff, with similarity ranging from 37.50% to 59.38%. The classifier experiment scores their images directly. An exploratory threshold calibration on the first eight independent pairs raised RECCE recall on the 16 newly sampled swaps from 4 to 10 and increased false alarms from four to seven. Accuracy on those 32 images rose from 16 to 19 correct, with one unsupported swap at both cutoffs. The wallet keeps the existing threshold. [Extended per-image results](../benchmarks/deepguard_extended_comparison_cpu.json) · [Fixed sample manifest](../benchmarks/openrl_face_swap_extended_selection.json)
+
+### GRACE on fresh images
+
+We tested the GRACE v2 EfficientNet-B0 student against the original ViT and DeepGuard on the same 96 inputs. The still-photo sample uses 24 new pair IDs from Sowaiba01/Deepfake, with possible DeepGuard training overlap. The RTFS-10K sample uses one frame at one second from each of 24 different matched clips, 12 InsightFace swaps and 12 UniFace swaps. We fixed both samples before scoring, verified identical image hashes across models, and evaluated each detector directly. GRACE uses the publisher's 68.836% cutoff and temperature of 1.3914. ViT and DeepGuard use their wallet cutoff of 50%. GRACE uses YuNet eye landmarks to align a 224 × 224 face crop. This is a different face crop implementation from the publisher's SFD pipeline. [GRACE model](https://huggingface.co/grace-cap/grace-deepfake-models/tree/54d2f8c149915e9da6d800adb6ec961e290254f0) · [RTFS-10K](https://huggingface.co/datasets/kontur-ai/rtfs-10k)
+
+| CPU test set | Model | Overall accuracy | Swaps caught | Genuine false alarms |
+|---|---|---:|---:|---:|
+| Still photos | Original ViT | 20/48 (41.67%) | 5/24 | 9/24 |
+| Still photos | DeepGuard B4 | 48/48 (100.00%) | 24/24 | 0/24 |
+| Still photos | GRACE student | 32/48 (66.67%) | 24/24 | 16/24 |
+| RTFS frames | Original ViT | 24/48 (50.00%) | 0/24 | 0/24 |
+| RTFS frames | DeepGuard B4 | 28/48 (58.33%) | 10/24 | 6/24 |
+| RTFS frames | GRACE student | 41/48 (85.42%) | 21/24 | 4/24 |
+
+GRACE flagged 45 of 48 swaps overall while falsely flagging 20 of 48 genuine images. DeepGuard flagged 34 of 48 swaps and falsely flagged 6 genuine images. GRACE remains an experimental benchmark due to the still-photo false alarms. The verified Colab evidence in this report is for the existing ViT path. The GRACE notebook is prepared for a separate CUDA run with ONNX Runtime's CUDA provider, a custom pixel normalization kernel, and CPU–GPU pixel and model score comparisons. [Per-image comparison](../benchmarks/grace_fresh_comparison_cpu.json) · [CUDA notebook](../kaggle/grace_cuda_comparison.ipynb)
+
 ## Forensics and handoff
 
 Matched images are digest-checked before parsing EXIF after classifier results are imported. The report carries source IDs, collection timestamps, evidence SHA-256, pHash match and model results, missing or inconsistent metadata flags, GPS presence, image thumbnails and related audit links. Coordinates stay out of the report. The consent action is bound to a reviewed PDF digest and records a simulated handoff. It provides the official complaint-channel link. [NCCIA complaint portal](https://complaint.nccia.gov.pk/)
