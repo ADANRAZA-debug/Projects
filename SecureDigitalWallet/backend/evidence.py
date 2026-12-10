@@ -21,6 +21,7 @@ from mpi_engine.sources import resolve_candidate
 
 router = APIRouter(prefix="/api/evidence", tags=["evidence"])
 NCCIA_PORTAL = "https://complaint.nccia.gov.pk/"
+REVIEW_MARGIN_PERCENTAGE_POINTS = 5
 
 
 def gather_evidence(scan_id, owner):
@@ -70,12 +71,18 @@ def gather_evidence(scan_id, owner):
             }
             if verified:
                 thumbnails[row["id"]] = candidate_bytes
+        score = row["deepfake_score"]
+        review_recommended = (
+            score is not None and threshold is not None
+            and abs(score - threshold) <= REVIEW_MARGIN_PERCENTAGE_POINTS
+        )
         candidates.append({
             "id": row["id"], "source_category": row["source_category"], "source_ref": row["source_ref"],
             "source_url": match.get("source_url"), "is_simulated": match.get("is_simulated", True),
             "collected_at": match.get("collected_at", row["created_at"]), "sha256": digest,
             "similarity": row["similarity_score"], "exact": bool(row["is_exact_match"]), "rank": row["mpi_rank"],
-            "score": row["deepfake_score"], "label": row["deepfake_label"], "model": row["deepfake_model"],
+            "score": score, "label": row["deepfake_label"], "model": row["deepfake_model"],
+            "review_recommended": review_recommended,
             "forensics": metadata, "verified": verified,
         })
 

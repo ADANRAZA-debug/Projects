@@ -105,7 +105,7 @@ def test_gpu_export_import_and_security_checks():
             {
                 "candidate_id": candidate["candidate_id"],
                 "sha256": candidate["sha256"],
-                "deepfake_score": 88.5,
+                "deepfake_score": 48.5 if candidate == cand0 else 88.5,
                 "model_name": "dima806/deepfake_vs_real_image_detection",
             }
             for candidate in manifest["candidates"]
@@ -129,7 +129,8 @@ def test_gpu_export_import_and_security_checks():
     review = client.get(f"/api/evidence/scans/{scan_id}/review", headers=h1).json()
     assert {item["forensics"]["status"] for item in review["candidates"]} == {"available", "missing"}
     assert any(item["forensics"].get("gps_tags_present") for item in review["candidates"])
-    assert {item["label"] for item in review["candidates"]} == {"Likely manipulated"}
+    classifications = {item["score"]: (item["label"], item["review_recommended"]) for item in review["candidates"]}
+    assert classifications == {48.5: ("Not flagged", True), 88.5: ("Likely manipulated", False)}
     report = client.post(f"/api/evidence/scans/{scan_id}/reports", headers=h1).json()
     pdf = client.get(report["download_path"], headers=h1)
     assert pdf.content.startswith(b"%PDF")

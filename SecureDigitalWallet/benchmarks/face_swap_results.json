@@ -1,0 +1,187 @@
+{
+  "dataset": "Sowaiba01/Deepfake",
+  "dataset_revision": "d8b189507fc026b3e0c794a06c318cb13d0c8743",
+  "sample_ids": [
+    0,
+    500,
+    1000,
+    1500,
+    2000,
+    2500,
+    3000,
+    3500
+  ],
+  "model": "dima806/deepfake_vs_real_image_detection",
+  "model_revision": "29e4cf9efc543845610045f6ba7e88e5cf9d9301",
+  "model_weights_sha256": "b38e7d3de2be44b224cb4cffe881a0c4b75f7283c5d4a2017fbadd58bd41fdef",
+  "device": "CPU, PyTorch 2.15.0+cpu",
+  "threshold_percent": 50.0,
+  "counts": {
+    "TP": 3,
+    "FN": 5,
+    "TN": 3,
+    "FP": 5
+  },
+  "rows": [
+    {
+      "pair": 0,
+      "file": "real_00000.jpg",
+      "truth": "genuine",
+      "sha256": "ee7d2146d18103deb225725acf7fe75593ce35fa2349fc611c1d9a49bbcf0953",
+      "fake_score_percent": 15.19,
+      "flagged": false,
+      "outcome": "TN",
+      "description": "Genuine passed"
+    },
+    {
+      "pair": 0,
+      "file": "fake_00000.jpg",
+      "truth": "face swap",
+      "sha256": "c69d7dc0e14fbb4cde40647c31480a09f233fbefd077bcc00963f7a3832335f5",
+      "fake_score_percent": 1.49,
+      "flagged": false,
+      "outcome": "FN",
+      "description": "Missed face swap"
+    },
+    {
+      "pair": 500,
+      "file": "real_00500.jpg",
+      "truth": "genuine",
+      "sha256": "550b068dd049275ce14e5dea73c73d4870951f608e80daaacce4eb89f7d547d8",
+      "fake_score_percent": 99.72,
+      "flagged": true,
+      "outcome": "FP",
+      "description": "False alarm on genuine photo"
+    },
+    {
+      "pair": 500,
+      "file": "fake_00500.jpg",
+      "truth": "face swap",
+      "sha256": "0bea333757b8926dd8be3ef03adb97c7b237470b1318f8cfd946cd51c3f7c1c9",
+      "fake_score_percent": 4.32,
+      "flagged": false,
+      "outcome": "FN",
+      "description": "Missed face swap"
+    },
+    {
+      "pair": 1000,
+      "file": "real_01000.jpg",
+      "truth": "genuine",
+      "sha256": "501daeeffbd3ff94e8d7e84edff007abbf15882f8a921ddffb6847ca8fef1e94",
+      "fake_score_percent": 69.9,
+      "flagged": true,
+      "outcome": "FP",
+      "description": "False alarm on genuine photo"
+    },
+    {
+      "pair": 1000,
+      "file": "fake_01000.jpg",
+      "truth": "face swap",
+      "sha256": "31b1c6c3c41a742aa3e1931b9d9eef0d735ba5c157628030c83c323d42c39aa5",
+      "fake_score_percent": 10.52,
+      "flagged": false,
+      "outcome": "FN",
+      "description": "Missed face swap"
+    },
+    {
+      "pair": 1500,
+      "file": "real_01500.jpg",
+      "truth": "genuine",
+      "sha256": "8fc701e6f57366338f754bf1035463f641d23766c967a604146366c3265be200",
+      "fake_score_percent": 99.89,
+      "flagged": true,
+      "outcome": "FP",
+      "description": "False alarm on genuine photo"
+    },
+    {
+      "pair": 1500,
+      "file": "fake_01500.jpg",
+      "truth": "face swap",
+      "sha256": "be8eee34fb87ae8a9d15f66e296933bc8c456fa3e531e343da25ce0361c4d099",
+      "fake_score_percent": 99.79,
+      "flagged": true,
+      "outcome": "TP",
+      "description": "Detected face swap"
+    },
+    {
+      "pair": 2000,
+      "file": "real_02000.jpg",
+      "truth": "genuine",
+      "sha256": "5ffa024ef9a9e867f8ae5ae4ce1b7270de16d02d271f4fc5bfdce2a414e2db7e",
+      "fake_score_percent": 0.71,
+      "flagged": false,
+      "outcome": "TN",
+      "description": "Genuine passed"
+    },
+    {
+      "pair": 2000,
+      "file": "fake_02000.jpg",
+      "truth": "face swap",
+      "sha256": "b95429790182393b41c0b0013d51cfd8c974dcf95a3443968b3b8a7d7474a427",
+      "fake_score_percent": 1.24,
+      "flagged": false,
+      "outcome": "FN",
+      "description": "Missed face swap"
+    },
+    {
+      "pair": 2500,
+      "file": "real_02500.jpg",
+      "truth": "genuine",
+      "sha256": "d952000f4738a7c45543f35138299430324492a2ffc10653375a3f9cb262ab09",
+      "fake_score_percent": 74.74,
+      "flagged": true,
+      "outcome": "FP",
+      "description": "False alarm on genuine photo"
+    },
+    {
+      "pair": 2500,
+      "file": "fake_02500.jpg",
+      "truth": "face swap",
+      "sha256": "51b0ad7663b5c9eee94b516f9e7a3b101c9f06a6572ec2db50067094c07530c0",
+      "fake_score_percent": 81.86,
+      "flagged": true,
+      "outcome": "TP",
+      "description": "Detected face swap"
+    },
+    {
+      "pair": 3000,
+      "file": "real_03000.jpg",
+      "truth": "genuine",
+      "sha256": "4b6b458b1881fb643115c8ef1d98ff3ba6d39c5342a6eb915fc8fa164a98a10c",
+      "fake_score_percent": 24.64,
+      "flagged": false,
+      "outcome": "TN",
+      "description": "Genuine passed"
+    },
+    {
+      "pair": 3000,
+      "file": "fake_03000.jpg",
+      "truth": "face swap",
+      "sha256": "7a090092cfbd90b01d5671c33c8af5b4d0d53cf6d457a66b9b88b2a93010a797",
+      "fake_score_percent": 0.54,
+      "flagged": false,
+      "outcome": "FN",
+      "description": "Missed face swap"
+    },
+    {
+      "pair": 3500,
+      "file": "real_03500.jpg",
+      "truth": "genuine",
+      "sha256": "a1de4b2c87366e2fa85e64de884bbf5034bbf3b14ade310e8d081611ce9a3dac",
+      "fake_score_percent": 99.61,
+      "flagged": true,
+      "outcome": "FP",
+      "description": "False alarm on genuine photo"
+    },
+    {
+      "pair": 3500,
+      "file": "fake_03500.jpg",
+      "truth": "face swap",
+      "sha256": "0aec4b5911ee722c4c0813c7145d120811ccad5500491ed004702dac3f9accfc",
+      "fake_score_percent": 99.88,
+      "flagged": true,
+      "outcome": "TP",
+      "description": "Detected face swap"
+    }
+  ]
+}

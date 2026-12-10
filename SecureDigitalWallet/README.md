@@ -55,6 +55,19 @@ Open [the local wallet](http://127.0.0.1:8000/). Use a new test account. Keep th
 
 After running the GPU worker, run its **Pixel-level verification and model sensitivity** cell to compare every RGB output against the CPU reference and display a pixel-level sensitivity heatmap. [Measured pixel check](artifacts/verification/pixel-proof.json) · [Heatmap](artifacts/verification/pixel-verification.jpg)
 
+### Genuine photos and face swaps
+
+The paired test keeps the wallet's pinned model, bilinear RGB resize and 50% cutoff. It scores eight genuine photos and their eight corresponding InsightFace face swaps. The report identifies the verdict for every image. [Score table](benchmarks/face_swap_report.html) · [Raw scores and SHA-256 digests](benchmarks/face_swap_results.json)
+
+Install the optional inference dependencies, then run the test from the project directory. Open `artifacts/face_swap_live.html` to watch the table refresh as each image is scored. The initial run downloads model weights and the dataset files.
+
+```powershell
+python -m pip install torch "transformers<5" numpy pillow
+python -m benchmarks.benchmark_face_swaps --html artifacts/face_swap_live.html --output artifacts/face_swap_live.json
+```
+
+For a CUDA rerun on an NVIDIA Colab runtime, run the notebook's dependency and CUDA setup cells, upload `benchmarks/benchmark_face_swaps.py` into the notebook working directory, then run **Optional paired face-swap test**. It uses the wallet's CUDA kernel and writes separate GPU results. In the wallet, scores within five percentage points of the selected cutoff carry a manual-review notice in both the dashboard and evidence PDF.
+
 The script-generated ZIP is bound to the isolated demo database. To import that exact ZIP's results via the UI, point `DATABASE_PATH` to `artifacts/demo/wallet.db` and `PRIVATE_EVIDENCE_DIR` to `artifacts/demo/private` before starting FastAPI, then use the disposable account stored locally in `artifacts/demo/demo_login.json`. Do not include that file, the demo database, or the private folder in a submission.
 
 [Technical report](docs/TECHNICAL_REPORT.md) · [Dataset](datasets/README.md) · [MPI measurements](benchmarks/mpi_benchmark_results.csv) · [CUDA measurements](benchmarks/cuda_benchmark_results.csv) · [Synthetic evidence PDF](artifacts/demo/evidence-final.pdf)

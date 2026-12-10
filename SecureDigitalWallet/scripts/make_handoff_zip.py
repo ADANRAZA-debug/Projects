@@ -18,6 +18,8 @@ PATTERNS = (
     "benchmarks/mpi_scaling.png", "benchmarks/matching_correctness.json",
     "benchmarks/cuda_benchmark_results.*", "benchmarks/cuda_comparison.png",
     "benchmarks/classifier_correctness.json", "artifacts/demo/demo-probe.png",
+    "benchmarks/benchmark_face_swaps.py", "benchmarks/face_swap_results.json",
+    "benchmarks/face_swap_report.html",
     "artifacts/demo/evidence-final.pdf", "artifacts/demo/simulated-handoff.json",
     "artifacts/demo/gpu_results_*.zip", "artifacts/demo/colab-cuda.jpg",
     "artifacts/demo/colab-classifier.jpg", "artifacts/demo/wallet-demo.jpg", "artifacts/demo/wallet-evidence.jpg",

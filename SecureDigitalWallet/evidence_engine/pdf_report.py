@@ -47,6 +47,8 @@ def render_evidence(snapshot: dict, thumbnails: dict[str, bytes]) -> bytes:
         line(f"Candidate SHA-256 {candidate['sha256']} | verified {candidate['verified']}")
         likelihood = f"{candidate['score']}%" if candidate["score"] is not None else "unavailable"
         line(f"Model {candidate['model'] or 'pending'} | likelihood {likelihood} | {candidate['label'] or 'pending'}")
+        if candidate.get("review_recommended"):
+            line("Uncertain result. The score is close to the cutoff. Manual review recommended.")
         if candidate["id"] in thumbnails:
             with Image.open(BytesIO(thumbnails[candidate["id"]])) as image:
                 image.thumbnail((180, 120))
@@ -76,6 +78,8 @@ def render_evidence(snapshot: dict, thumbnails: dict[str, bytes]) -> bytes:
         story[start:] = [KeepTogether(story[start:])]
     line("Interpretation", "Heading2")
     line("The 60% similarity rule can include unrelated images and miss visually modified copies. A model score indicates classifier output. EXIF may be absent or edited and cannot establish identity or location. GPS coordinates are omitted.")
+    if snapshot["threshold"] is not None:
+        line("Genuine photos can score high and face swaps can score low. Review the source and other available evidence.")
     def page_number(canvas, document):
         canvas.setFont("Helvetica", 9)
         canvas.setFillColor(colors.HexColor("#465568"))
