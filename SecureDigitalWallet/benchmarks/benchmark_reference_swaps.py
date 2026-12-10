@@ -6,34 +6,17 @@ import json
 from collections import Counter
 from pathlib import Path
 
-import cv2
 import numpy as np
 from PIL import Image
 
 from backend.fingerprint import compute_phash, phash_similarity
 from benchmarks.benchmark_grace import ROOT, load_image
-from forensic_engine.face_swap import YUNET_REVISION, YUNET_SHA256, verified_file
+from forensic_engine.detector_spec import REFERENCE_CUTOFF, REFERENCE_REVISION
+from forensic_engine.reference_face import CudaReference, WEIGHTS_SHA256, align_face, cosine, load_models
 
 
-SFACE_SHA256 = "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79"
-SFACE_REVISION = "ba91a3b91d00d76e86540d4013f944bd6b514e39"
 COSINE_THRESHOLD = 0.363
-CALIBRATED_THRESHOLD = 0.50
-
-
-def embedding(pixels, detector, recognizer):
-    height, width = pixels.shape[:2]
-    scale = min(1, 640 / max(width, height))
-    size = (max(1, round(width * scale)), max(1, round(height * scale)))
-    reduced = cv2.resize(pixels, size) if scale < 1 else pixels
-    detector.setInputSize(size)
-    _, faces = detector.detect(cv2.cvtColor(reduced, cv2.COLOR_RGB2BGR))
-    if faces is None:
-        return None
-    face = max(faces, key=lambda region: region[2] * region[3]).copy()
-    face[:14] /= scale
-    aligned = recognizer.alignCrop(cv2.cvtColor(pixels, cv2.COLOR_RGB2BGR), face)
-    return recognizer.feature(aligned).copy()
+CALIBRATED_THRESHOLD = REFERENCE_CUTOFF
 
 
 def edited_original(pixels, crop_fraction, resolution, jpeg_quality):
@@ -69,14 +52,15 @@ def summarize(rows, cutoff):
     return counts
 
 
-def benchmark(cache, output, manifest):
-    zoo = "https://media.githubusercontent.com/media/opencv/opencv_zoo"
-    sface = verified_file(cache / "sface.onnx", f"{zoo}/{SFACE_REVISION}/models/face_recognition_sface/"
-                         "face_recognition_sface_2021dec.onnx", SFACE_SHA256)
-    yunet = verified_file(cache / "yunet.onnx", f"{zoo}/{YUNET_REVISION}/models/face_detection_yunet/"
-                         "face_detection_yunet_2023mar.onnx", YUNET_SHA256)
-    detector = cv2.FaceDetectorYN.create(str(yunet), "", (320, 320), .75, .3, 5000)
-    recognizer = cv2.FaceRecognizerSF.create(str(sface), "")
+def benchmark(cache, output, manifest, device="cpu"):
+    model, detector, recognizer = load_models(cache)
+    gpu = CudaReference(model) if device == "cuda" else None
+    gpu_evidence = {}
+    if gpu:
+        import subprocess
+        gpu_evidence["device_name"] = gpu.torch.cuda.get_device_name(0)
+        gpu_evidence["nvidia_smi"] = subprocess.check_output(["nvidia-smi"], text=True)
+        print(gpu_evidence["nvidia_smi"], flush=True)
     entries = json.loads(manifest.read_text(encoding="utf-8"))
     pairs = {}
     for entry in entries:
@@ -87,7 +71,9 @@ def benchmark(cache, output, manifest):
         reference_entry, swapped_entry = reference_entries[False], reference_entries[True]
         original = load_image(reference_entry, cache)
         swapped = load_image(swapped_entry, cache)
-        face = embedding(original, detector, recognizer)
+        original_crop = align_face(original, detector, recognizer)
+        face = recognizer.feature(original_crop) if original_crop is not None else None
+        gpu_face = gpu.vector(original_crop)[0] if gpu and original_crop is not None else None
         original_hash = fingerprint(original)
         candidates = {
             "swap": swapped,
@@ -96,9 +82,21 @@ def benchmark(cache, output, manifest):
         }
         for kind, pixels in candidates.items():
             similarity = float(phash_similarity(original_hash, fingerprint(pixels)))
-            other = embedding(pixels, detector, recognizer)
-            score = (float(recognizer.match(face, other, cv2.FaceRecognizerSF_FR_COSINE))
-                     if face is not None and other is not None else None)
+            candidate = align_face(pixels, detector, recognizer)
+            score, delta = None, None
+            if face is not None and candidate is not None:
+                score = cosine(face, recognizer.feature(candidate), recognizer)
+                if gpu:
+                    vector, proof = gpu.vector(candidate, verify="pixel_check" not in gpu_evidence)
+                    if proof is not None:
+                        if proof["pixel_mismatches"]:
+                            raise RuntimeError("CPU and CUDA pixel layout differ.")
+                        gpu_evidence["pixel_check"] = proof
+                    cuda_score = cosine(gpu_face, vector, recognizer)
+                    delta = abs(score - cuda_score)
+                    if delta > .0005:
+                        raise RuntimeError("CPU and CUDA cosine scores differ by more than 0.0005.")
+                    score = cuda_score
             decision = "unsupported" if score is None else "review" if score < COSINE_THRESHOLD else "pass"
             rows.append({
                 "dataset": dataset, "pair": pair, "generator": swapped_entry["generator"],
@@ -106,13 +104,16 @@ def benchmark(cache, output, manifest):
                 "reference_rgb_sha256": reference_entry["rgb_sha256"],
                 "candidate_rgb_sha256": hashlib.sha256(pixels.tobytes()).hexdigest(),
                 "cosine": score, "decision": decision,
+                **({"cpu_cuda_cosine_delta": delta} if gpu else {}),
             })
             print(dataset, pair, kind, similarity, score, decision, flush=True)
     summary = summarize(rows, COSINE_THRESHOLD)
-    report = {"model": "OpenCV SFace", "model_revision": SFACE_REVISION, "weights_sha256": SFACE_SHA256,
-              "device": "CPU", "cosine_review_threshold": COSINE_THRESHOLD,
+    if gpu:
+        gpu_evidence["cuda_operations"] = gpu.verify_profile()
+    report = {"model": "OpenCV SFace", "model_revision": REFERENCE_REVISION, "weights_sha256": WEIGHTS_SHA256,
+              "device": device.upper(), "cosine_review_threshold": COSINE_THRESHOLD,
               "phash_search_threshold_percent": 60, "summary": summary,
-              "calibrated_cosine_threshold": CALIBRATED_THRESHOLD,
+              "calibrated_cosine_threshold": CALIBRATED_THRESHOLD, **gpu_evidence,
               "calibrated_summary": summarize(rows, CALIBRATED_THRESHOLD), "rows": rows}
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -124,8 +125,9 @@ def main():
     parser.add_argument("--cache", type=Path, default=Path("artifacts/grace_cache"))
     parser.add_argument("--output", type=Path, default=Path("benchmarks/reference_face_swap_cpu.json"))
     parser.add_argument("--manifest", type=Path, default=ROOT / "grace_fresh_selection.json")
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     args = parser.parse_args()
-    benchmark(args.cache, args.output, args.manifest)
+    benchmark(args.cache, args.output, args.manifest, args.device)
 
 
 if __name__ == "__main__":

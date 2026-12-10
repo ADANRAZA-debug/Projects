@@ -118,6 +118,20 @@ The second RTFS sample uses 16 new original clips, with eight InsightFace and ei
 
 The reference test scored two edited versions of each of 16 originals, so the 48 outcomes share 16 source clips. The result applies to this known-original workflow and small holdout. The experiment used CPU and runs outside the deployed wallet. [Holdout selection](../benchmarks/rtfs_reference_holdout.json) · [Per-image comparison](../benchmarks/grace_rtfs_holdout_cpu.json)
 
+### Wallet reference workflow and new test data
+
+The wallet exports an opted-in, integrity-verified original with a SHA-256 digest and reuses the existing MPI candidate manifest. The worker aligns the faces with YuNet and runs SFace. A custom CUDA kernel changes the aligned 112 × 112 pixels from interleaved BGR bytes to planar RGB floats. The wallet imports cosine scores separately from deepfake likelihood, checks both image digests, and includes the reference decision in its PDF. Face vectors stay in process memory.
+
+The Colab run used a Tesla T4. `nvidia-smi` recorded driver 580.82.07 and CUDA 13.0. The ONNX Runtime profile recorded `Conv`, `Gemm`, and five other operation types on `CUDAExecutionProvider`. In the pixel check, all 37,632 channel values across one 112 × 112 face crop matched OpenCV's CPU tensor exactly. The largest cosine difference between CPU and CUDA in the same Colab run was 0.000000452. The separate Windows CPU run differed by up to 0.002658 and agreed on all 72 decisions at the wallet cutoff. [Tesla T4 evidence and per-image scores](../benchmarks/reference_unseen_cuda.json) · [Colab notebook](../kaggle/reference_face_cuda.ipynb)
+
+| Tesla T4 test at the 0.50 cutoff | Correct | Actual swaps sent to review | Genuine edits falsely sent to review |
+|---|---:|---:|---:|
+| Held-out still photos | 36/36 | 12/12 | 0/24 |
+| Held-out RTFS frames | 36/36 | 12/12 | 0/24 |
+| Combined | 72/72 | 24/24 | 0/48 |
+
+All candidates cleared the 60% pHash gate. The 72 outcomes use 24 trusted originals with one swap and two ordinary-to-heavy crop and compression variants each. These inputs are disjoint from the earlier selection and use the same datasets and swap families. The measured accuracy applies to this held-out, known-original benchmark. [Input manifest](../benchmarks/reference_unseen_selection.json) · [Windows CPU scores](../benchmarks/reference_unseen_cpu.json)
+
 ## Forensics and handoff
 
 Matched images are digest-checked before parsing EXIF after classifier results are imported. The report carries source IDs, collection timestamps, evidence SHA-256, pHash match and model results, missing or inconsistent metadata flags, GPS presence, image thumbnails and related audit links. Coordinates stay out of the report. The consent action is bound to a reviewed PDF digest and records a simulated handoff. It provides the official complaint-channel link. [NCCIA complaint portal](https://complaint.nccia.gov.pk/)

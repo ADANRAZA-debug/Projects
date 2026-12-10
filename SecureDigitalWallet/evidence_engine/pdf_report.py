@@ -49,6 +49,12 @@ def render_evidence(snapshot: dict, thumbnails: dict[str, bytes]) -> bytes:
         line(f"Model {candidate['model'] or 'pending'} | likelihood {likelihood} | {candidate['label'] or 'pending'}")
         if candidate.get("review_recommended"):
             line("Uncertain result. The score is close to the cutoff. Manual review recommended.")
+        reference = candidate.get("reference")
+        if reference:
+            score = f"{reference['cosine']:.3f}" if reference["cosine"] is not None else "unavailable"
+            line(f"Reference check {reference['model']} | {reference['device']} | cosine {score} | review cutoff {reference['threshold']:.2f}")
+            line(reference["label"])
+            line("Use a trusted original of the same photo. A face mismatch calls for manual review.")
         if candidate["id"] in thumbnails:
             with Image.open(BytesIO(thumbnails[candidate["id"]])) as image:
                 image.thumbnail((180, 120))

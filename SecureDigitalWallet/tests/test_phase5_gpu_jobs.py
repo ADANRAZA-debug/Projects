@@ -176,3 +176,36 @@ def test_gpu_export_import_and_security_checks():
     assert {item["label"] for item in review["candidates"]} == {
         "Uncertain / No supported face detected", "Uncertain / Face crop and full image disagree",
     }
+
+    reference_request = {"scan_id": scan_id, "detector": "reference", "include_original": True}
+    assert client.post("/api/gpu-jobs/export", headers=h1,
+                       json={**reference_request, "include_original": False}).status_code == 400
+    assert client.post("/api/gpu-jobs/export", headers=h2, json=reference_request).status_code == 404
+    reference_export = client.post("/api/gpu-jobs/export", headers=h1, json=reference_request)
+    assert reference_export.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(reference_export.content)) as archive:
+        reference_manifest = json.loads(archive.read("gpu_job/manifest.json"))
+        reference_image = archive.read("gpu_job/reference/original")
+        assert hashlib.sha256(reference_image).hexdigest() == reference_manifest["reference_sha256"]
+    reference_job = reference_manifest["job_id"]
+    results = {
+        "job_id": reference_job, "gpu_device": "Mock reference test device",
+        "model_revision": reference_manifest["model_revision"],
+        "reference_sha256": "incorrect", "cosine_threshold": reference_manifest["cosine_threshold"],
+        "results": [
+            {"candidate_id": item["candidate_id"], "sha256": item["sha256"],
+             "model_name": reference_manifest["model_name"], "status": "scored", "cosine": score}
+            for item, score in zip(reference_manifest["candidates"], (.25, .75), strict=True)
+        ],
+    }
+    reference_endpoint = f"/api/gpu-jobs/import/{reference_job}"
+    assert client.post(reference_endpoint, headers=h1, files={"file": ("reference.zip", _make_results_zip(results))}).status_code == 400
+    results["reference_sha256"] = reference_manifest["reference_sha256"]
+    assert client.post(reference_endpoint, headers=h1, files={"file": ("reference.zip", _make_results_zip(results))}).status_code == 200
+    after_reference = client.get(f"/api/evidence/scans/{scan_id}/review", headers=h1).json()
+    assert {(item["id"], item["score"], item["label"]) for item in after_reference["candidates"]} == {
+        (item["id"], item["score"], item["label"]) for item in review["candidates"]
+    }
+    assert {item["reference"]["label"] for item in after_reference["candidates"]} == {
+        "Face mismatch · manual review", "Faces consistent",
+    }

@@ -11,13 +11,17 @@ from cryptography.exceptions import InvalidTag
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictBool
 
 from backend.audit import append_audit_record
 from backend.auth import get_current_user
 from backend.database import db_session
 from backend.fingerprint import compute_sha256
-from forensic_engine.detector_spec import FACE_SWAP_MODEL, FACE_SWAP_REVISION, LEGACY_MODEL
+from backend.integrity import check_original
+from backend.storage import read_original
+from forensic_engine.detector_spec import (
+    FACE_SWAP_MODEL, FACE_SWAP_REVISION, LEGACY_MODEL, REFERENCE_CUTOFF, REFERENCE_MODEL, REFERENCE_REVISION,
+)
 from mpi_engine.sources import resolve_candidate
 
 
@@ -29,14 +33,16 @@ MAX_RESULTS_BYTES = 2 * 1024 * 1024
 
 class ExportJobRequest(BaseModel):
     scan_id: str
-    detector: Literal["general", "face_swap"] = "general"
+    detector: Literal["general", "face_swap", "reference"] = "general"
+    include_original: StrictBool = False
 
 
 @router.post("/export")
 def export_gpu_job(req: ExportJobRequest, current_user: dict = Depends(get_current_user)):
+    reference = None
     with db_session() as conn:
         scan = conn.execute(
-            "SELECT id FROM scans WHERE id = ? AND user_id = ?",
+            "SELECT id, image_id FROM scans WHERE id = ? AND user_id = ?",
             (req.scan_id, current_user["id"]),
         ).fetchone()
         if not scan:
@@ -44,6 +50,19 @@ def export_gpu_job(req: ExportJobRequest, current_user: dict = Depends(get_curre
         matches = conn.execute(
             "SELECT * FROM scan_matches WHERE scan_id = ? ORDER BY source_category, source_ref", (req.scan_id,)
         ).fetchall()
+        if req.detector == "reference":
+            if not req.include_original:
+                raise HTTPException(400, "Confirm that the reference export includes your original.")
+            image = conn.execute("SELECT * FROM images WHERE id = ? AND user_id = ?",
+                                 (scan["image_id"], current_user["id"])).fetchone()
+            if not image or not check_original(image, conn)["intact"]:
+                raise HTTPException(409, "The original must pass vault integrity verification.")
+            try:
+                reference = read_original(image)
+            except (OSError, ValueError, InvalidTag) as exc:
+                raise HTTPException(409, "The original is unavailable.") from exc
+            if compute_sha256(reference) != image["sha256"]:
+                raise HTTPException(409, "The original changed while exporting the job.")
 
     if not matches:
         raise HTTPException(400, "No qualifying candidates to export.")
@@ -55,6 +74,10 @@ def export_gpu_job(req: ExportJobRequest, current_user: dict = Depends(get_curre
         manifest.update(model_name=FACE_SWAP_MODEL, model_revision=FACE_SWAP_REVISION)
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
+        if reference is not None:
+            manifest.update(model_name=REFERENCE_MODEL, model_revision=REFERENCE_REVISION,
+                            reference_sha256=image["sha256"], cosine_threshold=REFERENCE_CUTOFF)
+            zf.writestr("gpu_job/reference/original", reference)
         for match in matches:
             stored = json.loads(match["metadata_json"] or "{}")
             if not stored.get("candidate_sha256"):
@@ -83,6 +106,8 @@ def export_gpu_job(req: ExportJobRequest, current_user: dict = Depends(get_curre
         conn.execute("INSERT INTO gpu_job_details (job_id, manifest_json) VALUES (?, ?)", (job_id, json.dumps(manifest)))
         append_audit_record("GPU_JOB_EXPORTED", {
             "user_id": current_user["id"], "job_id": job_id, "scan_id": req.scan_id, "candidate_count": len(matches),
+            **({"model": REFERENCE_MODEL, "reference_sha256": manifest["reference_sha256"]}
+               if reference is not None else {}),
         }, conn=conn)
     archive.seek(0)
     return StreamingResponse(archive, media_type="application/zip", headers={
@@ -124,8 +149,8 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
     items = result.get("results")
     threshold = result.get("threshold")
     device = result.get("gpu_device")
-    if not isinstance(items, list) or not valid_score(threshold) or not isinstance(device, str) or not device.strip():
-        raise HTTPException(400, "GPU device, classification threshold, and candidate results are required.")
+    if not isinstance(items, list) or not isinstance(device, str) or not device.strip():
+        raise HTTPException(400, "GPU device and candidate results are required.")
 
     with db_session() as conn:
         conn.execute("BEGIN IMMEDIATE")
@@ -145,7 +170,15 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
         revision = manifest.get("model_revision")
         if revision is not None and result.get("model_revision") != revision:
             raise HTTPException(400, "Results used a different classifier revision than the job.")
+        reference_results = model == REFERENCE_MODEL
+        if reference_results:
+            if (result.get("reference_sha256") != manifest["reference_sha256"]
+                    or result.get("cosine_threshold") != REFERENCE_CUTOFF):
+                raise HTTPException(400, "Reference digest or cosine cutoff does not match the exported job.")
+        elif not valid_score(threshold):
+            raise HTTPException(400, "A valid classification threshold is required.")
         expected = {candidate["candidate_id"]: candidate["sha256"] for candidate in manifest["candidates"]}
+        reference_scores = {}
         if len(items) != len(expected):
             raise HTTPException(400, "Results must contain every exported candidate.")
         for item in items:
@@ -154,6 +187,17 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
             candidate_id = item["candidate_id"]
             if expected.pop(candidate_id, None) != item.get("sha256") or not item.get("sha256"):
                 raise HTTPException(400, "Unknown, duplicate, or SHA-256 mismatched candidate.")
+            if item.get("model_name") != model:
+                raise HTTPException(400, "Unexpected classifier model.")
+            if reference_results:
+                cosine = item.get("cosine")
+                if cosine is None:
+                    if item.get("status") not in ("no_supported_face", "unreadable"):
+                        raise HTTPException(400, "Missing reference result status.")
+                elif type(cosine) not in (int, float) or not -1 <= cosine <= 1 or item.get("status") != "scored":
+                    raise HTTPException(400, "Invalid reference cosine result.")
+                reference_scores[candidate_id] = {"cosine": cosine, "status": item["status"]}
+                continue
             score = item.get("deepfake_score")
             label = "Uncertain / Unsupported"
             if model == FACE_SWAP_MODEL and score is None and item.get("status") == "no_supported_face":
@@ -170,14 +214,15 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
                         raise HTTPException(400, "Face-swap result must include two scores agreeing with its likelihood.")
                     if score < threshold <= max(views):
                         label = "Uncertain / Face crop and full image disagree"
-            if item.get("model_name") != model:
-                raise HTTPException(400, "Unexpected classifier model.")
             conn.execute(
                 """UPDATE scan_matches SET deepfake_score = ?, deepfake_label = ?, deepfake_model = ?
                    WHERE id = ? AND scan_id = ?""",
                 (score, label, model, candidate_id, job["scan_id"]),
             )
         telemetry = {key: result[key] for key in ("benchmark", "cuda", "threshold", "model_revision") if key in result}
+        if reference_results:
+            telemetry["reference_check"] = {"threshold": REFERENCE_CUTOFF, "model": model,
+                                            "sha256": manifest["reference_sha256"], "scores": reference_scores}
         conn.execute("UPDATE gpu_job_details SET telemetry_json = ? WHERE job_id = ?", (json.dumps(telemetry), job_id))
         conn.execute(
             "UPDATE gpu_jobs SET status = 'completed', gpu_device = ?, completed_at = ? WHERE id = ?",
@@ -185,7 +230,8 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
         )
         append_audit_record("GPU_RESULTS_IMPORTED", {
             "user_id": current_user["id"], "job_id": job_id, "scan_id": job["scan_id"],
-            "gpu_device": device, "count": len(items),
+            "gpu_device": device, "count": len(items), "model": model,
+            **({"reference_sha256": manifest["reference_sha256"]} if reference_results else {}),
         }, conn=conn)
     return {"job_id": job_id, "status": "completed", "imported_count": len(items)}
 

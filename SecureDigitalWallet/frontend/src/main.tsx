@@ -9,7 +9,7 @@ type InstagramItem = { image_id: string; filename: string; post_url: string | nu
 type Rank = { rank: number; processed_count: number; qualified_count: number; worker_time_ms: number };
 type Scan = { id: string; image_id: string; mode: string; mpi_ranks: number; wall_time_ms: number; created_at: string };
 type ScanDetail = { scan: Scan; details: { source_statuses: Source[]; rank_stats: Rank[]; total_candidates: number } | null };
-type Candidate = { id: string; source_category: string; source_ref: string; source_url: string | null; is_simulated: boolean; verified: boolean; similarity: number; exact: boolean; score: number | null; label: string | null; model: string | null; sha256: string; review_recommended: boolean; forensics: { status: string; gps_tags_present?: boolean; camera_model?: string; editing_software?: string; captured_at?: string; modified_at?: string; flags: string[] } };
+type Candidate = { id: string; source_category: string; source_ref: string; source_url: string | null; is_simulated: boolean; verified: boolean; similarity: number; exact: boolean; score: number | null; label: string | null; model: string | null; sha256: string; review_recommended: boolean; reference?: { cosine: number | null; label: string; threshold: number; model: string; device: string } | null; forensics: { status: string; gps_tags_present?: boolean; camera_model?: string; editing_software?: string; captured_at?: string; modified_at?: string; flags: string[] } };
 type Review = { outcome: string; gpu_state: string; threshold: number | null; image: { filename: string; integrity: string }; candidates: Candidate[] };
 type Report = { report_id: string; pdf_sha256: string; download_path: string; ready_for_review: boolean };
 type Audit = { id: number; event_type: string; created_at: string; curr_hash: string };
@@ -61,6 +61,7 @@ function App() {
   const [review, setReview] = useState<Review>();
   const [jobId, setJobId] = useState("");
   const [detector, setDetector] = useState("general");
+  const [includeOriginal, setIncludeOriginal] = useState(false);
   const [report, setReport] = useState<Report>();
   const [downloaded, setDownloaded] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -204,21 +205,24 @@ function App() {
       <Panel title="Candidate analysis" icon={<Cpu size={20}/>}><p><strong>{review.outcome}</strong> · {review.image.filename}</p>
         <div className="checks"><span className="tag">{review.gpu_state}</span>{review.threshold !== null && <span className="tag">Threshold {review.threshold}%</span>}<span className="tag">Integrity {review.image.integrity}</span></div>
         {review.threshold !== null && <p className="hint">Genuine photos can score high and face swaps can score low. Review the source and other evidence before drawing a conclusion.</p>}
-        {!!review.candidates.length && <><p className="hint">Export saves candidate files to your device. Upload only images you have permission to process in the GPU service.</p><div className="actions"><label>Detector <select value={detector} onChange={event => setDetector(event.target.value)}><option value="face_swap">Face swaps (DeepGuard B4)</option><option value="general">General image classifier (ViT)</option></select></label><button disabled={!!busy} onClick={() => void work("Packaging authorized candidates", async () => {
-          const response = await request("/gpu-jobs/export", token, { method: "POST", body: JSON.stringify({scan_id: scan.scan.id, detector}) });
+        {!!review.candidates.length && <><p className="hint">Export saves candidate files to your device. Upload only images you have permission to process in the GPU service.</p><div className="actions"><label>Detector <select value={detector} onChange={event => { setDetector(event.target.value); setIncludeOriginal(false); }}><option value="reference">Compare with original (SFace)</option><option value="face_swap">Face swaps (DeepGuard B4)</option><option value="general">General image classifier (ViT)</option></select></label><button disabled={!!busy || (detector === "reference" && !includeOriginal)} onClick={() => void work("Packaging authorized candidates", async () => {
+          const response = await request("/gpu-jobs/export", token, { method: "POST", body: JSON.stringify({scan_id: scan.scan.id, detector, include_original: includeOriginal}) });
           const id = response.headers.get("X-GPU-Job-Id") || "";
           setJobId(id); sessionStorage.setItem("sdwJob-" + scan.scan.id, id); download(await response.blob(), "gpu_job.zip");
+          setIncludeOriginal(false);
         })}>Export GPU job</button></div>
+        {detector === "reference" && <label className="consent"><input type="checkbox" checked={includeOriginal} onChange={event => setIncludeOriginal(event.target.checked)}/> Include the decrypted original in this local ZIP. I have permission to process the original and matching candidates on my chosen GPU.</label>}
         <form className="inline" onSubmit={event => {
           event.preventDefault(); const body = new FormData(event.currentTarget); body.delete("job_id");
           void work("Importing GPU results", async () => {
             await request("/gpu-jobs/import/" + encodeURIComponent(jobId.trim()), token, { method: "POST", body });
-            await loadScan(scan.scan.id); setMessage("GPU results imported. Forensic metadata is available.");
+            await loadScan(scan.scan.id); setMessage("Results imported and available in candidate evidence.");
           });
         }}><input aria-label="GPU job ID" required name="job_id" placeholder="GPU job ID" value={jobId} onChange={e => setJobId(e.target.value)}/><input aria-label="GPU result archive" required type="file" name="file" accept=".zip,application/zip"/><button disabled={!!busy}>Import results</button></form></>}
         {review.candidates.map(candidate => <details key={candidate.id} className="candidate"><summary><strong>{candidate.source_ref}</strong><span>{candidate.similarity}% {candidate.exact ? "· exact" : "· pHash"} · {candidate.score === null ? (candidate.label || "GPU pending") : candidate.score + "% deepfake likelihood"}</span></summary>
           <dl className="facts"><dt>Source</dt><dd>{candidate.source_url || (candidate.is_simulated ? "Simulated collection" : "Authorized local import")}</dd><dt>Evidence SHA-256</dt><dd>{candidate.sha256 || "Unavailable"} · {candidate.verified ? "verified" : "unverified"}</dd><dt>Classification</dt><dd>{candidate.label || "Pending"}</dd><dt>Model</dt><dd>{candidate.model || "Pending"}</dd><dt>EXIF</dt><dd>{candidate.forensics.status}</dd><dt>GPS tags</dt><dd>{candidate.forensics.gps_tags_present == null ? "Unavailable" : candidate.forensics.gps_tags_present ? "Present" : "Absent"}</dd>{(["camera_model", "editing_software", "captured_at", "modified_at"] as const).map(field => candidate.forensics[field] && <div key={field}><dt>{field.replaceAll("_", " ")}</dt><dd>{candidate.forensics[field]}</dd></div>)}</dl>
           {candidate.review_recommended && <p className="hint">Uncertain result. The score is close to the cutoff. Manual review recommended.</p>}
+          {candidate.reference && <p className="hint">{candidate.reference.model} on {candidate.reference.device} · {candidate.reference.label}{candidate.reference.cosine !== null && <> · Cosine {candidate.reference.cosine.toFixed(3)} · Review cutoff {candidate.reference.threshold.toFixed(2)}</>}. Compare against the trusted original of the same photo before drawing a conclusion.</p>}
           {!!candidate.forensics.flags.length && <ul>{candidate.forensics.flags.map(flag => <li key={flag}>{flag}</li>)}</ul>}</details>)}
       </Panel>
       <Panel title="NCCIA evidence package" icon={<FileCheck2 size={20}/>}>

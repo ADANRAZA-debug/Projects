@@ -35,7 +35,16 @@ def gather_evidence(scan_id, owner):
         rows = conn.execute("SELECT * FROM scan_matches WHERE scan_id = ? ORDER BY source_category, source_ref", (scan_id,)).fetchall()
         gpu = conn.execute(
             """SELECT g.gpu_device, d.telemetry_json FROM gpu_jobs g JOIN gpu_job_details d ON d.job_id = g.id
-               WHERE g.scan_id = ? AND g.status = 'completed' ORDER BY g.completed_at DESC, g.id DESC LIMIT 1""",
+               WHERE g.scan_id = ? AND g.status = 'completed'
+               AND json_extract(d.telemetry_json, '$.reference_check') IS NULL
+               ORDER BY g.completed_at DESC, g.id DESC LIMIT 1""",
+            (scan_id,),
+        ).fetchone()
+        reference_job = conn.execute(
+            """SELECT g.gpu_device, d.telemetry_json FROM gpu_jobs g JOIN gpu_job_details d ON d.job_id = g.id
+               WHERE g.scan_id = ? AND g.status = 'completed'
+               AND json_extract(d.telemetry_json, '$.reference_check') IS NOT NULL
+               ORDER BY g.completed_at DESC, g.id DESC LIMIT 1""",
             (scan_id,),
         ).fetchone()
         audit = conn.execute(
@@ -53,6 +62,7 @@ def gather_evidence(scan_id, owner):
 
     sources = json.loads(details["details_json"])["source_statuses"] if details else []
     threshold = json.loads(gpu["telemetry_json"] or "{}").get("threshold") if gpu else None
+    reference_check = json.loads(reference_job["telemetry_json"])["reference_check"] if reference_job else None
     candidates, thumbnails = [], {}
     for row in rows:
         match = json.loads(row["metadata_json"] or "{}")
@@ -65,7 +75,8 @@ def gather_evidence(scan_id, owner):
             except (OSError, ValueError, InvalidTag):
                 pass
         metadata = {"status": "pending GPU analysis", "flags": []}
-        if gpu and row["deepfake_model"]:
+        reference_result = reference_check["scores"].get(row["id"]) if reference_check else None
+        if (gpu and row["deepfake_model"]) or reference_result:
             metadata = inspect_image(candidate_bytes) if verified else {
                 "status": "unverified candidate", "flags": ["Candidate bytes could not be verified against the scan."],
             }
@@ -76,13 +87,24 @@ def gather_evidence(scan_id, owner):
             score is not None and threshold is not None
             and abs(score - threshold) <= REVIEW_MARGIN_PERCENTAGE_POINTS
         )
+        reference = None
+        if reference_result:
+            cosine = reference_result["cosine"]
+            if not image_verification["intact"] or reference_check["sha256"] != image["sha256"] or not verified:
+                cosine, label = None, "Evidence integrity could not be verified"
+            elif cosine is None:
+                label = "Unreadable image" if reference_result["status"] == "unreadable" else "No supported face pair"
+            else:
+                label = "Face mismatch · manual review" if cosine < reference_check["threshold"] else "Faces consistent"
+            reference = {"cosine": cosine, "label": label, "threshold": reference_check["threshold"],
+                         "model": reference_check["model"], "device": reference_job["gpu_device"]}
         candidates.append({
             "id": row["id"], "source_category": row["source_category"], "source_ref": row["source_ref"],
             "source_url": match.get("source_url"), "is_simulated": match.get("is_simulated", True),
             "collected_at": match.get("collected_at", row["created_at"]), "sha256": digest,
             "similarity": row["similarity_score"], "exact": bool(row["is_exact_match"]), "rank": row["mpi_rank"],
             "score": score, "label": row["deepfake_label"], "model": row["deepfake_model"],
-            "review_recommended": review_recommended,
+            "review_recommended": review_recommended, "reference": reference,
             "forensics": metadata, "verified": verified,
         })
 
