@@ -1,0 +1,391 @@
+{
+  "verified_at": "2026-12-10T13:15:38.486414+00:00",
+  "source": {
+    "delivery": "licensed Wikimedia Commons archive of an Instagram cross-post",
+    "post_url": "https://www.instagram.com/p/1B8Ql_ystj/"
+  },
+  "uploads": [
+    {
+      "id": "5fc9fdab-944b-4a25-b072-982cd7a74708",
+      "filename": "instagram-archived.jpg",
+      "file_size": 151990,
+      "mime_type": "image/jpeg",
+      "sha256": "6f6e17cde7af8fd3d7bc430018d068560de7ae3e4147eca0f67abd28a507fe0a",
+      "phash": "c6e18f87d1a8a35a",
+      "uploaded_at": "2026-12-10T13:15:13.221561+00:00"
+    },
+    {
+      "id": "ad36782f-ce85-49af-8b76-263bc8367c08",
+      "filename": "instagram-archived.jpg",
+      "file_size": 151990,
+      "mime_type": "image/jpeg",
+      "sha256": "6f6e17cde7af8fd3d7bc430018d068560de7ae3e4147eca0f67abd28a507fe0a",
+      "phash": "c6e18f87d1a8a35a",
+      "uploaded_at": "2026-12-10T13:15:13.284863+00:00"
+    },
+    {
+      "id": "ccf45f9f-cc68-4b2e-ae73-afb71109479c",
+      "filename": "instagram-recompressed.jpg",
+      "file_size": 35406,
+      "mime_type": "image/jpeg",
+      "sha256": "b247bf993590c7cdff6c76035298cfd5e039de472fb44d150dd5e9f4bb29010a",
+      "phash": "c6c18f8771a831de",
+      "uploaded_at": "2026-12-10T13:15:13.326221+00:00"
+    },
+    {
+      "id": "493bf77c-d744-485d-aed7-06bf37eb1b60",
+      "filename": "nasa-original.png",
+      "file_size": 791555,
+      "mime_type": "image/png",
+      "sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+      "phash": "c2924c5532bddfc8",
+      "uploaded_at": "2026-12-10T13:15:13.392967+00:00"
+    }
+  ],
+  "integrity": {
+    "image_id": "ccf45f9f-cc68-4b2e-ae73-afb71109479c",
+    "intact": true,
+    "status": "INTACT",
+    "stored_sha256": "b247bf993590c7cdff6c76035298cfd5e039de472fb44d150dd5e9f4bb29010a",
+    "recomputed_sha256": "b247bf993590c7cdff6c76035298cfd5e039de472fb44d150dd5e9f4bb29010a",
+    "receipt": {
+      "status": "SEALED",
+      "version": "sdw-chunk-receipt-v1",
+      "chunk_size": 65536,
+      "stored_root": "f7bf17e9eb2772fb588654f93b853eedfb59b215c08ff76372b5d81186464127",
+      "computed_root": "f7bf17e9eb2772fb588654f93b853eedfb59b215c08ff76372b5d81186464127",
+      "changed_chunk_indexes": []
+    }
+  },
+  "scans": {
+    "exact": {
+      "scan_id": "ddf997be-d618-4e7b-9ba9-a9158f324dc5",
+      "mode": "custom",
+      "categories": [
+        "instagram"
+      ],
+      "mpi_ranks": 2,
+      "wall_time_ms": 3149.9973,
+      "distribution_ms": 0.3684,
+      "gather_and_merge_ms": 0.3706,
+      "total_candidates": 1,
+      "qualified_matches_count": 1,
+      "source_statuses": [
+        {
+          "source_id": "instagram",
+          "source_category": "social_media",
+          "dataset_id": "IG-LOCAL",
+          "source_name": "Authorized Instagram imports",
+          "available": true,
+          "is_simulated": false,
+          "candidate_count": 1,
+          "skipped_count": 0
+        }
+      ],
+      "rank_stats": [
+        {
+          "rank": 0,
+          "processed_count": 1,
+          "qualified_count": 1,
+          "worker_time_ms": 1281.4806
+        },
+        {
+          "rank": 1,
+          "processed_count": 0,
+          "qualified_count": 0,
+          "worker_time_ms": 0.0167
+        }
+      ],
+      "matches": [
+        {
+          "candidate_id": "IG-LOCAL/item/5fc9fdab-944b-4a25-b072-982cd7a74708",
+          "source_category": "social_media",
+          "source_name": "Authorized Instagram imports",
+          "source_id": "instagram",
+          "source_url": "https://www.instagram.com/p/1B8Ql_ystj/",
+          "dataset_id": "IG-LOCAL/item/5fc9fdab-944b-4a25-b072-982cd7a74708",
+          "candidate_sha256": "6f6e17cde7af8fd3d7bc430018d068560de7ae3e4147eca0f67abd28a507fe0a",
+          "candidate_phash": "c6e18f87d1a8a35a",
+          "extension": "jpg",
+          "processing_time_ms": 1281.463000000258,
+          "exact_sha256_match": true,
+          "hamming_distance": 0,
+          "similarity_score": 100.0,
+          "qualification_reason": "Exact SHA-256 byte-level match",
+          "collected_at": "2026-12-10T13:15:13.479022+00:00",
+          "mpi_rank": 0,
+          "is_simulated": false
+        }
+      ]
+    },
+    "near": {
+      "scan_id": "4651e50d-7cd8-4edd-a9d0-86707ffccb20",
+      "mode": "custom",
+      "categories": [
+        "instagram"
+      ],
+      "mpi_ranks": 2,
+      "wall_time_ms": 4280.684,
+      "distribution_ms": 0.345,
+      "gather_and_merge_ms": 3.0218,
+      "total_candidates": 1,
+      "qualified_matches_count": 1,
+      "source_statuses": [
+        {
+          "source_id": "instagram",
+          "source_category": "social_media",
+          "dataset_id": "IG-LOCAL",
+          "source_name": "Authorized Instagram imports",
+          "available": true,
+          "is_simulated": false,
+          "candidate_count": 1,
+          "skipped_count": 0
+        }
+      ],
+      "rank_stats": [
+        {
+          "rank": 0,
+          "processed_count": 1,
+          "qualified_count": 1,
+          "worker_time_ms": 1299.3627
+        },
+        {
+          "rank": 1,
+          "processed_count": 0,
+          "qualified_count": 0,
+          "worker_time_ms": 0.0143
+        }
+      ],
+      "matches": [
+        {
+          "candidate_id": "IG-LOCAL/item/5fc9fdab-944b-4a25-b072-982cd7a74708",
+          "source_category": "social_media",
+          "source_name": "Authorized Instagram imports",
+          "source_id": "instagram",
+          "source_url": "https://www.instagram.com/p/1B8Ql_ystj/",
+          "dataset_id": "IG-LOCAL/item/5fc9fdab-944b-4a25-b072-982cd7a74708",
+          "candidate_sha256": "6f6e17cde7af8fd3d7bc430018d068560de7ae3e4147eca0f67abd28a507fe0a",
+          "candidate_phash": "c6e18f87d1a8a35a",
+          "extension": "jpg",
+          "processing_time_ms": 1299.3429999996806,
+          "exact_sha256_match": false,
+          "hamming_distance": 8,
+          "similarity_score": 87.5,
+          "qualification_reason": "pHash similarity 87.5% >= 60.0% threshold",
+          "collected_at": "2026-12-10T13:15:13.479022+00:00",
+          "mpi_rank": 0,
+          "is_simulated": false
+        }
+      ]
+    },
+    "unrelated": {
+      "scan_id": "c09af639-36a7-4533-93ad-67974a8c4b92",
+      "mode": "custom",
+      "categories": [
+        "instagram"
+      ],
+      "mpi_ranks": 2,
+      "wall_time_ms": 2780.8654,
+      "distribution_ms": 0.2761,
+      "gather_and_merge_ms": 0.3216,
+      "total_candidates": 1,
+      "qualified_matches_count": 0,
+      "source_statuses": [
+        {
+          "source_id": "instagram",
+          "source_category": "social_media",
+          "dataset_id": "IG-LOCAL",
+          "source_name": "Authorized Instagram imports",
+          "available": true,
+          "is_simulated": false,
+          "candidate_count": 1,
+          "skipped_count": 0
+        }
+      ],
+      "rank_stats": [
+        {
+          "rank": 0,
+          "processed_count": 1,
+          "qualified_count": 0,
+          "worker_time_ms": 1084.7166
+        },
+        {
+          "rank": 1,
+          "processed_count": 0,
+          "qualified_count": 0,
+          "worker_time_ms": 0.012
+        }
+      ],
+      "matches": []
+    },
+    "inaccessible": {
+      "scan_id": "4345637c-a286-48dc-bffa-e21d3729781a",
+      "mode": "custom",
+      "categories": [
+        "instagram"
+      ],
+      "mpi_ranks": 2,
+      "wall_time_ms": 1882.4318,
+      "distribution_ms": 0.3739,
+      "gather_and_merge_ms": 0.3518,
+      "total_candidates": 0,
+      "qualified_matches_count": 0,
+      "source_statuses": [
+        {
+          "source_id": "instagram",
+          "source_category": "social_media",
+          "dataset_id": "IG-LOCAL",
+          "source_name": "Authorized Instagram imports",
+          "available": false,
+          "is_simulated": false,
+          "candidate_count": 0,
+          "skipped_count": 0
+        }
+      ],
+      "rank_stats": [
+        {
+          "rank": 0,
+          "processed_count": 0,
+          "qualified_count": 0,
+          "worker_time_ms": 0.0149
+        },
+        {
+          "rank": 1,
+          "processed_count": 0,
+          "qualified_count": 0,
+          "worker_time_ms": 0.0148
+        }
+      ],
+      "matches": []
+    },
+    "general": {
+      "scan_id": "76e8512e-9268-49ff-b373-04f0e4a0abc4",
+      "mode": "general",
+      "categories": [
+        "surface_web",
+        "social_media",
+        "deep_web",
+        "dark_web",
+        "instagram"
+      ],
+      "mpi_ranks": 4,
+      "wall_time_ms": 3585.6719,
+      "distribution_ms": 0.4406,
+      "gather_and_merge_ms": 0.4758,
+      "total_candidates": 101,
+      "qualified_matches_count": 1,
+      "source_statuses": [
+        {
+          "source_id": "surface_web",
+          "source_category": "surface_web",
+          "source_name": "Simulated public web archive",
+          "dataset_id": "SW-CORPUS",
+          "available": true,
+          "is_simulated": true,
+          "candidate_count": 25,
+          "skipped_count": 0
+        },
+        {
+          "source_id": "social_media",
+          "source_category": "social_media",
+          "source_name": "Simulated social media dataset",
+          "dataset_id": "SM-CORPUS",
+          "available": true,
+          "is_simulated": true,
+          "candidate_count": 25,
+          "skipped_count": 0
+        },
+        {
+          "source_id": "deep_web",
+          "source_category": "deep_web",
+          "source_name": "Simulated authorized non-indexed repository",
+          "dataset_id": "DW-CORPUS",
+          "available": true,
+          "is_simulated": true,
+          "candidate_count": 25,
+          "skipped_count": 0
+        },
+        {
+          "source_id": "dark_web",
+          "source_category": "dark_web",
+          "source_name": "Simulated threat-intelligence dataset",
+          "dataset_id": "TOR-CORPUS",
+          "available": true,
+          "is_simulated": true,
+          "candidate_count": 25,
+          "skipped_count": 0
+        },
+        {
+          "source_id": "instagram",
+          "source_category": "social_media",
+          "dataset_id": "IG-LOCAL",
+          "source_name": "Authorized Instagram imports",
+          "available": true,
+          "is_simulated": false,
+          "candidate_count": 1,
+          "skipped_count": 0
+        }
+      ],
+      "rank_stats": [
+        {
+          "rank": 0,
+          "processed_count": 26,
+          "qualified_count": 1,
+          "worker_time_ms": 1245.0139
+        },
+        {
+          "rank": 1,
+          "processed_count": 25,
+          "qualified_count": 0,
+          "worker_time_ms": 1399.3697
+        },
+        {
+          "rank": 2,
+          "processed_count": 25,
+          "qualified_count": 0,
+          "worker_time_ms": 1449.8032
+        },
+        {
+          "rank": 3,
+          "processed_count": 25,
+          "qualified_count": 0,
+          "worker_time_ms": 1446.7377
+        }
+      ],
+      "matches": [
+        {
+          "candidate_id": "IG-LOCAL/item/5fc9fdab-944b-4a25-b072-982cd7a74708",
+          "source_category": "social_media",
+          "source_name": "Authorized Instagram imports",
+          "source_id": "instagram",
+          "source_url": "https://www.instagram.com/p/1B8Ql_ystj/",
+          "dataset_id": "IG-LOCAL/item/5fc9fdab-944b-4a25-b072-982cd7a74708",
+          "candidate_sha256": "6f6e17cde7af8fd3d7bc430018d068560de7ae3e4147eca0f67abd28a507fe0a",
+          "candidate_phash": "c6e18f87d1a8a35a",
+          "extension": "jpg",
+          "processing_time_ms": 30.395700000553916,
+          "exact_sha256_match": false,
+          "hamming_distance": 8,
+          "similarity_score": 87.5,
+          "qualification_reason": "pHash similarity 87.5% >= 60.0% threshold",
+          "collected_at": "2026-12-10T13:15:13.479022+00:00",
+          "mpi_rank": 0,
+          "is_simulated": false
+        }
+      ]
+    }
+  },
+  "gpu_export": {
+    "job_id": "bb6736bf-a43c-4a5d-b6d1-ac2e96bb4258",
+    "sha256": "6f6e17cde7af8fd3d7bc430018d068560de7ae3e4147eca0f67abd28a507fe0a",
+    "matches_archive_bytes": true
+  },
+  "cross_user_isolation": "passed",
+  "audit": {
+    "valid": true,
+    "status": "VALID",
+    "total_records": 23,
+    "first_invalid_id": null,
+    "reason": null
+  }
+}

@@ -1,0 +1,62 @@
+# SecureDigitalWallet
+
+CS426 Assignment 3 · Parallel and Distributed Computing · Air University, Islamabad
+
+A local web application for private image registration, scoped MPI matching, NVIDIA CUDA classifier jobs, and user-reviewed evidence reports.
+
+## Run locally
+
+Use Python 3.12, Node.js 22.12 or newer, and an MPI runtime. On Linux or WSL, install Open MPI with your package manager. On Windows, use a native virtual environment and install Intel MPI via PyPI.
+
+**Linux or WSL**
+
+```sh
+sudo apt install openmpi-bin libopenmpi-dev
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+**Windows PowerShell**
+
+```powershell
+py -3.12 -m venv .venv-win
+$walletPython = ".venv-win/Scripts/python.exe"
+& $walletPython -m pip install -r backend/requirements.txt impi-rt
+$mpiBin = (Resolve-Path ".venv-win/Library/bin").Path
+$env:Path = "$mpiBin;$env:Path"
+$env:I_MPI_FABRICS = "shm"
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+& $walletPython -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+Open [the local wallet](http://127.0.0.1:8000/). Use a new test account. Keep the vault database and evidence directory private and back up their installation key together. Keep old submissions and the handoff ZIP separate from the current source.
+
+## Demonstration
+
+1. Run `python -m scripts.export_demo_job` with the MPI environment active. It produces a synthetic probe, a job ZIP and an isolated demo database in `artifacts/demo/`.
+2. In the wallet, register and upload `artifacts/demo/demo-probe.png`. Verify its SHA-256, 64-bit pHash, and HMAC-authenticated integrity receipt.
+3. Run General Scan with two ranks. The probe has one exact surface fixture and one near social fixture. Run Custom Scan with dark web selected to see the no-match case. Create an empty `datasets/dark_web.disabled` marker for a local unavailable-source demonstration, then remove that marker.
+4. Export the ZIP from the scan you intend to grade. Open [the GPU notebook](kaggle/phase5_gpu_worker.ipynb) in Colab, choose an NVIDIA T4 runtime, and upload the ZIP as `/content/gpu_job.zip`. Run all cells and import the downloaded result ZIP into the same wallet job. The notebook prints device evidence, launch dimensions, synchronized timings, and CPU/GPU score agreement. An unsigned import alone does not authenticate GPU execution. Pair it with the live notebook output.
+5. Inspect candidate scores and EXIF status. Prepare and download a private PDF, review it, then confirm the simulated NCCIA handoff. The official portal opens only through the displayed link. [NCCIA complaint portal](https://complaint.nccia.gov.pk/)
+6. Run `python -m scripts.demo_audit_tamper` to show record-edit detection. Run `python -m pytest -q` and `python -m benchmarks.benchmark_mpi` to repeat the integration checks and MPI benchmark.
+
+### Instagram photo demonstration
+
+1. Start the running app and execute `python -m scripts.verify_photo_workflow` in another terminal. It uploads two copies of the Instagram-origin archival JPEG, an edited derivative, and an unrelated NASA photograph into disposable demo accounts over the HTTP API. It runs exact, near, unrelated, and empty-source cases, plus a four-rank General Scan. The script outputs a JSON record and a GPU input ZIP under `artifacts/verification/`.
+2. To perform the steps manually, upload `datasets/photo_demo/instagram-archived.jpg` and `datasets/photo_demo/instagram-recompressed.jpg` through the Vault. In **Distributed scans**, add the archived file to **Authorized Instagram imports**, enter its recorded permalink, and confirm permission to use the copy. Select the recompressed query image, then choose **Select only Instagram imports** and run a two-rank Custom Scan. The byte hashes differ and the pHash score is 87.5%.
+3. For a file you have rights to use, follow the same steps with your exported Instagram copy and its post permalink. The app reads that local collection and records the URL as provenance. General Scan searches all four simulated categories plus any authorized Instagram imports in your wallet.
+
+[Photo fixtures and licenses](datasets/photo_demo/README.md) · [Requirement-by-requirement verification](docs/SUBMISSION_CHECKLIST.md)
+
+After running the GPU worker, run its **Pixel-level verification and model sensitivity** cell to compare every RGB output against the CPU reference and display a pixel-level sensitivity heatmap. [Measured pixel check](artifacts/verification/pixel-proof.json) · [Heatmap](artifacts/verification/pixel-verification.jpg)
+
+The script-generated ZIP is bound to the isolated demo database. To import that exact ZIP's results via the UI, point `DATABASE_PATH` to `artifacts/demo/wallet.db` and `PRIVATE_EVIDENCE_DIR` to `artifacts/demo/private` before starting FastAPI, then use the disposable account stored locally in `artifacts/demo/demo_login.json`. Do not include that file, the demo database, or the private folder in a submission.
+
+[Technical report](docs/TECHNICAL_REPORT.md) · [Dataset](datasets/README.md) · [MPI measurements](benchmarks/mpi_benchmark_results.csv) · [CUDA measurements](benchmarks/cuda_benchmark_results.csv) · [Synthetic evidence PDF](artifacts/demo/evidence-final.pdf)
+
+Run `python -m scripts.make_handoff_zip` to rebuild the source and evidence archive from the current files.

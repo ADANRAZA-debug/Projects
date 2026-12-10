@@ -1,0 +1,14 @@
+{
+  "candidate_sha256": "6f6e17cde7af8fd3d7bc430018d068560de7ae3e4147eca0f67abd28a507fe0a",
+  "gpu_device": "Tesla T4",
+  "image_dimensions": [
+    224,
+    224
+  ],
+  "pixel_locations_checked": 50176,
+  "rgb_values_checked": 150528,
+  "absolute_tolerance": 1e-06,
+  "mismatches": 0,
+  "max_absolute_error": 5.9138983488082886e-08,
+  "attribution": "maximum absolute fake-logit input gradient across RGB channels"
+}

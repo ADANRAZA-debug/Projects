@@ -1,0 +1,14 @@
+{
+  "scope": "isolated synthetic demo",
+  "consent_required": true,
+  "pdf_sha256": "c60ef77ab4e7e87388a44a9199a33be3fcdfdd38b49bf56255ab4dc635c24e5b",
+  "status": "simulated_handoff",
+  "official_portal": "https://complaint.nccia.gov.pk/",
+  "audit_event": {
+    "id": 12,
+    "event_type": "NCCIA_SIMULATED_HANDOFF",
+    "prev_hash": "2e57057f65ccbd900ea33f79bd2a68ca95946a41a1840f9c465b73d2072de9f3",
+    "curr_hash": "0a2f0d75832a5247c852998547812ab75b21af3f9fd0c98d4ca70ed38dc4a423",
+    "created_at": "2026-12-10T13:01:06.752717+00:00"
+  }
+}

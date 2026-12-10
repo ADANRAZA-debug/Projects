@@ -1,0 +1,63 @@
+{
+  "gpu_device": "Tesla T4",
+  "model": "dima806/deepfake_vs_real_image_detection",
+  "model_revision": "29e4cf9efc543845610045f6ba7e88e5cf9d9301",
+  "threshold": 50,
+  "cuda": {
+    "grid": [
+      14,
+      14
+    ],
+    "block": [
+      16,
+      16
+    ],
+    "torch_version": "2.14.1+cu130",
+    "runtime": "13.0",
+    "compute_capability": [
+      7,
+      5
+    ],
+    "repeated_trials": 3
+  },
+  "results": [
+    {
+      "case": "NASA public-domain astronaut photo",
+      "rgb_input_sha256": "1b8467c224081c5fe7b48a254553c096fd548cc5fcebcdf99c4b5b8a0ff30b72",
+      "score_pct": 1.49,
+      "classification": "Not flagged",
+      "cpu": {
+        "preprocess_ms": 0.3852,
+        "inference_ms": 587.9299,
+        "total_ms": 588.3395
+      },
+      "gpu": {
+        "h2d_ms": 0.1063,
+        "kernel_ms": 0.6285,
+        "inference_ms": 23.4479,
+        "d2h_ms": 0.049,
+        "total_ms": 24.3492
+      },
+      "cpu_gpu_score_delta": 0.0
+    },
+    {
+      "case": "synthetic mirrored face patch edit of NASA photo",
+      "rgb_input_sha256": "231eca3903fceda5a2c72617c605ef8b2bd24283177419834956b873fec1425d",
+      "score_pct": 1.22,
+      "classification": "Not flagged",
+      "cpu": {
+        "preprocess_ms": 0.3404,
+        "inference_ms": 429.5729,
+        "total_ms": 429.9049
+      },
+      "gpu": {
+        "h2d_ms": 0.0613,
+        "kernel_ms": 0.3789,
+        "inference_ms": 23.2429,
+        "d2h_ms": 0.0328,
+        "total_ms": 23.7185
+      },
+      "cpu_gpu_score_delta": 0.0
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+.venv/
+.venv-win/
+.wallet-work/
+__pycache__/
+*.pyc
+.env
+*.db
+uploads/
+private_evidence/
+artifacts/
+node_modules/
+dist/
+build/
+.ipynb_checkpoints/

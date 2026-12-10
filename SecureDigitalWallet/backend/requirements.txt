@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+pydantic[email]
+pydantic-settings
+python-multipart
+passlib[bcrypt]
+bcrypt==4.0.1
+PyJWT
+Pillow
+cryptography
+reportlab
+mpi4py
+imagehash
+numpy
+pytest
+httpx

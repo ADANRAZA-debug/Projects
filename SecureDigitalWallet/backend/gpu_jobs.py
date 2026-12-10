@@ -1,0 +1,188 @@
+"""Portable GPU jobs using authorized corpus candidates bound to their MPI fingerprints."""
+import io
+import json
+import math
+import uuid
+import zipfile
+from datetime import datetime, timezone
+from pathlib import PurePosixPath
+from cryptography.exceptions import InvalidTag
+
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+
+from backend.audit import append_audit_record
+from backend.auth import get_current_user
+from backend.database import db_session
+from backend.fingerprint import compute_sha256
+from mpi_engine.sources import resolve_candidate
+
+
+router = APIRouter(prefix="/api/gpu-jobs", tags=["gpu-jobs"])
+MODEL_NAME = "dima806/deepfake_vs_real_image_detection"
+RESULTS_MEMBER = "gpu_results/results.json"
+MAX_RESULTS_BYTES = 2 * 1024 * 1024
+
+
+class ExportJobRequest(BaseModel):
+    scan_id: str
+
+
+@router.post("/export")
+def export_gpu_job(req: ExportJobRequest, current_user: dict = Depends(get_current_user)):
+    with db_session() as conn:
+        scan = conn.execute(
+            "SELECT id FROM scans WHERE id = ? AND user_id = ?",
+            (req.scan_id, current_user["id"]),
+        ).fetchone()
+        if not scan:
+            raise HTTPException(404, "Scan not found.")
+        matches = conn.execute(
+            "SELECT * FROM scan_matches WHERE scan_id = ? ORDER BY source_category, source_ref", (req.scan_id,)
+        ).fetchall()
+
+    if not matches:
+        raise HTTPException(400, "No qualifying candidates to export.")
+
+    job_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    manifest = {"job_id": job_id, "scan_id": req.scan_id, "exported_at": now, "candidates": []}
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
+        for match in matches:
+            stored = json.loads(match["metadata_json"] or "{}")
+            if not stored.get("candidate_sha256"):
+                raise HTTPException(409, "Run a new scan to obtain verified candidate images.")
+            try:
+                kind, data = resolve_candidate(match["source_category"], match["source_ref"], current_user["id"])
+            except (OSError, ValueError, InvalidTag) as exc:
+                raise HTTPException(409, "A matched source is unavailable. Run a fresh scan.") from exc
+            digest = compute_sha256(data)
+            if digest != stored["candidate_sha256"]:
+                raise HTTPException(409, "Candidate bytes changed after the scan.")
+            filename = f"{match['id']}.{kind}"
+            manifest["candidates"].append({
+                "candidate_id": match["id"], "filename": filename, "sha256": digest,
+                "source_category": match["source_category"], "source_ref": match["source_ref"],
+                "similarity_score": match["similarity_score"],
+            })
+            zf.writestr(f"gpu_job/images/{filename}", data)
+        zf.writestr("gpu_job/manifest.json", json.dumps(manifest, indent=2))
+
+    with db_session() as conn:
+        conn.execute(
+            "INSERT INTO gpu_jobs (id, scan_id, status, created_at) VALUES (?, ?, ?, ?)",
+            (job_id, req.scan_id, "exported", now),
+        )
+        conn.execute("INSERT INTO gpu_job_details (job_id, manifest_json) VALUES (?, ?)", (job_id, json.dumps(manifest)))
+        append_audit_record("GPU_JOB_EXPORTED", {
+            "user_id": current_user["id"], "job_id": job_id, "scan_id": req.scan_id, "candidate_count": len(matches),
+        }, conn=conn)
+    archive.seek(0)
+    return StreamingResponse(archive, media_type="application/zip", headers={
+        "Content-Disposition": f'attachment; filename="gpu_job_{job_id}.zip"',
+        "X-GPU-Job-Id": job_id,
+    })
+
+
+def read_results(raw: bytes) -> dict:
+    if len(raw) > MAX_RESULTS_BYTES:
+        raise HTTPException(413, "GPU result archive exceeds the size limit.")
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            for name in archive.namelist():
+                relative = PurePosixPath(name)
+                if relative.is_absolute() or ".." in relative.parts or "\\" in name or ":" in name:
+                    raise HTTPException(400, "Unsafe path in ZIP archive.")
+            if archive.namelist().count(RESULTS_MEMBER) != 1:
+                raise HTTPException(400, "Expected one results.json file in the GPU archive.")
+            if archive.getinfo(RESULTS_MEMBER).file_size > MAX_RESULTS_BYTES:
+                raise HTTPException(413, "GPU result document exceeds the size limit.")
+            results = json.loads(archive.read(RESULTS_MEMBER))
+    except (zipfile.BadZipFile, ValueError, RuntimeError, NotImplementedError) as exc:
+        raise HTTPException(400, "Invalid GPU results ZIP or JSON.") from exc
+    if not isinstance(results, dict):
+        raise HTTPException(400, "GPU results must be a JSON object.")
+    return results
+
+
+def valid_score(value):
+    return type(value) in (int, float) and 0 <= value <= 100 and math.isfinite(value)
+
+
+@router.post("/import/{job_id}")
+async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_user: dict = Depends(get_current_user)):
+    result = read_results(await file.read(MAX_RESULTS_BYTES + 1))
+    if result.get("job_id") != job_id:
+        raise HTTPException(400, "Job ID mismatch in results.json.")
+    items = result.get("results")
+    threshold = result.get("threshold")
+    device = result.get("gpu_device")
+    if not isinstance(items, list) or not valid_score(threshold) or not isinstance(device, str) or not device.strip():
+        raise HTTPException(400, "GPU device, classification threshold, and candidate results are required.")
+
+    with db_session() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        job = conn.execute(
+            """SELECT g.*, d.manifest_json FROM gpu_jobs g JOIN scans s ON g.scan_id = s.id
+               LEFT JOIN gpu_job_details d ON d.job_id = g.id WHERE g.id = ? AND s.user_id = ?""",
+            (job_id, current_user["id"]),
+        ).fetchone()
+        if not job:
+            raise HTTPException(404, "GPU job not found.")
+        if job["status"] == "completed":
+            raise HTTPException(409, "Results already imported for this job.")
+        if not job["manifest_json"]:
+            raise HTTPException(409, "Export a fresh job from a verified scan.")
+        manifest = json.loads(job["manifest_json"])
+        expected = {candidate["candidate_id"]: candidate["sha256"] for candidate in manifest["candidates"]}
+        if len(items) != len(expected):
+            raise HTTPException(400, "Results must contain every exported candidate.")
+        for item in items:
+            if not isinstance(item, dict) or not isinstance(item.get("candidate_id"), str):
+                raise HTTPException(400, "Malformed candidate result.")
+            candidate_id = item["candidate_id"]
+            if expected.pop(candidate_id, None) != item.get("sha256") or not item.get("sha256"):
+                raise HTTPException(400, "Unknown, duplicate, or SHA-256 mismatched candidate.")
+            score = item.get("deepfake_score")
+            label = "Uncertain / Unsupported"
+            if score is not None:
+                if not valid_score(score):
+                    raise HTTPException(400, "Invalid deepfake likelihood.")
+                label = "Likely manipulated" if score >= threshold else "Not flagged"
+            if item.get("model_name") != MODEL_NAME:
+                raise HTTPException(400, "Unexpected classifier model.")
+            conn.execute(
+                """UPDATE scan_matches SET deepfake_score = ?, deepfake_label = ?, deepfake_model = ?
+                   WHERE id = ? AND scan_id = ?""",
+                (score, label, MODEL_NAME, candidate_id, job["scan_id"]),
+            )
+        telemetry = {key: result[key] for key in ("benchmark", "cuda", "threshold") if key in result}
+        conn.execute("UPDATE gpu_job_details SET telemetry_json = ? WHERE job_id = ?", (json.dumps(telemetry), job_id))
+        conn.execute(
+            "UPDATE gpu_jobs SET status = 'completed', gpu_device = ?, completed_at = ? WHERE id = ?",
+            (device, datetime.now(timezone.utc).isoformat(), job_id),
+        )
+        append_audit_record("GPU_RESULTS_IMPORTED", {
+            "user_id": current_user["id"], "job_id": job_id, "scan_id": job["scan_id"],
+            "gpu_device": device, "count": len(items),
+        }, conn=conn)
+    return {"job_id": job_id, "status": "completed", "imported_count": len(items)}
+
+
+@router.get("/{job_id}")
+def get_gpu_job(job_id: str, current_user: dict = Depends(get_current_user)):
+    with db_session() as conn:
+        job = conn.execute(
+            """SELECT g.*, d.telemetry_json FROM gpu_jobs g JOIN scans s ON g.scan_id = s.id
+               LEFT JOIN gpu_job_details d ON d.job_id = g.id WHERE g.id = ? AND s.user_id = ?""",
+            (job_id, current_user["id"]),
+        ).fetchone()
+        if not job:
+            raise HTTPException(404, "GPU job not found.")
+        matches = conn.execute(
+            "SELECT * FROM scan_matches WHERE scan_id = ? ORDER BY source_category, source_ref",
+            (job["scan_id"],),
+        ).fetchall()
+    return {"job": dict(job), "results": [dict(match) for match in matches]}

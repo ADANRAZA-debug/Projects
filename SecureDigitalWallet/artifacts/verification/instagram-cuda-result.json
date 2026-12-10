@@ -1,0 +1,92 @@
+{
+  "result": {
+    "job_id": "bb6736bf-a43c-4a5d-b6d1-ac2e96bb4258",
+    "gpu_device": "Tesla T4",
+    "threshold": 50.0,
+    "model_revision": "29e4cf9efc543845610045f6ba7e88e5cf9d9301",
+    "results": [
+      {
+        "candidate_id": "a272b43f-6501-40b1-88bd-96c790fe4439",
+        "sha256": "6f6e17cde7af8fd3d7bc430018d068560de7ae3e4147eca0f67abd28a507fe0a",
+        "model_name": "dima806/deepfake_vs_real_image_detection",
+        "deepfake_score": 22.98
+      }
+    ],
+    "cuda": {
+      "grid": [
+        14,
+        14
+      ],
+      "block": [
+        16,
+        16
+      ],
+      "torch_version": "2.14.1+cu130",
+      "runtime": "13.0",
+      "compute_capability": [
+        7,
+        5
+      ],
+      "repeated_trials": 3
+    },
+    "benchmark": [
+      {
+        "candidate_id": "a272b43f-6501-40b1-88bd-96c790fe4439",
+        "decode_resize_ms": 13.7399,
+        "host_pin_ms": 0.247,
+        "cpu": {
+          "preprocess_ms": 0.367,
+          "inference_ms": 425.0632,
+          "total_ms": 425.4189
+        },
+        "gpu": {
+          "h2d_ms": 0.0756,
+          "kernel_ms": 0.4294,
+          "inference_ms": 23.2821,
+          "d2h_ms": 0.0486,
+          "total_ms": 23.8254
+        },
+        "cpu_gpu_score_delta": 0.0
+      }
+    ]
+  },
+  "import": {
+    "job_id": "bb6736bf-a43c-4a5d-b6d1-ac2e96bb4258",
+    "status": "completed",
+    "imported_count": 1
+  },
+  "photo": {
+    "id": "a272b43f-6501-40b1-88bd-96c790fe4439",
+    "source_category": "social_media",
+    "source_ref": "IG-LOCAL/item/5fc9fdab-944b-4a25-b072-982cd7a74708",
+    "source_url": "https://www.instagram.com/p/1B8Ql_ystj/",
+    "is_simulated": false,
+    "collected_at": "2026-12-10T13:15:13.479022+00:00",
+    "sha256": "6f6e17cde7af8fd3d7bc430018d068560de7ae3e4147eca0f67abd28a507fe0a",
+    "similarity": 87.5,
+    "exact": false,
+    "rank": 0,
+    "score": 22.98,
+    "label": "Not flagged",
+    "model": "dima806/deepfake_vs_real_image_detection",
+    "forensics": {
+      "status": "missing",
+      "format": "JPEG",
+      "camera_make": null,
+      "camera_model": null,
+      "editing_software": null,
+      "captured_at": null,
+      "modified_at": null,
+      "gps_tags_present": false,
+      "flags": [
+        "EXIF metadata is missing.",
+        "Missing camera model.",
+        "Missing editing software.",
+        "Missing captured at.",
+        "Missing modified at."
+      ]
+    },
+    "verified": true
+  },
+  "report_sha256": "2483028a75d76b25d3f3b59672c03fc66c885f72b32470c27dba0583def5f527"
+}

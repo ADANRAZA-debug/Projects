@@ -1,0 +1,47 @@
+[
+  {
+    "case": "exact bytes",
+    "ground_truth_shared_origin": true,
+    "exact_sha256_match": true,
+    "hamming_distance": 0,
+    "phash_similarity": 100.0,
+    "qualified": true,
+    "reason": "Exact SHA-256 byte-level match"
+  },
+  {
+    "case": "near copy with overlay and recompression",
+    "ground_truth_shared_origin": true,
+    "exact_sha256_match": false,
+    "hamming_distance": 6,
+    "phash_similarity": 90.62,
+    "qualified": true,
+    "reason": "pHash similarity 90.62% >= 60.0% threshold"
+  },
+  {
+    "case": "unrelated corpus candidate",
+    "ground_truth_shared_origin": false,
+    "exact_sha256_match": false,
+    "hamming_distance": 60,
+    "phash_similarity": 6.25,
+    "qualified": false,
+    "reason": "pHash similarity 6.25% < 60.0% threshold and no SHA-256 match"
+  },
+  {
+    "case": "different solid colors with indistinguishable grayscale structure",
+    "ground_truth_shared_origin": false,
+    "exact_sha256_match": false,
+    "hamming_distance": 0,
+    "phash_similarity": 100.0,
+    "qualified": true,
+    "reason": "pHash similarity 100.0% >= 60.0% threshold"
+  },
+  {
+    "case": "derived image with 180-degree rotation",
+    "ground_truth_shared_origin": true,
+    "exact_sha256_match": false,
+    "hamming_distance": 34,
+    "phash_similarity": 46.88,
+    "qualified": false,
+    "reason": "pHash similarity 46.88% < 60.0% threshold and no SHA-256 match"
+  }
+]

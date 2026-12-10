@@ -1,0 +1,150 @@
+"""Phase 5 tests: GPU Job Export/Import, Hash Validation, Path Traversal, and Isolation (Mocked GPU Results)."""
+import hashlib
+import io
+import json
+import zipfile
+from PIL import Image
+from pathlib import Path
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.config import settings
+from backend.database import init_db
+from backend.main import app
+from mpi_engine.sources import demo_probe
+from forensic_engine.metadata import inspect_image
+
+
+def test_exif_reports_inconsistent_capture_and_modification_times():
+    tags = Image.Exif()
+    tags[272] = "Synthetic test camera"
+    tags[306] = "2026:01:01 09:00:00"
+    tags[36867] = "2026:01:02 09:00:00"
+    buffer = io.BytesIO()
+    Image.new("RGB", (24, 24), "navy").save(buffer, "JPEG", exif=tags)
+    result = inspect_image(buffer.getvalue())
+    assert result["status"] == "available"
+    assert "EXIF modification time predates capture time." in result["flags"]
+    assert not result["gps_tags_present"]
+
+
+@pytest.fixture(autouse=True)
+def isolated_env(tmp_path: Path, monkeypatch):
+    db_file = tmp_path / "test_phase5.db"
+    evidence_dir = tmp_path / "private_evidence"
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(settings, "DATABASE_PATH", db_file)
+    monkeypatch.setattr(settings, "PRIVATE_EVIDENCE_DIR", evidence_dir)
+    init_db()
+    yield
+
+
+def _setup_scan(client: TestClient, username: str) -> tuple[dict, str]:
+    client.post(
+        "/api/auth/register",
+        json={"username": username, "email": f"{username}@example.com", "password": "password123"},
+    )
+    token = client.post(
+        "/api/auth/login", data={"username": username, "password": "password123"}
+    ).json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+
+    img_id = client.post(
+        "/api/vault/upload",
+        headers=headers,
+        files={"file": ("probe.png", demo_probe(), "image/png")},
+    ).json()["id"]
+
+    scan_id = client.post(
+        "/api/scans/general", headers=headers, json={"image_id": img_id, "mpi_ranks": 2}
+    ).json()["scan_id"]
+    return headers, scan_id
+
+
+def _make_results_zip(payload: dict, arcname: str = "gpu_results/results.json") -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr(arcname, json.dumps(payload))
+    return buf.getvalue()
+
+
+def test_gpu_export_import_and_security_checks():
+    client = TestClient(app)
+    h1, scan_id = _setup_scan(client, "gpu_user1")
+    h2, _ = _setup_scan(client, "gpu_user2")
+
+    # Export GPU job ZIP
+    exp = client.post("/api/gpu-jobs/export", headers=h1, json={"scan_id": scan_id})
+    assert exp.status_code == 200
+    job_id = exp.headers["X-GPU-Job-Id"]
+
+    with zipfile.ZipFile(io.BytesIO(exp.content), "r") as zf:
+        manifest = json.loads(zf.read("gpu_job/manifest.json"))
+    assert manifest["job_id"] == job_id
+    assert len(manifest["candidates"]) == 2
+    cand0 = manifest["candidates"][0]
+
+    # Cross-user access rejected
+    assert client.get(f"/api/gpu-jobs/{job_id}", headers=h2).status_code == 404
+
+    # Path traversal rejected
+    bad_zip = _make_results_zip({"job_id": job_id}, arcname="../evil.json")
+    r_trav = client.post(
+        f"/api/gpu-jobs/import/{job_id}",
+        headers=h1,
+        files={"file": ("evil.zip", bad_zip, "application/zip")},
+    )
+    assert r_trav.status_code == 400
+
+    payload = {
+        "job_id": job_id,
+        "gpu_device": "Mock CUDA test device",
+        "threshold": 50,
+        "results": [
+            {
+                "candidate_id": candidate["candidate_id"],
+                "sha256": candidate["sha256"],
+                "deepfake_score": 88.5,
+                "model_name": "dima806/deepfake_vs_real_image_detection",
+            }
+            for candidate in manifest["candidates"]
+        ],
+    }
+    good_zip = _make_results_zip(payload)
+    payload["results"][0]["sha256"] = "wrong_hash"
+    assert client.post(
+        f"/api/gpu-jobs/import/{job_id}", headers=h1,
+        files={"file": ("bad.zip", _make_results_zip(payload), "application/zip")},
+    ).status_code == 400
+
+    r_ok = client.post(
+        f"/api/gpu-jobs/import/{job_id}",
+        headers=h1,
+        files={"file": ("good.zip", good_zip, "application/zip")},
+    )
+    assert r_ok.status_code == 200
+    assert r_ok.json()["imported_count"] == 2
+
+    review = client.get(f"/api/evidence/scans/{scan_id}/review", headers=h1).json()
+    assert {item["forensics"]["status"] for item in review["candidates"]} == {"available", "missing"}
+    assert any(item["forensics"].get("gps_tags_present") for item in review["candidates"])
+    assert {item["label"] for item in review["candidates"]} == {"Likely manipulated"}
+    report = client.post(f"/api/evidence/scans/{scan_id}/reports", headers=h1).json()
+    pdf = client.get(report["download_path"], headers=h1)
+    assert pdf.content.startswith(b"%PDF")
+    assert hashlib.sha256(pdf.content).hexdigest() == report["pdf_sha256"]
+    assert client.get(report["download_path"], headers=h2).status_code == 404
+    handoff = f"/api/evidence/reports/{report['report_id']}/consent"
+    consent = {"reviewed": True, "consent": False, "pdf_sha256": report["pdf_sha256"]}
+    assert client.post(handoff, headers=h1, json=consent).status_code == 400
+    consent["consent"] = True
+    assert client.post(handoff, headers=h1, json=consent).json()["status"] == "simulated_handoff"
+
+    # Duplicate import rejected
+    r_dup = client.post(
+        f"/api/gpu-jobs/import/{job_id}",
+        headers=h1,
+        files={"file": ("good.zip", good_zip, "application/zip")},
+    )
+    assert r_dup.status_code == 409

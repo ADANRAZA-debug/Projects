@@ -1,0 +1,75 @@
+{
+  "job_id": "4b4a507c-9514-4b87-b789-037fce49e0a1",
+  "gpu_device": "Tesla T4",
+  "threshold": 50.0,
+  "model_revision": "29e4cf9efc543845610045f6ba7e88e5cf9d9301",
+  "results": [
+    {
+      "candidate_id": "e479f9c7-075d-4433-ab9c-31257ac3fc19",
+      "sha256": "123b73069a6a111260a1fc4779fe99fb844cfedbb82a30fa7a2f96fd2a087955",
+      "model_name": "dima806/deepfake_vs_real_image_detection",
+      "deepfake_score": 6.2
+    },
+    {
+      "candidate_id": "ddeda1bb-6d95-47b9-a58a-702a72139739",
+      "sha256": "8e54cc64d25eeef5861b83020f5b74f36483fb02a67cd67535aa9984f2747a62",
+      "model_name": "dima806/deepfake_vs_real_image_detection",
+      "deepfake_score": 7.64
+    }
+  ],
+  "cuda": {
+    "grid": [
+      14,
+      14
+    ],
+    "block": [
+      16,
+      16
+    ],
+    "torch_version": "2.14.1+cu130",
+    "runtime": "13.0",
+    "compute_capability": [
+      7,
+      5
+    ],
+    "repeated_trials": 3
+  },
+  "benchmark": [
+    {
+      "candidate_id": "e479f9c7-075d-4433-ab9c-31257ac3fc19",
+      "decode_resize_ms": 53.2693,
+      "host_pin_ms": 2.8605,
+      "cpu": {
+        "preprocess_ms": 0.3213,
+        "inference_ms": 384.2593,
+        "total_ms": 385.0623
+      },
+      "gpu": {
+        "h2d_ms": 0.0765,
+        "kernel_ms": 0.4255,
+        "inference_ms": 23.254,
+        "d2h_ms": 0.0332,
+        "total_ms": 23.7915
+      },
+      "cpu_gpu_score_delta": 0.0
+    },
+    {
+      "candidate_id": "ddeda1bb-6d95-47b9-a58a-702a72139739",
+      "decode_resize_ms": 1.1206,
+      "host_pin_ms": 1.0276,
+      "cpu": {
+        "preprocess_ms": 0.3761,
+        "inference_ms": 393.482,
+        "total_ms": 393.8471
+      },
+      "gpu": {
+        "h2d_ms": 0.1167,
+        "kernel_ms": 0.6187,
+        "inference_ms": 23.4306,
+        "d2h_ms": 0.0427,
+        "total_ms": 24.4115
+      },
+      "cpu_gpu_score_delta": 0.0
+    }
+  ]
+}
