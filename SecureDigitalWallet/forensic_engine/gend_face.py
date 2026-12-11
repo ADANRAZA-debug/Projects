@@ -1,7 +1,6 @@
 """Single-image GenD CLIP classification with a pinned, data-only checkpoint."""
 import hashlib
 import io
-import math
 from pathlib import Path
 
 import cv2
@@ -9,19 +8,15 @@ import numpy as np
 import torch
 from PIL import Image, ImageOps
 
-from forensic_engine.detector_spec import GEND_CUTOFF as CUTOFF, GEND_MODEL as MODEL, GEND_REVISION as REVISION
+from forensic_engine.detector_spec import (
+    GEND_CUTOFF as CUTOFF, GEND_MODEL as MODEL, GEND_MULTIVIEW_CONTEXTS as MULTIVIEW_CONTEXTS,
+    GEND_REVISION as REVISION, aggregate_gend_views as aggregate_views,
+)
 from forensic_engine.face_swap import YUNET_REVISION, YUNET_SHA256, verified_file
 
 
 WEIGHTS_SHA256 = "d76f0bdfd74a29fe1b1c1b84a80ac92486993e426878e8c7a3944281fbb96833"
 LANDMARK_TEMPLATE = np.array([[.34, .46], [.66, .46], [.50, .64], [.37, .82], [.63, .82]], np.float32)
-MULTIVIEW_CONTEXTS = (1.30, 1.85, 2.15)
-
-
-def aggregate_views(scores):
-    probabilities = [min(.9999, max(.0001, score / 100)) for score in scores]
-    mean_log_odds = sum(math.log(value / (1 - value)) for value in probabilities) / len(probabilities)
-    return 100 / (1 + math.exp(-mean_log_odds))
 
 
 class GenDFaceDetector:

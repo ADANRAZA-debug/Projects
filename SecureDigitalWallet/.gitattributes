@@ -4,3 +4,4 @@
 *.jpg binary
 *.jpeg binary
 *.zip binary
+benchmarks/gend_holdout_selection.json text eol=lf

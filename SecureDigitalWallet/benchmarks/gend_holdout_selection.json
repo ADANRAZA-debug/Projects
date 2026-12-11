@@ -1,0 +1,343 @@
+{
+  "dataset": "OpenRL/DeepFakeFace",
+  "revision": "eb2a54fbf2567790bd3dc61d09fdaade6bb6c31c",
+  "selection_rule": "24 paired source IDs sorted by SHA-256 of CS426-holdout-20261212-v1: plus member suffix after excluding previously evaluated source IDs from benchmark JSON records. Frozen before inference. One genuine and one InsightFace swap per source ID.",
+  "entries": [
+    {
+      "id": "H01-real",
+      "pair": "H01",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/71/3091971_1891-07-17_1947.jpg"
+    },
+    {
+      "id": "H01-swap",
+      "pair": "H01",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/71/3091971_1891-07-17_1947.jpg"
+    },
+    {
+      "id": "H02-real",
+      "pair": "H02",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/73/4247873_1969-01-06_2015.jpg"
+    },
+    {
+      "id": "H02-swap",
+      "pair": "H02",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/73/4247873_1969-01-06_2015.jpg"
+    },
+    {
+      "id": "H03-real",
+      "pair": "H03",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/19/6233919_1967-12-08_2007.jpg"
+    },
+    {
+      "id": "H03-swap",
+      "pair": "H03",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/19/6233919_1967-12-08_2007.jpg"
+    },
+    {
+      "id": "H04-real",
+      "pair": "H04",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/12/5885912_1982-09-19_2010.jpg"
+    },
+    {
+      "id": "H04-swap",
+      "pair": "H04",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/12/5885912_1982-09-19_2010.jpg"
+    },
+    {
+      "id": "H05-real",
+      "pair": "H05",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/34/36882534_1986-11-21_2014.jpg"
+    },
+    {
+      "id": "H05-swap",
+      "pair": "H05",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/34/36882534_1986-11-21_2014.jpg"
+    },
+    {
+      "id": "H06-real",
+      "pair": "H06",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/85/12194585_1984-09-05_2011.jpg"
+    },
+    {
+      "id": "H06-swap",
+      "pair": "H06",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/85/12194585_1984-09-05_2011.jpg"
+    },
+    {
+      "id": "H07-real",
+      "pair": "H07",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/49/248049_1901-01-29_1954.jpg"
+    },
+    {
+      "id": "H07-swap",
+      "pair": "H07",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/49/248049_1901-01-29_1954.jpg"
+    },
+    {
+      "id": "H08-real",
+      "pair": "H08",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/41/19983341_1972-05-27_2006.jpg"
+    },
+    {
+      "id": "H08-swap",
+      "pair": "H08",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/41/19983341_1972-05-27_2006.jpg"
+    },
+    {
+      "id": "H09-real",
+      "pair": "H09",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/22/35908122_1945-05-09_1970.jpg"
+    },
+    {
+      "id": "H09-swap",
+      "pair": "H09",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/22/35908122_1945-05-09_1970.jpg"
+    },
+    {
+      "id": "H10-real",
+      "pair": "H10",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/50/27637550_1917-03-10_2007.jpg"
+    },
+    {
+      "id": "H10-swap",
+      "pair": "H10",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/50/27637550_1917-03-10_2007.jpg"
+    },
+    {
+      "id": "H11-real",
+      "pair": "H11",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/15/42765315_1970-06-22_2011.jpg"
+    },
+    {
+      "id": "H11-swap",
+      "pair": "H11",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/15/42765315_1970-06-22_2011.jpg"
+    },
+    {
+      "id": "H12-real",
+      "pair": "H12",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/84/38634484_1993-07-30_2012.jpg"
+    },
+    {
+      "id": "H12-swap",
+      "pair": "H12",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/84/38634484_1993-07-30_2012.jpg"
+    },
+    {
+      "id": "H13-real",
+      "pair": "H13",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/83/23700583_1931-03-08_2008.jpg"
+    },
+    {
+      "id": "H13-swap",
+      "pair": "H13",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/83/23700583_1931-03-08_2008.jpg"
+    },
+    {
+      "id": "H14-real",
+      "pair": "H14",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/19/31710919_1971-04-29_2014.jpg"
+    },
+    {
+      "id": "H14-swap",
+      "pair": "H14",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/19/31710919_1971-04-29_2014.jpg"
+    },
+    {
+      "id": "H15-real",
+      "pair": "H15",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/27/1129727_1965-11-19_2013.jpg"
+    },
+    {
+      "id": "H15-swap",
+      "pair": "H15",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/27/1129727_1965-11-19_2013.jpg"
+    },
+    {
+      "id": "H16-real",
+      "pair": "H16",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/96/33744096_1938-03-27_2010.jpg"
+    },
+    {
+      "id": "H16-swap",
+      "pair": "H16",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/96/33744096_1938-03-27_2010.jpg"
+    },
+    {
+      "id": "H17-real",
+      "pair": "H17",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/91/42663091_1890-07-24_1950.jpg"
+    },
+    {
+      "id": "H17-swap",
+      "pair": "H17",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/91/42663091_1890-07-24_1950.jpg"
+    },
+    {
+      "id": "H18-real",
+      "pair": "H18",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/45/4289145_1980-08-05_2012.jpg"
+    },
+    {
+      "id": "H18-swap",
+      "pair": "H18",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/45/4289145_1980-08-05_2012.jpg"
+    },
+    {
+      "id": "H19-real",
+      "pair": "H19",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/46/32456646_1977-03-01_2012.jpg"
+    },
+    {
+      "id": "H19-swap",
+      "pair": "H19",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/46/32456646_1977-03-01_2012.jpg"
+    },
+    {
+      "id": "H20-real",
+      "pair": "H20",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/30/22588930_1973-06-17_2008.jpg"
+    },
+    {
+      "id": "H20-swap",
+      "pair": "H20",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/30/22588930_1973-06-17_2008.jpg"
+    },
+    {
+      "id": "H21-real",
+      "pair": "H21",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/56/37592956_1972-11-09_2011.jpg"
+    },
+    {
+      "id": "H21-swap",
+      "pair": "H21",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/56/37592956_1972-11-09_2011.jpg"
+    },
+    {
+      "id": "H22-real",
+      "pair": "H22",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/63/42363_1947-10-03_2010.jpg"
+    },
+    {
+      "id": "H22-swap",
+      "pair": "H22",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/63/42363_1947-10-03_2010.jpg"
+    },
+    {
+      "id": "H23-real",
+      "pair": "H23",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/52/41957652_1974-02-14_2014.jpg"
+    },
+    {
+      "id": "H23-swap",
+      "pair": "H23",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/52/41957652_1974-02-14_2014.jpg"
+    },
+    {
+      "id": "H24-real",
+      "pair": "H24",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/94/25076294_1960-02-26_2004.jpg"
+    },
+    {
+      "id": "H24-swap",
+      "pair": "H24",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/94/25076294_1960-02-26_2004.jpg"
+    }
+  ]
+}

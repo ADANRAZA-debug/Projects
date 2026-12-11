@@ -20,7 +20,8 @@ from backend.fingerprint import compute_sha256
 from backend.integrity import check_original
 from backend.storage import read_original
 from forensic_engine.detector_spec import (
-    FACE_SWAP_MODEL, FACE_SWAP_REVISION, GEND_MODEL, GEND_MULTIVIEW_CUTOFF, GEND_MULTIVIEW_POLICY, GEND_REVISION,
+    FACE_SWAP_MODEL, FACE_SWAP_REVISION, GEND_MODEL, GEND_MULTIVIEW_CONTEXTS, GEND_MULTIVIEW_CUTOFF,
+    GEND_MULTIVIEW_POLICY, GEND_REVISION, aggregate_gend_views,
     LEGACY_MODEL, LEGACY_REVISION, REFERENCE_MODEL, REFERENCE_REVISION,
     REFERENCE_SCENE_CHECK, REFERENCE_SCENE_CUTOFF,
 )
@@ -230,6 +231,12 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
             if score is not None:
                 if not valid_score(score):
                     raise HTTPException(400, "Invalid deepfake likelihood.")
+                if model == GEND_MODEL and manifest.get("gend_policy") == GEND_MULTIVIEW_POLICY:
+                    views = item.get("view_scores")
+                    if (not isinstance(views, list) or len(views) != 2 * len(GEND_MULTIVIEW_CONTEXTS)
+                            or not all(valid_score(value) for value in views)
+                            or not math.isclose(score, aggregate_gend_views(views), rel_tol=0, abs_tol=1e-6)):
+                        raise HTTPException(400, "GenD likelihood must agree with the six exported view scores.")
                 label = "Likely manipulated" if score >= threshold else "Not flagged"
                 if model == FACE_SWAP_MODEL:
                     views = item.get("view_scores")

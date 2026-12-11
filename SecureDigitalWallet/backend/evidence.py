@@ -128,6 +128,12 @@ def review_scan(scan_id: str, current_user: dict = Depends(get_current_user)):
     return gather_evidence(scan_id, current_user["id"])[0]
 
 
+def evidence_intact(snapshot):
+    return (snapshot["image"]["integrity"] in ("SEALED", "LEGACY_UNSEALED")
+            and snapshot["audit_status"] == "VALID"
+            and all(candidate["verified"] for candidate in snapshot["candidates"]))
+
+
 @router.post("/scans/{scan_id}/reports", status_code=201)
 def prepare_report(scan_id: str, current_user: dict = Depends(get_current_user)):
     owner = current_user["id"]
@@ -135,9 +141,7 @@ def prepare_report(scan_id: str, current_user: dict = Depends(get_current_user))
     report_id = str(uuid.uuid4())
     pdf = render_evidence(snapshot, thumbnails)
     digest = compute_sha256(pdf)
-    if (snapshot["image"]["integrity"] not in ("SEALED", "LEGACY_UNSEALED")
-            or snapshot["audit_status"] != "VALID"
-            or any(not candidate["verified"] for candidate in snapshot["candidates"])):
+    if not evidence_intact(snapshot):
         status = "preview_integrity_failed"
     elif any(not (candidate["model"] or candidate["reference"]) for candidate in snapshot["candidates"]):
         status = "preview_pending_gpu"
@@ -190,7 +194,7 @@ def record_consent(report_id: str, request: Consent, current_user: dict = Depend
     with db_session() as conn:
         conn.execute("BEGIN IMMEDIATE")
         row = conn.execute(
-            """SELECT r.*, d.sha256 FROM nccia_reports r JOIN report_documents d ON d.report_id = r.id
+            """SELECT r.*, d.sha256, d.encrypted_pdf FROM nccia_reports r JOIN report_documents d ON d.report_id = r.id
                WHERE r.id = ? AND r.user_id = ?""", (report_id, owner),
         ).fetchone()
         if not row:
@@ -202,6 +206,12 @@ def record_consent(report_id: str, request: Consent, current_user: dict = Depend
         if not request.reviewed or not request.consent or request.pdf_sha256 != row["sha256"]:
             raise HTTPException(400, "Review the matching PDF and explicitly confirm simulated handoff.")
         if not row["consent_given"]:
+            try:
+                pdf = decrypt_envelope(report_id, row["encrypted_pdf"])
+            except (ValueError, InvalidTag) as exc:
+                raise HTTPException(409, "Evidence integrity check failed.") from exc
+            if compute_sha256(pdf) != row["sha256"] or not evidence_intact(gather_evidence(row["scan_id"], owner)[0]):
+                raise HTTPException(409, "Evidence integrity check failed.")
             conn.execute(
                 "UPDATE nccia_reports SET consent_given = 1, status = 'simulated_handoff' WHERE id = ?",
                 (report_id,),

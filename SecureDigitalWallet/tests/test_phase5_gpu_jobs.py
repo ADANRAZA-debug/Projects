@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.config import settings
-from backend.database import init_db
+from backend.database import db_session, init_db
 from backend.main import app
 from mpi_engine.sources import demo_probe
 from forensic_engine.metadata import inspect_image
@@ -167,6 +167,14 @@ def test_gpu_export_import_and_security_checks():
     assert client.post(handoff, headers=h1, json=consent).status_code == 400
     consent["consent"] = True
     assert client.post(handoff, headers=h1, json=consent).json()["status"] == "simulated_handoff"
+    damaged = client.post(f"/api/evidence/scans/{scan_id}/reports", headers=h1).raise_for_status().json()
+    # A damaged report must fail consent even when its stored digest is unchanged.
+    with db_session() as conn:
+        conn.execute("UPDATE report_documents SET encrypted_pdf = ? WHERE report_id = ?",
+                     (b"invalid envelope", damaged["report_id"]))
+    response = client.post(f"/api/evidence/reports/{damaged['report_id']}/consent", headers=h1,
+                           json={**consent, "pdf_sha256": damaged["pdf_sha256"]})
+    assert response.status_code == 409
 
     # Duplicate import rejected
     r_dup = client.post(
@@ -269,6 +277,8 @@ def test_gpu_export_import_and_security_checks():
     gend_result["threshold"] = gend_manifest["threshold"]
     assert client.post(gend_endpoint, headers=h1, files={"file": ("gend.zip", _make_results_zip(gend_result))}).status_code == 400
     gend_result["gend_policy"] = gend_manifest["gend_policy"]
+    assert client.post(gend_endpoint, headers=h1, files={"file": ("gend.zip", _make_results_zip(gend_result))}).status_code == 400
+    gend_result["results"][0]["view_scores"] = [73.5] * 6
     assert client.post(gend_endpoint, headers=h1, files={"file": ("gend.zip", _make_results_zip(gend_result))}).status_code == 200
     final_review = client.get(f"/api/evidence/scans/{scan_id}/review", headers=h1).json()
     assert {item["label"] for item in final_review["candidates"]} == {
