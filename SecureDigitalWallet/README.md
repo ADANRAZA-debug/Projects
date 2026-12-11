@@ -68,6 +68,10 @@ python -m benchmarks.benchmark_face_swaps --html artifacts/face_swap_live.html -
 
 For a CUDA rerun on an NVIDIA Colab runtime, run the notebook's dependency and CUDA setup cells, upload `benchmarks/benchmark_face_swaps.py` into the notebook working directory, then run **Optional paired face-swap test**. It uses the wallet's CUDA kernel and writes separate GPU results. In the wallet, scores within five percentage points of the selected cutoff carry a manual-review notice in both the dashboard and evidence PDF.
 
+### Face swaps without a trusted original
+
+Choose **Face swaps without original (GenD)** in Evidence and export the job. Open the [standalone CUDA notebook](kaggle/standalone_detectors_cuda.ipynb), run the setup and source cells, then use **Optional GenD wallet export** and import the results into the same wallet job. GenD aligns one face per candidate and flags a score of 50% or higher. It flagged 22 of 24 actual swaps and falsely flagged 6 of 24 real photos in the 48-image CUDA comparison. [Per-image results](benchmarks/standalone_improved_decisions.csv) · [GPU proof](benchmarks/standalone_improved_cuda.json)
+
 ### DeepGuard face-swap jobs
 
 Choose **Face swaps (DeepGuard B4)** in the Evidence tab before exporting a GPU job. Open [the face-swap comparison notebook](kaggle/face_swap_comparison.ipynb) with a Colab NVIDIA runtime. Run the setup cells, then either run the public paired comparison or upload the wallet export as `gpu_job.zip` and run the optional wallet export cell. Import the results into the original job ID. The General image classifier setting uses the original ViT notebook.

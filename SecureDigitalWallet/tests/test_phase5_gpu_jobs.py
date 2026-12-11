@@ -222,3 +222,30 @@ def test_gpu_export_import_and_security_checks():
     assert {item["reference"]["label"] for item in after_scene_check["candidates"]} == {
         "Same scene unverified · face comparison skipped", "Faces consistent",
     }
+
+    gend_export = client.post("/api/gpu-jobs/export", headers=h1, json={"scan_id": scan_id, "detector": "gend"})
+    assert gend_export.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(gend_export.content)) as archive:
+        assert "gpu_job/reference/original" not in archive.namelist()
+        gend_manifest = json.loads(archive.read("gpu_job/manifest.json"))
+    assert gend_manifest["model_name"] == "yermandy/GenD_CLIP_L_14"
+    gend_result = {
+        "job_id": gend_manifest["job_id"], "gpu_device": "Test device", "threshold": 60,
+        "model_revision": gend_manifest["model_revision"], "results": [
+            {"candidate_id": item["candidate_id"], "sha256": item["sha256"], "model_name": gend_manifest["model_name"],
+             "status": status, "deepfake_score": score}
+            for item, (status, score) in zip(gend_manifest["candidates"],
+                                             (("scored", 73.5), ("no_supported_face", None)), strict=True)
+        ],
+    }
+    gend_endpoint = f"/api/gpu-jobs/import/{gend_result['job_id']}"
+    assert client.post(gend_endpoint, headers=h1, files={"file": ("gend.zip", _make_results_zip(gend_result))}).status_code == 400
+    gend_result["threshold"] = gend_manifest["threshold"]
+    assert client.post(gend_endpoint, headers=h1, files={"file": ("gend.zip", _make_results_zip(gend_result))}).status_code == 200
+    final_review = client.get(f"/api/evidence/scans/{scan_id}/review", headers=h1).json()
+    assert {item["label"] for item in final_review["candidates"]} == {
+        "Likely manipulated", "Uncertain / No supported face detected",
+    }
+    assert {item["reference"]["label"] for item in final_review["candidates"]} == {
+        "Same scene unverified · face comparison skipped", "Faces consistent",
+    }

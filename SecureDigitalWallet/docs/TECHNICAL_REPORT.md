@@ -147,6 +147,23 @@ The first fresh set revealed a swap with cosine similarity near 0.506. The face-
 
 The previously flagged unrelated candidates for originals 02840 and 03550 scored 78.12% and 65.62% on pHash and failed scene verification. All unrelated controls in the final held-out group were already below the pHash gate. The results measure this known-original workflow on one still-image dataset and swap generator.
 
+### Standalone detection without a trusted original
+
+The comparison replayed the exact 24 earlier OpenRL DeepFakeFace files and a fresh 24-file set with disjoint source IDs. Each set includes 12 real photos and 12 actual InsightFace swaps. All three detectors received one image at a time, without a paired original. Input membership and detector cutoffs were locked before GPU inference. DeepGuard uses its wallet rule requiring agreement between the whole photo and face crop at 50%. GRACE uses its previously fixed 68.836% cutoff. GenD uses a 50% cutoff on an aligned face crop. [Public dataset](https://huggingface.co/datasets/OpenRL/DeepFakeFace) · [Input selection](../benchmarks/standalone_improvement_selection.json)
+
+| Set | Detector | Swaps flagged | Swaps missed | Real photos falsely flagged | Uncertain swaps / real photos |
+|---|---|---:|---:|---:|---:|
+| Same 24 | DeepGuard | 4/12 | 0/12 | 1/12 | 8 / 9 |
+| Same 24 | GRACE | 6/12 | 6/12 | 2/12 | 0 / 0 |
+| Same 24 | GenD | 11/12 | 1/12 | 4/12 | 0 / 0 |
+| Fresh 24 | DeepGuard | 8/12 | 0/12 | 0/12 | 4 / 9 |
+| Fresh 24 | GRACE | 8/12 | 4/12 | 3/12 | 0 / 0 |
+| Fresh 24 | GenD | 11/12 | 1/12 | 2/12 | 0 / 0 |
+
+GenD missed swaps P10 and F07. It falsely flagged the genuine P03, P07, P09, P10, F02, and F06 photos. DeepGuard sent all 12 swaps it did not automatically flag to manual review. Counting a clear correct decision for a correctly flagged swap or a correctly unflagged real photo gives GenD 40/48, GRACE 33/48, and DeepGuard 17/48. The results cover one public dataset and swap family. [All 48 decisions and scores](../benchmarks/standalone_improved_decisions.csv)
+
+The wallet pins the GenD CLIP ViT-L/14 checkpoint by revision and SHA-256. YuNet finds the largest face, OpenCV aligns its five landmarks, and the CLIP image processor prepares the crop. The encoder and classification head run in PyTorch on CUDA. The Tesla T4 report records `cuda:0`, per-image CUDA event timings, and the CUDA 13.0 runtime. No trusted-original bytes are included in GenD jobs. A photo with no supported crop receives an uncertain result. [Model checkpoint and method](https://huggingface.co/yermandy/GenD_CLIP_L_14) · [GPU report](../benchmarks/standalone_improved_cuda.json) · [Reproduction notebook](../kaggle/standalone_detectors_cuda.ipynb)
+
 ## Forensics and handoff
 
 Matched images are digest-checked before parsing EXIF after classifier results are imported. The report carries source IDs, collection timestamps, evidence SHA-256, pHash match and model results, missing or inconsistent metadata flags, GPS presence, image thumbnails and related audit links. Coordinates stay out of the report. The consent action is bound to a reviewed PDF digest and records a simulated handoff. It provides the official complaint-channel link. [NCCIA complaint portal](https://complaint.nccia.gov.pk/)

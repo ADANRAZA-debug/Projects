@@ -1,0 +1,60 @@
+"""Run a digest-bound wallet GenD job on CUDA without a reference image."""
+import argparse
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+from zipfile import ZIP_DEFLATED, ZipFile
+
+import cv2
+import torch
+from PIL import Image, UnidentifiedImageError
+
+from forensic_engine import gend_face
+
+
+def run(job, output, cache):
+    if not torch.cuda.is_available():
+        raise RuntimeError("Select an NVIDIA CUDA runtime.")
+    results = []
+    with ZipFile(job) as archive:
+        manifest = json.loads(archive.read("gpu_job/manifest.json"))
+        if (manifest.get("model_name"), manifest.get("model_revision"), manifest.get("threshold")) != (
+            gend_face.MODEL, gend_face.REVISION, gend_face.CUTOFF,
+        ):
+            raise ValueError("Export a GenD face-swap job from the wallet.")
+        detector = gend_face.GenDFaceDetector(cache)
+        for item in manifest["candidates"]:
+            name = PurePosixPath(item["filename"])
+            if name.name != str(name) or str(name) in {".", ".."} or "\\" in str(name):
+                raise ValueError("Invalid candidate filename.")
+            payload = archive.read(f"gpu_job/images/{name}")
+            if hashlib.sha256(payload).hexdigest() != item["sha256"]:
+                raise ValueError(f"Candidate digest mismatch for {name}.")
+            row = {key: item[key] for key in ("candidate_id", "sha256")}
+            row.update(model_name=gend_face.MODEL, deepfake_score=None, status="unreadable")
+            try:
+                crop = detector.prepare(payload)
+            except (UnidentifiedImageError, Image.DecompressionBombError, OSError, cv2.error):
+                pass
+            else:
+                if crop is None:
+                    row["status"] = "no_supported_face"
+                else:
+                    score, inference_ms = detector.score(crop)
+                    row.update(status="scored", deepfake_score=score, cuda_inference_ms=inference_ms)
+            results.append(row)
+            print(name, row["status"], row["deepfake_score"], flush=True)
+    report = {"job_id": manifest["job_id"], "gpu_device": torch.cuda.get_device_name(0),
+              "model_revision": gend_face.REVISION, "threshold": gend_face.CUTOFF,
+              "cuda": {"version": torch.version.cuda, "weights_sha256": gend_face.WEIGHTS_SHA256}, "results": results}
+    with ZipFile(output, "w", ZIP_DEFLATED) as archive:
+        archive.writestr("gpu_results/results.json", json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("job", type=Path)
+    parser.add_argument("--output", type=Path, default=Path("gend_gpu_results.zip"))
+    parser.add_argument("--cache", type=Path, default=Path("standalone_comparison_cache"))
+    args = parser.parse_args()
+    run(args.job, args.output, args.cache)

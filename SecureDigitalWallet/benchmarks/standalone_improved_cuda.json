@@ -1,0 +1,2086 @@
+{
+  "gpu": "Tesla T4",
+  "torch_cuda": "13.0",
+  "nvidia_smi": "Fri Dec 11 11:40:26 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 580.82.07              Driver Version: 580.82.07      CUDA Version: 13.0     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n| N/A   44C    P0             30W /   70W |    1529MiB /  15360MiB |     23%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            4313      C   /usr/bin/python3                       1526MiB |\n+-----------------------------------------------------------------------------------------+\n",
+  "references_supplied": 0,
+  "selection_sha256": "b2a756fc740fa85c4252f0238e22cb72f1aa0d2419dc17f5a53c243af40a9ced",
+  "checkpoints": {
+    "deepguard": [
+      "d2527973ab262a4db398c6f1ff86a2a0f9b84747",
+      "2ab7bf75ef6ca81ecf2ca6b8d9c4f9349fbe4b083d0829f3edfa243b916e59b3"
+    ],
+    "grace": [
+      "54d2f8c149915e9da6d800adb6ec961e290254f0",
+      "f5b842d058de713f6ed97b21e9e98ce12751b0c3c5808a01dd31b01f7c5b5075"
+    ],
+    "gend": [
+      "891ce014a0308386c4d7d25b3dcf436a22db5504",
+      "d76f0bdfd74a29fe1b1c1b84a80ac92486993e426878e8c7a3944281fbb96833"
+    ]
+  },
+  "thresholds": {
+    "deepguard": 50.0,
+    "grace": 68.83637020364404,
+    "gend": 50.0
+  },
+  "grace_profiled_cuda_ops": [
+    "Add",
+    "Conv",
+    "Div",
+    "Erf",
+    "Gemm",
+    "LayerNormalization",
+    "Mul",
+    "QuickGelu",
+    "ReduceMean",
+    "ReduceSum",
+    "Reshape",
+    "Sigmoid",
+    "Squeeze",
+    "Sub",
+    "TopK"
+  ],
+  "gend_torch_device": "cuda:0",
+  "rows": [
+    {
+      "id": "img-5043d4d721",
+      "pair": "P01",
+      "archive": "wiki",
+      "member": "wiki/65/41435065_1936-12-03_2012.jpg",
+      "truth": "real",
+      "cohort": "same_24",
+      "expected_sha256": "82b3f4f136dd84d177f320451b808fd15cb6b313aa11c2ac538fe1d65132135f",
+      "sha256": "82b3f4f136dd84d177f320451b808fd15cb6b313aa11c2ac538fe1d65132135f",
+      "deepguard": {
+        "score": 2.93,
+        "views": [
+          2.93,
+          98.18
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1965,
+          "h2d_ms": 0.0853,
+          "kernel_ms": 0.4687,
+          "inference_ms": 31.2339,
+          "d2h_ms": 0.0454,
+          "total_ms": 32.1109
+        }
+      },
+      "grace": {
+        "score": 63.61185221712739,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.4299679999348882,
+          "h2d_ms": 0.28039900007570395,
+          "kernel_and_binding_ms": 331.32733200000075,
+          "inference_ms": 2654.6505710000474,
+          "d2h_ms": 0.20345799998722214,
+          "total_ms": 2986.891728000046
+        }
+      },
+      "gend": {
+        "score": 16.20238572359085,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 241.36976623535156
+      }
+    },
+    {
+      "id": "img-ddad29b6a4",
+      "pair": "P01",
+      "archive": "insight",
+      "member": "insight/65/41435065_1936-12-03_2012.jpg",
+      "truth": "swap",
+      "cohort": "same_24",
+      "expected_sha256": "f4cd5320a8a0eb2046682c173b0da17150d666fc7940797580fb3f1ebf6da7f7",
+      "sha256": "f4cd5320a8a0eb2046682c173b0da17150d666fc7940797580fb3f1ebf6da7f7",
+      "deepguard": {
+        "score": 20.08,
+        "views": [
+          20.08,
+          99.98
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1954,
+          "h2d_ms": 0.0737,
+          "kernel_ms": 0.3265,
+          "inference_ms": 16.761,
+          "d2h_ms": 0.054,
+          "total_ms": 17.4429
+        }
+      },
+      "grace": {
+        "score": 61.45254857131107,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.3551959998731036,
+          "h2d_ms": 0.14868600010231603,
+          "kernel_and_binding_ms": 0.7082059998992918,
+          "inference_ms": 8.073658000057549,
+          "d2h_ms": 0.06386900008692464,
+          "total_ms": 9.349615000019185
+        }
+      },
+      "gend": {
+        "score": 93.30732822418213,
+        "verdict": "flagged",
+        "cuda_inference_ms": 80.45894622802734
+      }
+    },
+    {
+      "id": "img-0391617d81",
+      "pair": "P02",
+      "archive": "wiki",
+      "member": "wiki/38/102538_1931-10-31_2005.jpg",
+      "truth": "real",
+      "cohort": "same_24",
+      "expected_sha256": "b83859803b9cc42ce2e3ec6f465bfdf5891e1c624209fec8445cf57fc1d0af42",
+      "sha256": "b83859803b9cc42ce2e3ec6f465bfdf5891e1c624209fec8445cf57fc1d0af42",
+      "deepguard": {
+        "score": 0.03,
+        "views": [
+          0.03,
+          0.4
+        ],
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2037,
+          "h2d_ms": 0.088,
+          "kernel_ms": 0.3408,
+          "inference_ms": 16.8661,
+          "d2h_ms": 0.0389,
+          "total_ms": 17.6377
+        }
+      },
+      "grace": {
+        "score": 71.37114098043847,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.3092960000685707,
+          "h2d_ms": 0.10717700001805497,
+          "kernel_and_binding_ms": 0.5088109999178414,
+          "inference_ms": 4.646877999903154,
+          "d2h_ms": 0.03732000004674774,
+          "total_ms": 5.609481999954369
+        }
+      },
+      "gend": {
+        "score": 20.34406214952469,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 68.65145874023438
+      }
+    },
+    {
+      "id": "img-2879da2910",
+      "pair": "P02",
+      "archive": "insight",
+      "member": "insight/38/102538_1931-10-31_2005.jpg",
+      "truth": "swap",
+      "cohort": "same_24",
+      "expected_sha256": "2af28bbff6c309383cbfe682df6e0f9fd752a0f8e54fb6ade18d1ad94a25e974",
+      "sha256": "2af28bbff6c309383cbfe682df6e0f9fd752a0f8e54fb6ade18d1ad94a25e974",
+      "deepguard": {
+        "score": 66.13,
+        "views": [
+          66.13,
+          99.69
+        ],
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2011,
+          "h2d_ms": 0.0727,
+          "kernel_ms": 0.3675,
+          "inference_ms": 17.1491,
+          "d2h_ms": 0.0403,
+          "total_ms": 17.8918
+        }
+      },
+      "grace": {
+        "score": 99.69510330179659,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2729660000113654,
+          "h2d_ms": 0.10238699996989453,
+          "kernel_and_binding_ms": 0.4534160000275733,
+          "inference_ms": 4.818452000108664,
+          "d2h_ms": 0.038021999898774084,
+          "total_ms": 5.685243000016271
+        }
+      },
+      "gend": {
+        "score": 95.80445289611816,
+        "verdict": "flagged",
+        "cuda_inference_ms": 65.53743743896484
+      }
+    },
+    {
+      "id": "img-bb91241def",
+      "pair": "P03",
+      "archive": "wiki",
+      "member": "wiki/86/25365986_1991-04-20_2014.jpg",
+      "truth": "real",
+      "cohort": "same_24",
+      "expected_sha256": "5c97373064b1608e981184ab1bf30e175e62aca70765d758ffd2c20b623ec926",
+      "sha256": "5c97373064b1608e981184ab1bf30e175e62aca70765d758ffd2c20b623ec926",
+      "deepguard": {
+        "score": 1.06,
+        "views": [
+          1.06,
+          54.89
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.2305,
+          "h2d_ms": 0.1025,
+          "kernel_ms": 0.4145,
+          "inference_ms": 17.6342,
+          "d2h_ms": 0.0391,
+          "total_ms": 18.6443
+        }
+      },
+      "grace": {
+        "score": 57.91383512728587,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.27065100016443466,
+          "h2d_ms": 0.1163499998710904,
+          "kernel_and_binding_ms": 0.45705399998041685,
+          "inference_ms": 4.982630000085919,
+          "d2h_ms": 0.047808000090299174,
+          "total_ms": 5.87449300019216
+        }
+      },
+      "gend": {
+        "score": 73.53046536445618,
+        "verdict": "flagged",
+        "cuda_inference_ms": 47.445377349853516
+      }
+    },
+    {
+      "id": "img-b08007faf4",
+      "pair": "P03",
+      "archive": "insight",
+      "member": "insight/86/25365986_1991-04-20_2014.jpg",
+      "truth": "swap",
+      "cohort": "same_24",
+      "expected_sha256": "48db0e73ae3c25fbb561ce3008d8bd9c7e5ca03c07c064ce5c52afeb9bb48e5b",
+      "sha256": "48db0e73ae3c25fbb561ce3008d8bd9c7e5ca03c07c064ce5c52afeb9bb48e5b",
+      "deepguard": {
+        "score": 10.11,
+        "views": [
+          10.11,
+          99.99
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1779,
+          "h2d_ms": 0.107,
+          "kernel_ms": 0.3715,
+          "inference_ms": 16.5366,
+          "d2h_ms": 0.0442,
+          "total_ms": 17.2629
+        }
+      },
+      "grace": {
+        "score": 92.65116328922926,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.36443599992708187,
+          "h2d_ms": 0.17799200008994376,
+          "kernel_and_binding_ms": 0.4915919998893514,
+          "inference_ms": 6.118515000025582,
+          "d2h_ms": 0.05540999995901075,
+          "total_ms": 7.2079449998909695
+        }
+      },
+      "gend": {
+        "score": 95.45038938522339,
+        "verdict": "flagged",
+        "cuda_inference_ms": 47.71782302856445
+      }
+    },
+    {
+      "id": "img-32dc55639d",
+      "pair": "P04",
+      "archive": "wiki",
+      "member": "wiki/34/21271734_1986-12-11_2013.jpg",
+      "truth": "real",
+      "cohort": "same_24",
+      "expected_sha256": "81acf3e6f4e8ffb05772c85dd8ac0a20490e6823611e394f2c32ba822f955d49",
+      "sha256": "81acf3e6f4e8ffb05772c85dd8ac0a20490e6823611e394f2c32ba822f955d49",
+      "deepguard": {
+        "score": 13.34,
+        "views": [
+          13.34,
+          99.97
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1975,
+          "h2d_ms": 0.076,
+          "kernel_ms": 0.3255,
+          "inference_ms": 17.2491,
+          "d2h_ms": 0.0412,
+          "total_ms": 17.9981
+        }
+      },
+      "grace": {
+        "score": 99.7745966624614,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2845090000391792,
+          "h2d_ms": 0.1072729999123112,
+          "kernel_and_binding_ms": 0.5002820000754582,
+          "inference_ms": 4.940416999943409,
+          "d2h_ms": 0.03867000009449839,
+          "total_ms": 5.871151000064856
+        }
+      },
+      "gend": {
+        "score": 36.84026896953583,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 47.53366470336914
+      }
+    },
+    {
+      "id": "img-991df6a3f2",
+      "pair": "P04",
+      "archive": "insight",
+      "member": "insight/34/21271734_1986-12-11_2013.jpg",
+      "truth": "swap",
+      "cohort": "same_24",
+      "expected_sha256": "23cf58cf2156976dd376587b8672be9fab7d8578a695ad6eb9cb73f03a18c43c",
+      "sha256": "23cf58cf2156976dd376587b8672be9fab7d8578a695ad6eb9cb73f03a18c43c",
+      "deepguard": {
+        "score": 5.28,
+        "views": [
+          5.28,
+          99.98
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.2,
+          "h2d_ms": 0.0759,
+          "kernel_ms": 0.3879,
+          "inference_ms": 17.7085,
+          "d2h_ms": 0.0413,
+          "total_ms": 18.4809
+        }
+      },
+      "grace": {
+        "score": 61.14300095088596,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.28963499994461017,
+          "h2d_ms": 0.11434599991844152,
+          "kernel_and_binding_ms": 0.5515630000445526,
+          "inference_ms": 5.227667000099245,
+          "d2h_ms": 0.04425799988894141,
+          "total_ms": 6.227468999895791
+        }
+      },
+      "gend": {
+        "score": 89.54114317893982,
+        "verdict": "flagged",
+        "cuda_inference_ms": 48.50300979614258
+      }
+    },
+    {
+      "id": "img-52616b8861",
+      "pair": "P05",
+      "archive": "wiki",
+      "member": "wiki/98/10760998_1937-01-14_1968.jpg",
+      "truth": "real",
+      "cohort": "same_24",
+      "expected_sha256": "712eaa7b3193b39b1c61e7996956403333b8a972c76da1f9dc638a23580de56e",
+      "sha256": "712eaa7b3193b39b1c61e7996956403333b8a972c76da1f9dc638a23580de56e",
+      "deepguard": {
+        "score": 0.0,
+        "views": [
+          0.0,
+          0.01
+        ],
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2014,
+          "h2d_ms": 0.0826,
+          "kernel_ms": 0.5188,
+          "inference_ms": 20.4871,
+          "d2h_ms": 0.0461,
+          "total_ms": 21.4533
+        }
+      },
+      "grace": {
+        "score": 34.92946253260146,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2815780001128587,
+          "h2d_ms": 0.10527599988563452,
+          "kernel_and_binding_ms": 0.5374100001063198,
+          "inference_ms": 5.067734000022028,
+          "d2h_ms": 0.03625699991971487,
+          "total_ms": 6.028255000046556
+        }
+      },
+      "gend": {
+        "score": 22.142188251018524,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 48.332096099853516
+      }
+    },
+    {
+      "id": "img-45e05a6218",
+      "pair": "P05",
+      "archive": "insight",
+      "member": "insight/98/10760998_1937-01-14_1968.jpg",
+      "truth": "swap",
+      "cohort": "same_24",
+      "expected_sha256": "8feac2b5c247266d25bb8787eb6dc928f2e7079d24d3b02c85ed1c60ff4852de",
+      "sha256": "8feac2b5c247266d25bb8787eb6dc928f2e7079d24d3b02c85ed1c60ff4852de",
+      "deepguard": {
+        "score": 14.34,
+        "views": [
+          14.34,
+          99.99
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.2121,
+          "h2d_ms": 0.076,
+          "kernel_ms": 0.315,
+          "inference_ms": 17.1051,
+          "d2h_ms": 0.0371,
+          "total_ms": 17.8196
+        }
+      },
+      "grace": {
+        "score": 61.82072349829117,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2820299998802511,
+          "h2d_ms": 0.10082500011776574,
+          "kernel_and_binding_ms": 0.4733519999717828,
+          "inference_ms": 5.026477999990675,
+          "d2h_ms": 0.035647000004246365,
+          "total_ms": 5.918331999964721
+        }
+      },
+      "gend": {
+        "score": 89.45395350456238,
+        "verdict": "flagged",
+        "cuda_inference_ms": 47.03792190551758
+      }
+    },
+    {
+      "id": "img-09b7eeaf61",
+      "pair": "P06",
+      "archive": "wiki",
+      "member": "wiki/09/3532409_1920-01-15_2011.jpg",
+      "truth": "real",
+      "cohort": "same_24",
+      "expected_sha256": "acec34f77cf68fae6d30f28440e669da4ac17c53d1098a18c957f09418f387e2",
+      "sha256": "acec34f77cf68fae6d30f28440e669da4ac17c53d1098a18c957f09418f387e2",
+      "deepguard": {
+        "score": 55.37,
+        "views": [
+          55.37,
+          99.71
+        ],
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2131,
+          "h2d_ms": 0.0793,
+          "kernel_ms": 0.3238,
+          "inference_ms": 18.2446,
+          "d2h_ms": 0.037,
+          "total_ms": 18.9107
+        }
+      },
+      "grace": {
+        "score": 23.649093554245685,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.3465940001206036,
+          "h2d_ms": 0.1862730000539159,
+          "kernel_and_binding_ms": 0.4690419998496509,
+          "inference_ms": 5.229202999998961,
+          "d2h_ms": 0.03770400007852004,
+          "total_ms": 6.268816000101651
+        }
+      },
+      "gend": {
+        "score": 13.949061930179596,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 43.419166564941406
+      }
+    },
+    {
+      "id": "img-c580240891",
+      "pair": "P06",
+      "archive": "insight",
+      "member": "insight/09/3532409_1920-01-15_2011.jpg",
+      "truth": "swap",
+      "cohort": "same_24",
+      "expected_sha256": "fe05528cfb52a1a8fa42765ea79009c11ce3230f310269ae0e0c67d243d319f5",
+      "sha256": "fe05528cfb52a1a8fa42765ea79009c11ce3230f310269ae0e0c67d243d319f5",
+      "deepguard": {
+        "score": 22.51,
+        "views": [
+          22.51,
+          99.33
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.207,
+          "h2d_ms": 0.075,
+          "kernel_ms": 0.3147,
+          "inference_ms": 17.562,
+          "d2h_ms": 0.0393,
+          "total_ms": 18.2941
+        }
+      },
+      "grace": {
+        "score": 88.667553776133,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.25671900016277505,
+          "h2d_ms": 0.14796299979025207,
+          "kernel_and_binding_ms": 0.45239200017022085,
+          "inference_ms": 4.962356999840267,
+          "d2h_ms": 0.03776200014726783,
+          "total_ms": 5.857193000110783
+        }
+      },
+      "gend": {
+        "score": 96.3470458984375,
+        "verdict": "flagged",
+        "cuda_inference_ms": 43.83718490600586
+      }
+    },
+    {
+      "id": "img-b339be0fe0",
+      "pair": "P07",
+      "archive": "wiki",
+      "member": "wiki/48/5050148_1982-07-24_2006.jpg",
+      "truth": "real",
+      "cohort": "same_24",
+      "expected_sha256": "ffdd449de04ee9aba2f436307ed957271cb01b66511ee5183c31724120201460",
+      "sha256": "ffdd449de04ee9aba2f436307ed957271cb01b66511ee5183c31724120201460",
+      "deepguard": {
+        "score": 42.98,
+        "views": [
+          42.98,
+          99.99
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1993,
+          "h2d_ms": 0.0764,
+          "kernel_ms": 0.3685,
+          "inference_ms": 16.8887,
+          "d2h_ms": 0.0376,
+          "total_ms": 17.6381
+        }
+      },
+      "grace": {
+        "score": 59.21918374062276,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.33512200002405734,
+          "h2d_ms": 0.1267469999675086,
+          "kernel_and_binding_ms": 0.5304759999944508,
+          "inference_ms": 4.723604999981035,
+          "d2h_ms": 0.055567000117662246,
+          "total_ms": 5.771517000084714
+        }
+      },
+      "gend": {
+        "score": 86.57357692718506,
+        "verdict": "flagged",
+        "cuda_inference_ms": 42.5852165222168
+      }
+    },
+    {
+      "id": "img-3783c60f65",
+      "pair": "P07",
+      "archive": "insight",
+      "member": "insight/48/5050148_1982-07-24_2006.jpg",
+      "truth": "swap",
+      "cohort": "same_24",
+      "expected_sha256": "7a9c9a1383cafa5fa545d9905e697a9f0ae556b50e4c1eae4e2f63e6c365ce6b",
+      "sha256": "7a9c9a1383cafa5fa545d9905e697a9f0ae556b50e4c1eae4e2f63e6c365ce6b",
+      "deepguard": {
+        "score": 69.99,
+        "views": [
+          69.99,
+          76.29
+        ],
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.1888,
+          "h2d_ms": 0.0784,
+          "kernel_ms": 0.3094,
+          "inference_ms": 18.2053,
+          "d2h_ms": 0.0429,
+          "total_ms": 19.1084
+        }
+      },
+      "grace": {
+        "score": 57.77393871893357,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.3082779999203922,
+          "h2d_ms": 0.1698860000942659,
+          "kernel_and_binding_ms": 0.4691510000611743,
+          "inference_ms": 4.750164999904882,
+          "d2h_ms": 0.03753600003619795,
+          "total_ms": 5.735016000016913
+        }
+      },
+      "gend": {
+        "score": 78.95111441612244,
+        "verdict": "flagged",
+        "cuda_inference_ms": 43.34844970703125
+      }
+    },
+    {
+      "id": "img-a44a53625f",
+      "pair": "P08",
+      "archive": "wiki",
+      "member": "wiki/97/6792097_1985-08-01_2009.jpg",
+      "truth": "real",
+      "cohort": "same_24",
+      "expected_sha256": "dd657fb7cf38026e61f359e8bfe8dad3bb64199aab6481a3fd33c1bde11989c3",
+      "sha256": "dd657fb7cf38026e61f359e8bfe8dad3bb64199aab6481a3fd33c1bde11989c3",
+      "deepguard": {
+        "score": 10.95,
+        "views": [
+          10.95,
+          99.93
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1754,
+          "h2d_ms": 0.074,
+          "kernel_ms": 0.3162,
+          "inference_ms": 17.1351,
+          "d2h_ms": 0.0394,
+          "total_ms": 17.8093
+        }
+      },
+      "grace": {
+        "score": 52.88375836153395,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2712949999477132,
+          "h2d_ms": 0.10567999993327248,
+          "kernel_and_binding_ms": 0.49670000021251326,
+          "inference_ms": 4.7933699997884105,
+          "d2h_ms": 0.03582100021048973,
+          "total_ms": 5.702866000092399
+        }
+      },
+      "gend": {
+        "score": 35.976821184158325,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 45.0417594909668
+      }
+    },
+    {
+      "id": "img-75f0f8b2b6",
+      "pair": "P08",
+      "archive": "insight",
+      "member": "insight/97/6792097_1985-08-01_2009.jpg",
+      "truth": "swap",
+      "cohort": "same_24",
+      "expected_sha256": "0a29e51b093c470eb62f0eaf393b507ee71b3ca055282aa5974f82381409db9f",
+      "sha256": "0a29e51b093c470eb62f0eaf393b507ee71b3ca055282aa5974f82381409db9f",
+      "deepguard": {
+        "score": 57.77,
+        "views": [
+          57.77,
+          99.85
+        ],
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.1914,
+          "h2d_ms": 0.0759,
+          "kernel_ms": 0.3326,
+          "inference_ms": 16.8684,
+          "d2h_ms": 0.0416,
+          "total_ms": 17.5355
+        }
+      },
+      "grace": {
+        "score": 97.4835407219862,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2810529999806022,
+          "h2d_ms": 0.16228899994530366,
+          "kernel_and_binding_ms": 0.4407589999573247,
+          "inference_ms": 4.685156000050483,
+          "d2h_ms": 0.036880999914501444,
+          "total_ms": 5.606137999848215
+        }
+      },
+      "gend": {
+        "score": 98.73091578483582,
+        "verdict": "flagged",
+        "cuda_inference_ms": 43.9246711730957
+      }
+    },
+    {
+      "id": "img-2448701d0f",
+      "pair": "P09",
+      "archive": "wiki",
+      "member": "wiki/13/20089113_1927-01-29_1955.jpg",
+      "truth": "real",
+      "cohort": "same_24",
+      "expected_sha256": "afbd3112c6d365b7a9a08419cc5b0a78b9b31a0015824d225b9169a7477df424",
+      "sha256": "afbd3112c6d365b7a9a08419cc5b0a78b9b31a0015824d225b9169a7477df424",
+      "deepguard": {
+        "score": 1.02,
+        "views": [
+          1.02,
+          58.37
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1937,
+          "h2d_ms": 0.0736,
+          "kernel_ms": 0.3782,
+          "inference_ms": 16.8695,
+          "d2h_ms": 0.0454,
+          "total_ms": 17.6335
+        }
+      },
+      "grace": {
+        "score": 41.05098894598397,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.3288980001343589,
+          "h2d_ms": 0.11864199996125535,
+          "kernel_and_binding_ms": 0.5083490000288293,
+          "inference_ms": 4.845422000016697,
+          "d2h_ms": 0.036414999840417295,
+          "total_ms": 5.837725999981558
+        }
+      },
+      "gend": {
+        "score": 53.95704507827759,
+        "verdict": "flagged",
+        "cuda_inference_ms": 43.64022445678711
+      }
+    },
+    {
+      "id": "img-4a34b6a083",
+      "pair": "P09",
+      "archive": "insight",
+      "member": "insight/13/20089113_1927-01-29_1955.jpg",
+      "truth": "swap",
+      "cohort": "same_24",
+      "expected_sha256": "e122c11e7a91d71fab36168fa7f90b9aa43b72899f02253cd3bd1cf442d05c54",
+      "sha256": "e122c11e7a91d71fab36168fa7f90b9aa43b72899f02253cd3bd1cf442d05c54",
+      "deepguard": {
+        "score": 1.56,
+        "views": [
+          1.56,
+          100.0
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1791,
+          "h2d_ms": 0.1128,
+          "kernel_ms": 0.3286,
+          "inference_ms": 18.1696,
+          "d2h_ms": 0.0416,
+          "total_ms": 18.8752
+        }
+      },
+      "grace": {
+        "score": 99.39365706166433,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2455700000609795,
+          "h2d_ms": 0.10268100004395819,
+          "kernel_and_binding_ms": 0.5140609998761647,
+          "inference_ms": 4.718980000006923,
+          "d2h_ms": 0.03619700009949156,
+          "total_ms": 5.617489000087517
+        }
+      },
+      "gend": {
+        "score": 94.94181871414185,
+        "verdict": "flagged",
+        "cuda_inference_ms": 45.29619216918945
+      }
+    },
+    {
+      "id": "img-a41f479819",
+      "pair": "P10",
+      "archive": "wiki",
+      "member": "wiki/84/13388684_1932-02-10_1957.jpg",
+      "truth": "real",
+      "cohort": "same_24",
+      "expected_sha256": "deb69a9494cb445de13f2fc9d267ca49218a03ddeda678ceb3757082351f58c7",
+      "sha256": "deb69a9494cb445de13f2fc9d267ca49218a03ddeda678ceb3757082351f58c7",
+      "deepguard": {
+        "score": 16.79,
+        "views": [
+          16.79,
+          65.13
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1837,
+          "h2d_ms": 0.0743,
+          "kernel_ms": 0.3743,
+          "inference_ms": 17.3103,
+          "d2h_ms": 0.0453,
+          "total_ms": 17.9131
+        }
+      },
+      "grace": {
+        "score": 60.06475267400984,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.273739000022033,
+          "h2d_ms": 0.08843099999467086,
+          "kernel_and_binding_ms": 0.42406600005051587,
+          "inference_ms": 4.662499999994907,
+          "d2h_ms": 0.03529700006765779,
+          "total_ms": 5.484033000129784
+        }
+      },
+      "gend": {
+        "score": 79.35909628868103,
+        "verdict": "flagged",
+        "cuda_inference_ms": 46.44192123413086
+      }
+    },
+    {
+      "id": "img-7c5045db98",
+      "pair": "P10",
+      "archive": "insight",
+      "member": "insight/84/13388684_1932-02-10_1957.jpg",
+      "truth": "swap",
+      "cohort": "same_24",
+      "expected_sha256": "e1c3953a64b7830ca6bdc42243c782a5888c30ac8d0138d18642fd74fa178e59",
+      "sha256": "e1c3953a64b7830ca6bdc42243c782a5888c30ac8d0138d18642fd74fa178e59",
+      "deepguard": {
+        "score": 4.47,
+        "views": [
+          4.47,
+          92.07
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1872,
+          "h2d_ms": 0.0758,
+          "kernel_ms": 0.3409,
+          "inference_ms": 17.4032,
+          "d2h_ms": 0.0453,
+          "total_ms": 18.1044
+        }
+      },
+      "grace": {
+        "score": 37.45782913379739,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.30512700004692306,
+          "h2d_ms": 0.11862199994538969,
+          "kernel_and_binding_ms": 0.529412999867418,
+          "inference_ms": 5.140817000210518,
+          "d2h_ms": 0.03691699998853437,
+          "total_ms": 6.130896000058783
+        }
+      },
+      "gend": {
+        "score": 10.431031882762909,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 43.57279968261719
+      }
+    },
+    {
+      "id": "img-1c88573aaa",
+      "pair": "P11",
+      "archive": "wiki",
+      "member": "wiki/92/33078392_1992-05-14_2014.jpg",
+      "truth": "real",
+      "cohort": "same_24",
+      "expected_sha256": "510be42fcb1b3326160868893611af1b33ad11bfaa2c1cd1a070e6779e838425",
+      "sha256": "510be42fcb1b3326160868893611af1b33ad11bfaa2c1cd1a070e6779e838425",
+      "deepguard": {
+        "score": 28.24,
+        "views": [
+          28.24,
+          99.5
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1818,
+          "h2d_ms": 0.0742,
+          "kernel_ms": 0.3851,
+          "inference_ms": 27.2974,
+          "d2h_ms": 0.0443,
+          "total_ms": 28.4562
+        }
+      },
+      "grace": {
+        "score": 63.93299976571684,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.6732110000484681,
+          "h2d_ms": 0.11129900008199911,
+          "kernel_and_binding_ms": 0.5943149999438901,
+          "inference_ms": 7.304750999992393,
+          "d2h_ms": 0.04116600007364468,
+          "total_ms": 8.724742000140395
+        }
+      },
+      "gend": {
+        "score": 46.627458930015564,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 42.82643127441406
+      }
+    },
+    {
+      "id": "img-d4297fb42a",
+      "pair": "P11",
+      "archive": "insight",
+      "member": "insight/92/33078392_1992-05-14_2014.jpg",
+      "truth": "swap",
+      "cohort": "same_24",
+      "expected_sha256": "4417ca7c6e226305983a6eec51986c5cf6a21ceb600451bfc37410c9057d71be",
+      "sha256": "4417ca7c6e226305983a6eec51986c5cf6a21ceb600451bfc37410c9057d71be",
+      "deepguard": {
+        "score": 98.93,
+        "views": [
+          98.93,
+          100.0
+        ],
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.194,
+          "h2d_ms": 0.0775,
+          "kernel_ms": 0.365,
+          "inference_ms": 17.3431,
+          "d2h_ms": 0.0384,
+          "total_ms": 18.1414
+        }
+      },
+      "grace": {
+        "score": 90.45841175760792,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.31537299992123735,
+          "h2d_ms": 0.10247299996990478,
+          "kernel_and_binding_ms": 0.44327000000521366,
+          "inference_ms": 4.877040000110355,
+          "d2h_ms": 0.03481499993540638,
+          "total_ms": 5.7729709999421175
+        }
+      },
+      "gend": {
+        "score": 89.80864882469177,
+        "verdict": "flagged",
+        "cuda_inference_ms": 42.95452880859375
+      }
+    },
+    {
+      "id": "img-5730e61b72",
+      "pair": "P12",
+      "archive": "wiki",
+      "member": "wiki/50/10054750_1989-05-08_2015.jpg",
+      "truth": "real",
+      "cohort": "same_24",
+      "expected_sha256": "1db0a7ace30b63852dc1131aa647dd0a85fd6084bc687afa7ea0c25d9b619d44",
+      "sha256": "1db0a7ace30b63852dc1131aa647dd0a85fd6084bc687afa7ea0c25d9b619d44",
+      "deepguard": {
+        "score": 8.87,
+        "views": [
+          8.87,
+          99.7
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1821,
+          "h2d_ms": 0.0767,
+          "kernel_ms": 0.389,
+          "inference_ms": 24.971,
+          "d2h_ms": 0.0556,
+          "total_ms": 25.7589
+        }
+      },
+      "grace": {
+        "score": 62.020563668471276,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2500699999927747,
+          "h2d_ms": 0.15110300000742427,
+          "kernel_and_binding_ms": 0.4467849998945894,
+          "inference_ms": 4.641837999997733,
+          "d2h_ms": 0.03467000010459742,
+          "total_ms": 5.524465999997119
+        }
+      },
+      "gend": {
+        "score": 21.95516675710678,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 43.71430587768555
+      }
+    },
+    {
+      "id": "img-142e19e60c",
+      "pair": "P12",
+      "archive": "insight",
+      "member": "insight/50/10054750_1989-05-08_2015.jpg",
+      "truth": "swap",
+      "cohort": "same_24",
+      "expected_sha256": "93bc52a83ac89de6731c53bc25e0a2b6ba046b2692938ffc336feefcd1f65dd2",
+      "sha256": "93bc52a83ac89de6731c53bc25e0a2b6ba046b2692938ffc336feefcd1f65dd2",
+      "deepguard": {
+        "score": 46.43,
+        "views": [
+          46.43,
+          99.95
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1935,
+          "h2d_ms": 0.0971,
+          "kernel_ms": 0.4253,
+          "inference_ms": 21.4873,
+          "d2h_ms": 0.0494,
+          "total_ms": 22.3263
+        }
+      },
+      "grace": {
+        "score": 66.85914234146978,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.3607559999636578,
+          "h2d_ms": 0.12059499999850232,
+          "kernel_and_binding_ms": 0.47432099995603494,
+          "inference_ms": 4.7179120001601405,
+          "d2h_ms": 0.0382279999939783,
+          "total_ms": 5.711812000072314
+        }
+      },
+      "gend": {
+        "score": 88.1593406200409,
+        "verdict": "flagged",
+        "cuda_inference_ms": 43.36368179321289
+      }
+    },
+    {
+      "id": "img-a6c2bd6b93",
+      "pair": "F01",
+      "archive": "wiki",
+      "member": "wiki/55/27232855_1985-12-26_2013.jpg",
+      "truth": "real",
+      "cohort": "fresh_24",
+      "sha256": "6d52002b5d489675f75483f432388732d03199949837824ca6929f220ccab992",
+      "deepguard": {
+        "score": 35.82,
+        "views": [
+          35.82,
+          91.68
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1659,
+          "h2d_ms": 0.0766,
+          "kernel_ms": 0.4126,
+          "inference_ms": 21.081,
+          "d2h_ms": 0.0427,
+          "total_ms": 21.8961
+        }
+      },
+      "grace": {
+        "score": 55.442205829607595,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.23953799995979352,
+          "h2d_ms": 0.08360800006812497,
+          "kernel_and_binding_ms": 0.49008099995262455,
+          "inference_ms": 4.592412999954831,
+          "d2h_ms": 0.033470000062152394,
+          "total_ms": 5.439109999997527
+        }
+      },
+      "gend": {
+        "score": 16.153457760810852,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 46.26444625854492
+      }
+    },
+    {
+      "id": "img-1bf29c0f72",
+      "pair": "F01",
+      "archive": "insight",
+      "member": "insight/55/27232855_1985-12-26_2013.jpg",
+      "truth": "swap",
+      "cohort": "fresh_24",
+      "sha256": "9554e415ea48887efe324653f8546b5a36ea06f7fe3793bbf5342faeec1ea3f2",
+      "deepguard": {
+        "score": 9.62,
+        "views": [
+          9.62,
+          82.86
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1664,
+          "h2d_ms": 0.0742,
+          "kernel_ms": 0.4087,
+          "inference_ms": 20.2249,
+          "d2h_ms": 0.043,
+          "total_ms": 20.9886
+        }
+      },
+      "grace": {
+        "score": 54.86422315333456,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2478370001881558,
+          "h2d_ms": 0.09794399989004887,
+          "kernel_and_binding_ms": 0.5579129999659926,
+          "inference_ms": 4.777149000119607,
+          "d2h_ms": 0.03510700003062084,
+          "total_ms": 5.715950000194425
+        }
+      },
+      "gend": {
+        "score": 86.99916005134583,
+        "verdict": "flagged",
+        "cuda_inference_ms": 41.382015228271484
+      }
+    },
+    {
+      "id": "img-ac4650328f",
+      "pair": "F02",
+      "archive": "wiki",
+      "member": "wiki/63/2156163_1975-01-29_2003.jpg",
+      "truth": "real",
+      "cohort": "fresh_24",
+      "sha256": "5390aef87ca2fdd0cba2d1aa11436e289505ddb0a8520b0124e3453e5f8cb374",
+      "deepguard": {
+        "score": 0.08,
+        "views": [
+          0.08,
+          68.2
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1966,
+          "h2d_ms": 0.1147,
+          "kernel_ms": 0.3947,
+          "inference_ms": 17.3586,
+          "d2h_ms": 0.0459,
+          "total_ms": 18.1486
+        }
+      },
+      "grace": {
+        "score": 53.74292111127171,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2669320001587039,
+          "h2d_ms": 0.09077899994736072,
+          "kernel_and_binding_ms": 0.42523199999777717,
+          "inference_ms": 4.7049459999470855,
+          "d2h_ms": 0.033676999919407535,
+          "total_ms": 5.521565999970335
+        }
+      },
+      "gend": {
+        "score": 71.67576551437378,
+        "verdict": "flagged",
+        "cuda_inference_ms": 42.43056106567383
+      }
+    },
+    {
+      "id": "img-3c450237b1",
+      "pair": "F02",
+      "archive": "insight",
+      "member": "insight/63/2156163_1975-01-29_2003.jpg",
+      "truth": "swap",
+      "cohort": "fresh_24",
+      "sha256": "62f3482149bc4ce61745fa9494539446ca88a70e3680c47387ac326b01354213",
+      "deepguard": {
+        "score": 0.27,
+        "views": [
+          0.27,
+          75.54
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1784,
+          "h2d_ms": 0.0738,
+          "kernel_ms": 0.3659,
+          "inference_ms": 17.0629,
+          "d2h_ms": 0.0389,
+          "total_ms": 17.788
+        }
+      },
+      "grace": {
+        "score": 78.54633077545857,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2889149998281937,
+          "h2d_ms": 0.09610699999029748,
+          "kernel_and_binding_ms": 0.5482140002186497,
+          "inference_ms": 4.945882999891182,
+          "d2h_ms": 0.03584899991437851,
+          "total_ms": 5.914967999842702
+        }
+      },
+      "gend": {
+        "score": 98.83425831794739,
+        "verdict": "flagged",
+        "cuda_inference_ms": 42.840576171875
+      }
+    },
+    {
+      "id": "img-7749655065",
+      "pair": "F03",
+      "archive": "wiki",
+      "member": "wiki/28/41572128_1939-05-12_1965.jpg",
+      "truth": "real",
+      "cohort": "fresh_24",
+      "sha256": "3adf36ce4163c5afc51dbd17bf3a5ac75f3ada0a0875cd4768a131f4aca4e8ee",
+      "deepguard": {
+        "score": 3.33,
+        "views": [
+          3.33,
+          100.0
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1851,
+          "h2d_ms": 0.0746,
+          "kernel_ms": 0.3054,
+          "inference_ms": 16.7303,
+          "d2h_ms": 0.0399,
+          "total_ms": 17.4079
+        }
+      },
+      "grace": {
+        "score": 21.61969712537305,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.3063209999254468,
+          "h2d_ms": 0.13213900001574075,
+          "kernel_and_binding_ms": 0.4558970001653506,
+          "inference_ms": 5.273124999803258,
+          "d2h_ms": 0.045289000127013423,
+          "total_ms": 6.21277100003681
+        }
+      },
+      "gend": {
+        "score": 34.94310975074768,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 43.40729522705078
+      }
+    },
+    {
+      "id": "img-21938be659",
+      "pair": "F03",
+      "archive": "insight",
+      "member": "insight/28/41572128_1939-05-12_1965.jpg",
+      "truth": "swap",
+      "cohort": "fresh_24",
+      "sha256": "6ce3235a017ca0aa28999b4c00251c31cf5bec64ce01059562b0fb15616b12bd",
+      "deepguard": {
+        "score": 80.84,
+        "views": [
+          80.84,
+          100.0
+        ],
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.1802,
+          "h2d_ms": 0.078,
+          "kernel_ms": 0.3773,
+          "inference_ms": 17.2334,
+          "d2h_ms": 0.0429,
+          "total_ms": 17.998
+        }
+      },
+      "grace": {
+        "score": 98.55648888550651,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.33334499994452926,
+          "h2d_ms": 0.1374749999740743,
+          "kernel_and_binding_ms": 0.5550860000766988,
+          "inference_ms": 6.517633999919781,
+          "d2h_ms": 0.03981700001531863,
+          "total_ms": 7.583356999930402
+        }
+      },
+      "gend": {
+        "score": 99.06037449836731,
+        "verdict": "flagged",
+        "cuda_inference_ms": 43.189632415771484
+      }
+    },
+    {
+      "id": "img-70ca6294df",
+      "pair": "F04",
+      "archive": "wiki",
+      "member": "wiki/71/41879271_1999-12-13_2014.jpg",
+      "truth": "real",
+      "cohort": "fresh_24",
+      "sha256": "15c33d899a70c9204ae83905343428645fe0d9403fd71219112907eaab4ff3af",
+      "deepguard": {
+        "score": 0.81,
+        "views": [
+          0.81,
+          99.4
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1964,
+          "h2d_ms": 0.0758,
+          "kernel_ms": 0.385,
+          "inference_ms": 17.3157,
+          "d2h_ms": 0.0447,
+          "total_ms": 17.9574
+        }
+      },
+      "grace": {
+        "score": 66.71771561046955,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.296102999982395,
+          "h2d_ms": 0.16420300016761757,
+          "kernel_and_binding_ms": 0.6050719998711429,
+          "inference_ms": 11.664135000046372,
+          "d2h_ms": 0.049179999905391014,
+          "total_ms": 12.778692999972918
+        }
+      },
+      "gend": {
+        "score": 10.22111400961876,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 42.65363311767578
+      }
+    },
+    {
+      "id": "img-d6085dddf2",
+      "pair": "F04",
+      "archive": "insight",
+      "member": "insight/71/41879271_1999-12-13_2014.jpg",
+      "truth": "swap",
+      "cohort": "fresh_24",
+      "sha256": "691f0b65e15e72f30d75540c1ba27592c733d01ebf34fef656880b1312240ca8",
+      "deepguard": {
+        "score": 99.98,
+        "views": [
+          99.98,
+          100.0
+        ],
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.1987,
+          "h2d_ms": 0.1147,
+          "kernel_ms": 0.3092,
+          "inference_ms": 16.8817,
+          "d2h_ms": 0.043,
+          "total_ms": 17.608
+        }
+      },
+      "grace": {
+        "score": 98.46670137082253,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.32892200010792294,
+          "h2d_ms": 0.12094699991394009,
+          "kernel_and_binding_ms": 0.45581800009131257,
+          "inference_ms": 5.665601999908176,
+          "d2h_ms": 0.044525000021167216,
+          "total_ms": 6.615814000042519
+        }
+      },
+      "gend": {
+        "score": 96.88601493835449,
+        "verdict": "flagged",
+        "cuda_inference_ms": 43.39436721801758
+      }
+    },
+    {
+      "id": "img-2ae06d6d12",
+      "pair": "F05",
+      "archive": "wiki",
+      "member": "wiki/38/11733438_1925-01-01_1951.jpg",
+      "truth": "real",
+      "cohort": "fresh_24",
+      "sha256": "df3fe62fe7a6e38c79c0a0979e004d73e93bd77f6aa57158fba6d220fdfb52e2",
+      "deepguard": {
+        "score": 32.09,
+        "views": [
+          32.09,
+          100.0
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1749,
+          "h2d_ms": 0.117,
+          "kernel_ms": 0.3374,
+          "inference_ms": 17.1316,
+          "d2h_ms": 0.0381,
+          "total_ms": 17.8484
+        }
+      },
+      "grace": {
+        "score": 70.81133718076396,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.7226519999221637,
+          "h2d_ms": 0.13621100015370757,
+          "kernel_and_binding_ms": 0.5750819998411316,
+          "inference_ms": 6.662142000095628,
+          "d2h_ms": 0.04034199992020149,
+          "total_ms": 8.136428999932832
+        }
+      },
+      "gend": {
+        "score": 33.560121059417725,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 44.8078727722168
+      }
+    },
+    {
+      "id": "img-f59cf635ff",
+      "pair": "F05",
+      "archive": "insight",
+      "member": "insight/38/11733438_1925-01-01_1951.jpg",
+      "truth": "swap",
+      "cohort": "fresh_24",
+      "sha256": "1e8756e25229e4815bd822e8b9c1ff53cf698d48f1e4452cc21a38988ff4c9e5",
+      "deepguard": {
+        "score": 66.13,
+        "views": [
+          66.13,
+          99.99
+        ],
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2128,
+          "h2d_ms": 0.0859,
+          "kernel_ms": 0.4759,
+          "inference_ms": 23.6992,
+          "d2h_ms": 0.0533,
+          "total_ms": 24.8225
+        }
+      },
+      "grace": {
+        "score": 56.25804336273323,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2638210000895924,
+          "h2d_ms": 0.12362699999357574,
+          "kernel_and_binding_ms": 0.6068959999083745,
+          "inference_ms": 7.159492000027967,
+          "d2h_ms": 0.04224300005262194,
+          "total_ms": 8.196079000072132
+        }
+      },
+      "gend": {
+        "score": 94.23335194587708,
+        "verdict": "flagged",
+        "cuda_inference_ms": 44.68812942504883
+      }
+    },
+    {
+      "id": "img-7ff8d070a9",
+      "pair": "F06",
+      "archive": "wiki",
+      "member": "wiki/10/18761210_1984-05-28_2011.jpg",
+      "truth": "real",
+      "cohort": "fresh_24",
+      "sha256": "d3389263e50591ed7a25474baa03156918858003afb838ad87ecaa601c0393e2",
+      "deepguard": {
+        "score": 3.3,
+        "views": [
+          3.3,
+          86.97
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.2001,
+          "h2d_ms": 0.0754,
+          "kernel_ms": 0.3429,
+          "inference_ms": 17.6032,
+          "d2h_ms": 0.0455,
+          "total_ms": 18.3287
+        }
+      },
+      "grace": {
+        "score": 53.3838172249359,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.24693700015632203,
+          "h2d_ms": 0.13154299995221663,
+          "kernel_and_binding_ms": 0.5787810000583704,
+          "inference_ms": 7.174833999897601,
+          "d2h_ms": 0.04228700004205166,
+          "total_ms": 8.174382000106561
+        }
+      },
+      "gend": {
+        "score": 88.21821212768555,
+        "verdict": "flagged",
+        "cuda_inference_ms": 43.783870697021484
+      }
+    },
+    {
+      "id": "img-63fb343a17",
+      "pair": "F06",
+      "archive": "insight",
+      "member": "insight/10/18761210_1984-05-28_2011.jpg",
+      "truth": "swap",
+      "cohort": "fresh_24",
+      "sha256": "f5b06ffeecaae791d3cf50982e7419bb17cbdca939f927007dd28afcb8ebb61b",
+      "deepguard": {
+        "score": 58.58,
+        "views": [
+          58.58,
+          99.98
+        ],
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2026,
+          "h2d_ms": 0.0732,
+          "kernel_ms": 0.3156,
+          "inference_ms": 16.9576,
+          "d2h_ms": 0.0408,
+          "total_ms": 17.656
+        }
+      },
+      "grace": {
+        "score": 97.82783016682278,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.28072800000700227,
+          "h2d_ms": 0.1165149999451387,
+          "kernel_and_binding_ms": 0.5416989999957877,
+          "inference_ms": 6.526820000090083,
+          "d2h_ms": 0.05312799999046547,
+          "total_ms": 7.5188900000284775
+        }
+      },
+      "gend": {
+        "score": 98.95836114883423,
+        "verdict": "flagged",
+        "cuda_inference_ms": 44.088768005371094
+      }
+    },
+    {
+      "id": "img-a6af2b89d4",
+      "pair": "F07",
+      "archive": "wiki",
+      "member": "wiki/36/32010836_1991-08-26_2014.jpg",
+      "truth": "real",
+      "cohort": "fresh_24",
+      "sha256": "e1e4dcd886a35a8c7bd40ba3eec43f851b204cc3068f98a76ac72f4219e031ff",
+      "deepguard": {
+        "score": 0.02,
+        "views": [
+          0.02,
+          0.23
+        ],
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.1763,
+          "h2d_ms": 0.0803,
+          "kernel_ms": 0.3793,
+          "inference_ms": 22.0141,
+          "d2h_ms": 0.0445,
+          "total_ms": 22.7636
+        }
+      },
+      "grace": {
+        "score": 45.77709464967341,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.28279999992264493,
+          "h2d_ms": 0.1235270001416211,
+          "kernel_and_binding_ms": 0.6343410000226868,
+          "inference_ms": 6.744571999888649,
+          "d2h_ms": 0.04295899998396635,
+          "total_ms": 7.828198999959568
+        }
+      },
+      "gend": {
+        "score": 12.947170436382294,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 43.892574310302734
+      }
+    },
+    {
+      "id": "img-ea568f257f",
+      "pair": "F07",
+      "archive": "insight",
+      "member": "insight/36/32010836_1991-08-26_2014.jpg",
+      "truth": "swap",
+      "cohort": "fresh_24",
+      "sha256": "2182b315a794a28dfcf30b3a078de4c2a61ba7847d398544db0430e29211e793",
+      "deepguard": {
+        "score": 33.72,
+        "views": [
+          33.72,
+          99.99
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1669,
+          "h2d_ms": 0.0893,
+          "kernel_ms": 0.374,
+          "inference_ms": 21.1295,
+          "d2h_ms": 0.041,
+          "total_ms": 22.1348
+        }
+      },
+      "grace": {
+        "score": 51.68477344011736,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.26430699995216855,
+          "h2d_ms": 0.12001899995084386,
+          "kernel_and_binding_ms": 0.6088830000408052,
+          "inference_ms": 7.1540129999903,
+          "d2h_ms": 0.046192999889171915,
+          "total_ms": 8.19341499982329
+        }
+      },
+      "gend": {
+        "score": 22.934867441654205,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 44.98179244995117
+      }
+    },
+    {
+      "id": "img-3f5a8d360b",
+      "pair": "F08",
+      "archive": "wiki",
+      "member": "wiki/81/14611981_1988-04-01_2013.jpg",
+      "truth": "real",
+      "cohort": "fresh_24",
+      "sha256": "bae3ef585580743fd8105350bfb8abeadab31126fa31dcdc2fa734668ec0abd6",
+      "deepguard": {
+        "score": 0.24,
+        "views": [
+          0.24,
+          100.0
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1871,
+          "h2d_ms": 0.0746,
+          "kernel_ms": 0.3153,
+          "inference_ms": 16.6794,
+          "d2h_ms": 0.0479,
+          "total_ms": 17.4084
+        }
+      },
+      "grace": {
+        "score": 50.190845070359515,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.26220300014756504,
+          "h2d_ms": 0.11910299986084283,
+          "kernel_and_binding_ms": 0.588350000043647,
+          "inference_ms": 6.65153999989343,
+          "d2h_ms": 0.043656000116243376,
+          "total_ms": 7.664852000061728
+        }
+      },
+      "gend": {
+        "score": 19.22854483127594,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 44.06409454345703
+      }
+    },
+    {
+      "id": "img-77c725dea4",
+      "pair": "F08",
+      "archive": "insight",
+      "member": "insight/81/14611981_1988-04-01_2013.jpg",
+      "truth": "swap",
+      "cohort": "fresh_24",
+      "sha256": "444f298df1e5b1d6c1aa56fa3742c4caef8477b895f696303d7290fdd7e8f01c",
+      "deepguard": {
+        "score": 0.88,
+        "views": [
+          0.88,
+          78.35
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1855,
+          "h2d_ms": 0.074,
+          "kernel_ms": 0.3055,
+          "inference_ms": 17.7276,
+          "d2h_ms": 0.0378,
+          "total_ms": 18.6913
+        }
+      },
+      "grace": {
+        "score": 78.62704641567235,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 2.959330000066984,
+          "h2d_ms": 0.16498500008310657,
+          "kernel_and_binding_ms": 0.7171549998474802,
+          "inference_ms": 15.000970000073721,
+          "d2h_ms": 0.04910600000584964,
+          "total_ms": 18.891546000077142
+        }
+      },
+      "gend": {
+        "score": 95.42210698127747,
+        "verdict": "flagged",
+        "cuda_inference_ms": 44.023807525634766
+      }
+    },
+    {
+      "id": "img-93a2e29435",
+      "pair": "F09",
+      "archive": "wiki",
+      "member": "wiki/33/1146033_1957-12-19_2012.jpg",
+      "truth": "real",
+      "cohort": "fresh_24",
+      "sha256": "6eaee690cf268fbf09bbf78bb7c0a03fd8a6576ac07eb368936c6d5fc4c28228",
+      "deepguard": {
+        "score": 0.19,
+        "views": [
+          0.34,
+          0.19
+        ],
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2147,
+          "h2d_ms": 0.0972,
+          "kernel_ms": 0.3103,
+          "inference_ms": 17.6864,
+          "d2h_ms": 0.0384,
+          "total_ms": 18.5563
+        }
+      },
+      "grace": {
+        "score": 41.44010003149958,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2859179999177286,
+          "h2d_ms": 0.1284009999835689,
+          "kernel_and_binding_ms": 0.583354000127656,
+          "inference_ms": 6.281199999875753,
+          "d2h_ms": 0.04255800013197586,
+          "total_ms": 7.321431000036682
+        }
+      },
+      "gend": {
+        "score": 4.966785758733749,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 43.71577453613281
+      }
+    },
+    {
+      "id": "img-df7f9274bd",
+      "pair": "F09",
+      "archive": "insight",
+      "member": "insight/33/1146033_1957-12-19_2012.jpg",
+      "truth": "swap",
+      "cohort": "fresh_24",
+      "sha256": "4b6f7ea2fae923802bc214b1a8d048429a4c22c13af381a18edd5d0e12c9f90a",
+      "deepguard": {
+        "score": 56.97,
+        "views": [
+          56.97,
+          100.0
+        ],
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2184,
+          "h2d_ms": 0.0769,
+          "kernel_ms": 0.3157,
+          "inference_ms": 16.7848,
+          "d2h_ms": 0.0408,
+          "total_ms": 17.3814
+        }
+      },
+      "grace": {
+        "score": 55.410265149657,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2862830001504335,
+          "h2d_ms": 0.14717699991706468,
+          "kernel_and_binding_ms": 0.578758000074231,
+          "inference_ms": 6.324015000018335,
+          "d2h_ms": 0.0442030000158411,
+          "total_ms": 7.380436000175905
+        }
+      },
+      "gend": {
+        "score": 94.02197003364563,
+        "verdict": "flagged",
+        "cuda_inference_ms": 44.208927154541016
+      }
+    },
+    {
+      "id": "img-a9ec0eb35a",
+      "pair": "F10",
+      "archive": "wiki",
+      "member": "wiki/08/39903008_1986-12-14_2007.jpg",
+      "truth": "real",
+      "cohort": "fresh_24",
+      "sha256": "6fedf61a992043bdb83d688ecfe08308311fc213119f02ab540ac0821ab89467",
+      "deepguard": {
+        "score": 35.5,
+        "views": [
+          35.5,
+          100.0
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.2033,
+          "h2d_ms": 0.1024,
+          "kernel_ms": 0.4261,
+          "inference_ms": 28.6189,
+          "d2h_ms": 0.0445,
+          "total_ms": 29.4759
+        }
+      },
+      "grace": {
+        "score": 70.0374865847225,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.23547800014966924,
+          "h2d_ms": 0.10993599994435499,
+          "kernel_and_binding_ms": 0.5096419999972568,
+          "inference_ms": 6.2003000000459,
+          "d2h_ms": 0.0391219998618908,
+          "total_ms": 7.0944779999990715
+        }
+      },
+      "gend": {
+        "score": 9.068072587251663,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 45.7213134765625
+      }
+    },
+    {
+      "id": "img-cce55206d5",
+      "pair": "F10",
+      "archive": "insight",
+      "member": "insight/08/39903008_1986-12-14_2007.jpg",
+      "truth": "swap",
+      "cohort": "fresh_24",
+      "sha256": "663ae36ca306af98975489c0891ef7094b41c9ae27c93bdb6dc0c1e6ffeae5d9",
+      "deepguard": {
+        "score": 67.87,
+        "views": [
+          67.87,
+          99.93
+        ],
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2036,
+          "h2d_ms": 0.0746,
+          "kernel_ms": 0.3857,
+          "inference_ms": 17.918,
+          "d2h_ms": 0.042,
+          "total_ms": 18.9171
+        }
+      },
+      "grace": {
+        "score": 99.42185209728659,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.26147700009460095,
+          "h2d_ms": 0.10958699999719101,
+          "kernel_and_binding_ms": 0.5494520000866032,
+          "inference_ms": 6.3104819998898165,
+          "d2h_ms": 0.03982599992014002,
+          "total_ms": 7.270823999988352
+        }
+      },
+      "gend": {
+        "score": 87.69869208335876,
+        "verdict": "flagged",
+        "cuda_inference_ms": 43.5871696472168
+      }
+    },
+    {
+      "id": "img-b14ec07988",
+      "pair": "F11",
+      "archive": "wiki",
+      "member": "wiki/83/36736983_1985-05-24_2012.jpg",
+      "truth": "real",
+      "cohort": "fresh_24",
+      "sha256": "582ba72f2a03cb1aa0d8a0095f2ea51b46ee829f4eaff97c90c80cb6db61dae0",
+      "deepguard": {
+        "score": 0.0,
+        "views": [
+          0.0,
+          26.36
+        ],
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2082,
+          "h2d_ms": 0.0723,
+          "kernel_ms": 0.3463,
+          "inference_ms": 17.6292,
+          "d2h_ms": 0.0395,
+          "total_ms": 18.2929
+        }
+      },
+      "grace": {
+        "score": 20.479253711436012,
+        "verdict": "unflagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.3415570001834567,
+          "h2d_ms": 0.19033699982173857,
+          "kernel_and_binding_ms": 0.6284430000960128,
+          "inference_ms": 6.457357000044794,
+          "d2h_ms": 0.05554199992729991,
+          "total_ms": 7.673236000073302
+        }
+      },
+      "gend": {
+        "score": 26.368001103401184,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 44.862815856933594
+      }
+    },
+    {
+      "id": "img-a66013fcc3",
+      "pair": "F11",
+      "archive": "insight",
+      "member": "insight/83/36736983_1985-05-24_2012.jpg",
+      "truth": "swap",
+      "cohort": "fresh_24",
+      "sha256": "20e3e90fe753b8436b95145b23d99f5fb1dbf3b7eaf506e9919111aff682974c",
+      "deepguard": {
+        "score": 99.95,
+        "views": [
+          99.95,
+          99.97
+        ],
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2517,
+          "h2d_ms": 0.1015,
+          "kernel_ms": 0.4837,
+          "inference_ms": 31.8369,
+          "d2h_ms": 0.0697,
+          "total_ms": 32.9486
+        }
+      },
+      "grace": {
+        "score": 98.99382974299073,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.3086490000896447,
+          "h2d_ms": 0.135104000037245,
+          "kernel_and_binding_ms": 0.5799069999739004,
+          "inference_ms": 6.4106909999281925,
+          "d2h_ms": 0.04539500014288933,
+          "total_ms": 7.479746000171872
+        }
+      },
+      "gend": {
+        "score": 67.84966588020325,
+        "verdict": "flagged",
+        "cuda_inference_ms": 44.199615478515625
+      }
+    },
+    {
+      "id": "img-24298ba1ce",
+      "pair": "F12",
+      "archive": "wiki",
+      "member": "wiki/18/8487118_1983-10-17_2009.jpg",
+      "truth": "real",
+      "cohort": "fresh_24",
+      "sha256": "d138c11cc81dee93f8a5d5e19f1d325fe55204dcc8eda227801baf48eaff9cd9",
+      "deepguard": {
+        "score": 1.66,
+        "views": [
+          1.66,
+          99.97
+        ],
+        "verdict": "uncertain",
+        "cuda_ms": {
+          "host_pin_ms": 0.1862,
+          "h2d_ms": 0.1079,
+          "kernel_ms": 0.3377,
+          "inference_ms": 16.7217,
+          "d2h_ms": 0.045,
+          "total_ms": 17.4794
+        }
+      },
+      "grace": {
+        "score": 76.72205202728139,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.2657830000316608,
+          "h2d_ms": 0.12394499981382978,
+          "kernel_and_binding_ms": 0.576386000147977,
+          "inference_ms": 6.255977999899187,
+          "d2h_ms": 0.04333500010034186,
+          "total_ms": 7.265426999992997
+        }
+      },
+      "gend": {
+        "score": 15.784643590450287,
+        "verdict": "unflagged",
+        "cuda_inference_ms": 43.999393463134766
+      }
+    },
+    {
+      "id": "img-e08b4a8cb5",
+      "pair": "F12",
+      "archive": "insight",
+      "member": "insight/18/8487118_1983-10-17_2009.jpg",
+      "truth": "swap",
+      "cohort": "fresh_24",
+      "sha256": "1c2c8fb38aa073f83553618041100fdedf3cb8215590278e0cefc74df3e042bf",
+      "deepguard": {
+        "score": 64.78,
+        "views": [
+          64.78,
+          99.99
+        ],
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 0.1768,
+          "h2d_ms": 0.0964,
+          "kernel_ms": 0.3992,
+          "inference_ms": 21.5024,
+          "d2h_ms": 0.052,
+          "total_ms": 22.5176
+        }
+      },
+      "grace": {
+        "score": 95.58660367593905,
+        "verdict": "flagged",
+        "cuda_ms": {
+          "host_pin_ms": 1.2336439999671711,
+          "h2d_ms": 0.15157600000748062,
+          "kernel_and_binding_ms": 0.6370599999172555,
+          "inference_ms": 11.648436000086804,
+          "d2h_ms": 0.12304999995649268,
+          "total_ms": 13.793765999935204
+        }
+      },
+      "gend": {
+        "score": 98.02180528640747,
+        "verdict": "flagged",
+        "cuda_inference_ms": 45.46227264404297
+      }
+    }
+  ]
+}

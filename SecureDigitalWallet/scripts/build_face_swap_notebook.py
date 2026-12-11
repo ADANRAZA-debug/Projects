@@ -91,6 +91,43 @@ def build_reference():
     (ROOT / "kaggle/reference_face_cuda.ipynb").write_text(json.dumps(notebook, indent=1) + "\n", encoding="utf-8")
 
 
+def build_standalone():
+    paths = ("forensic_engine/detector_spec.py", "forensic_engine/face_swap.py", "forensic_engine/gend_face.py",
+             "benchmarks/benchmark_face_swaps.py", "benchmarks/compare_face_swap_models.py",
+             "benchmarks/benchmark_grace.py", "benchmarks/benchmark_standalone_detectors.py",
+             "benchmarks/standalone_improvement_selection.json", "scripts/run_face_swap_gpu_job.py",
+             "scripts/run_gend_gpu_job.py")
+    cells = [
+        cell("markdown", "# Standalone face-swap comparison\nThe same 24 photos and 24 disjoint fresh photos "
+             "are scored individually on CUDA by DeepGuard, GRACE, and GenD. No detector receives an original."),
+        cell("code", "import subprocess, sys, torch\n"
+             "assert torch.cuda.is_available(), 'Select an NVIDIA GPU runtime first.'\n"
+             "major = torch.version.cuda.split('.')[0]\n"
+             "ort = {'12': 'onnxruntime-gpu[cuda,cudnn]==1.26.0', '13': 'onnxruntime-gpu[cuda,cudnn]==1.30.0'}[major]\n"
+             "subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', ort, 'transformers==4.57.6', "
+             "'opencv-python-headless==5.1.0.95', 'pillow==13.0.0', 'timm==1.0.32', 'numba-cuda'], check=True)"),
+        cell("code", "from pathlib import Path\n"
+             "for folder in ('forensic_engine', 'benchmarks', 'scripts'):\n"
+             "    Path(folder).mkdir(exist_ok=True)\n    Path(folder, '__init__.py').touch()"),
+    ]
+    for filename in paths:
+        cells.append(cell("code", f"%%writefile {filename}\n" + (ROOT / filename).read_text(encoding="utf-8")))
+    cells.extend([
+        cell("code", "subprocess.run([sys.executable, '-u', '-m', 'benchmarks.benchmark_standalone_detectors'], check=True)"),
+        cell("code", "from google.colab import files\nfiles.download('standalone_improved_cuda.json')"),
+        cell("markdown", "## Optional GenD wallet export\nRun the setup and source cells above. Upload an authorized "
+             "GenD wallet export as `gpu_job.zip` and run the cell below. Import `gend_gpu_results.zip` into the same wallet job."),
+        cell("code", "if Path('gpu_job.zip').is_file():\n"
+             "    from google.colab import files\n"
+             "    subprocess.run([sys.executable, '-u', '-m', 'scripts.run_gend_gpu_job', 'gpu_job.zip'], check=True)\n"
+             "    files.download('gend_gpu_results.zip')"),
+    ])
+    notebook = {"cells": cells, "metadata": {"accelerator": "GPU", "colab": {"gpuType": "T4"},
+                "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}},
+                "nbformat": 4, "nbformat_minor": 4}
+    (ROOT / "kaggle/standalone_detectors_cuda.ipynb").write_text(json.dumps(notebook, indent=1) + "\n", encoding="utf-8")
+
+
 def main():
     cells = [
         cell("markdown", "# SecureDigitalWallet face-swap CUDA comparison\n"
@@ -122,6 +159,8 @@ def main():
     build_grace()
     if (ROOT / "benchmarks/reference_unseen_selection.json").is_file():
         build_reference()
+    if (ROOT / "benchmarks/standalone_improvement_selection.json").is_file():
+        build_standalone()
 
 
 if __name__ == "__main__":
