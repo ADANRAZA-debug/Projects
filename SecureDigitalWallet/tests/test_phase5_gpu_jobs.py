@@ -267,7 +267,7 @@ def test_gpu_export_import_and_security_checks():
         "job_id": gend_manifest["job_id"], "gpu_device": "Test device", "threshold": 60,
         "model_revision": gend_manifest["model_revision"], "results": [
             {"candidate_id": item["candidate_id"], "sha256": item["sha256"], "model_name": gend_manifest["model_name"],
-             "status": status, "deepfake_score": score}
+             "status": status, "deepfake_score": score, "landmark_recovery": status == "scored"}
             for item, (status, score) in zip(gend_manifest["candidates"],
                                              (("scored", 73.5), ("no_supported_face", None)), strict=True)
         ],
@@ -284,6 +284,8 @@ def test_gpu_export_import_and_security_checks():
     assert {item["label"] for item in final_review["candidates"]} == {
         "Likely manipulated", "Uncertain / No supported face detected",
     }
+    recovered, = [item for item in final_review["candidates"] if item["recovered_alignment"]]
+    assert recovered["review_recommended"]
     assert {item["reference"]["label"] for item in final_review["candidates"]} == {
         "Same scene unverified · face comparison skipped", "Faces consistent",
     }

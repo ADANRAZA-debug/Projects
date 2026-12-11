@@ -10,7 +10,7 @@ import torch
 from PIL import Image, UnidentifiedImageError
 
 from forensic_engine import gend_face
-from forensic_engine.detector_spec import GEND_MULTIVIEW_CUTOFF, GEND_MULTIVIEW_POLICY
+from forensic_engine.detector_spec import GEND_MULTIVIEW_CUTOFF, GEND_MULTIVIEW_POLICIES, GEND_RECOVERY_POLICY
 
 
 def run(job, output, cache):
@@ -20,7 +20,7 @@ def run(job, output, cache):
     with ZipFile(job) as archive:
         manifest = json.loads(archive.read("gpu_job/manifest.json"))
         policy = manifest.get("gend_policy")
-        if policy not in (None, GEND_MULTIVIEW_POLICY):
+        if policy is not None and policy not in GEND_MULTIVIEW_POLICIES:
             raise ValueError("Export a fresh GenD job for this worker.")
         cutoff = GEND_MULTIVIEW_CUTOFF if policy else gend_face.CUTOFF
         if (manifest.get("model_name"), manifest.get("model_revision"), manifest.get("threshold")) != (
@@ -37,8 +37,14 @@ def run(job, output, cache):
                 raise ValueError(f"Candidate digest mismatch for {name}.")
             row = {key: item[key] for key in ("candidate_id", "sha256")}
             row.update(model_name=gend_face.MODEL, deepfake_score=None, status="unreadable")
+            contexts = gend_face.MULTIVIEW_CONTEXTS if policy else (1.3,)
+            if policy == GEND_RECOVERY_POLICY:
+                row["landmark_recovery"] = False
             try:
-                crops = detector.prepare_views(payload, gend_face.MULTIVIEW_CONTEXTS if policy else (1.3,))
+                crops = detector.prepare_views(payload, contexts)
+                if crops is None and policy == GEND_RECOVERY_POLICY:
+                    crops = detector.recover_views(payload, contexts)
+                    row["landmark_recovery"] = crops is not None
             except (UnidentifiedImageError, Image.DecompressionBombError, OSError, cv2.error):
                 pass
             else:

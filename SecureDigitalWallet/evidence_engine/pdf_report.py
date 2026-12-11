@@ -50,7 +50,9 @@ def render_evidence(snapshot: dict, thumbnails: dict[str, bytes]) -> bytes:
         if candidate["model"]:
             likelihood = f"{candidate['score']}%" if candidate["score"] is not None else "unavailable"
             line(f"Model {candidate['model']} | likelihood {likelihood} | {candidate['label']}")
-        if candidate.get("review_recommended"):
+        if candidate.get("recovered_alignment"):
+            line("Face aligned on a retry. Manual review recommended.")
+        elif candidate.get("review_recommended"):
             line("Uncertain result. The score is close to the cutoff. Manual review recommended.")
         reference = candidate.get("reference")
         if reference:

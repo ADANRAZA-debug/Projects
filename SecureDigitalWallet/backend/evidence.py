@@ -61,7 +61,9 @@ def gather_evidence(scan_id, owner):
         integrity = "MODIFIED"
 
     sources = json.loads(details["details_json"])["source_statuses"] if details else []
-    threshold = json.loads(gpu["telemetry_json"] or "{}").get("threshold") if gpu else None
+    gpu_telemetry = json.loads(gpu["telemetry_json"] or "{}") if gpu else {}
+    threshold = gpu_telemetry.get("threshold")
+    recovered_candidates = set(gpu_telemetry.get("recovered_candidates", []))
     reference_check = json.loads(reference_job["telemetry_json"])["reference_check"] if reference_job else None
     candidates, thumbnails = [], {}
     for row in rows:
@@ -83,7 +85,8 @@ def gather_evidence(scan_id, owner):
             if verified:
                 thumbnails[row["id"]] = candidate_bytes
         score = row["deepfake_score"]
-        review_recommended = (
+        recovered_alignment = row["id"] in recovered_candidates
+        review_recommended = recovered_alignment or (
             score is not None and threshold is not None
             and abs(score - threshold) <= REVIEW_MARGIN_PERCENTAGE_POINTS
         )
@@ -107,6 +110,7 @@ def gather_evidence(scan_id, owner):
             "similarity": row["similarity_score"], "exact": bool(row["is_exact_match"]), "rank": row["mpi_rank"],
             "score": score, "label": row["deepfake_label"], "model": row["deepfake_model"],
             "review_recommended": review_recommended, "reference": reference,
+            "recovered_alignment": recovered_alignment,
             "forensics": metadata, "verified": verified,
         })
 

@@ -21,7 +21,7 @@ from backend.integrity import check_original
 from backend.storage import read_original
 from forensic_engine.detector_spec import (
     FACE_SWAP_MODEL, FACE_SWAP_REVISION, GEND_MODEL, GEND_MULTIVIEW_CONTEXTS, GEND_MULTIVIEW_CUTOFF,
-    GEND_MULTIVIEW_POLICY, GEND_REVISION, aggregate_gend_views,
+    GEND_MULTIVIEW_POLICIES, GEND_RECOVERY_POLICY, GEND_REVISION, aggregate_gend_views,
     LEGACY_MODEL, LEGACY_REVISION, REFERENCE_MODEL, REFERENCE_REVISION,
     REFERENCE_SCENE_CHECK, REFERENCE_SCENE_CUTOFF,
 )
@@ -84,7 +84,7 @@ def export_gpu_job(req: ExportJobRequest, current_user: dict = Depends(get_curre
         manifest.update(model_name=FACE_SWAP_MODEL, model_revision=FACE_SWAP_REVISION)
     elif req.detector == "gend":
         manifest.update(model_name=GEND_MODEL, model_revision=GEND_REVISION, threshold=GEND_MULTIVIEW_CUTOFF,
-                        gend_policy=GEND_MULTIVIEW_POLICY)
+                        gend_policy=GEND_RECOVERY_POLICY)
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
         if reference is not None:
@@ -198,6 +198,7 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
             raise HTTPException(400, "GenD policy or cutoff does not match the exported job.")
         expected = {candidate["candidate_id"]: candidate["sha256"] for candidate in manifest["candidates"]}
         reference_scores = {}
+        recovered_candidates = []
         if len(items) != len(expected):
             raise HTTPException(400, "Results must contain every exported candidate.")
         for item in items:
@@ -226,12 +227,18 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
             if model == GEND_MODEL and (item.get("status") not in ("scored", "no_supported_face", "unreadable")
                                         or (score is not None) != (item["status"] == "scored")):
                 raise HTTPException(400, "Invalid GenD result status.")
+            if model == GEND_MODEL and manifest.get("gend_policy") == GEND_RECOVERY_POLICY:
+                recovered = item.get("landmark_recovery")
+                if type(recovered) is not bool or (recovered and score is None):
+                    raise HTTPException(400, "Invalid GenD face alignment status.")
+                if recovered:
+                    recovered_candidates.append(candidate_id)
             if model in (FACE_SWAP_MODEL, GEND_MODEL) and score is None and item.get("status") == "no_supported_face":
                 label = "Uncertain / No supported face detected"
             if score is not None:
                 if not valid_score(score):
                     raise HTTPException(400, "Invalid deepfake likelihood.")
-                if model == GEND_MODEL and manifest.get("gend_policy") == GEND_MULTIVIEW_POLICY:
+                if model == GEND_MODEL and manifest.get("gend_policy") in GEND_MULTIVIEW_POLICIES:
                     views = item.get("view_scores")
                     if (not isinstance(views, list) or len(views) != 2 * len(GEND_MULTIVIEW_CONTEXTS)
                             or not all(valid_score(value) for value in views)
@@ -252,6 +259,8 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
                 (score, label, model, candidate_id, job["scan_id"]),
             )
         telemetry = {key: result[key] for key in ("benchmark", "cuda", "threshold", "model_revision") if key in result}
+        if recovered_candidates:
+            telemetry["recovered_candidates"] = recovered_candidates
         if reference_results:
             telemetry["reference_check"] = {"threshold": manifest["cosine_threshold"], "model": model,
                                             "sha256": manifest["reference_sha256"], "scores": reference_scores}

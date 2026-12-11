@@ -5,3 +5,4 @@
 *.jpeg binary
 *.zip binary
 benchmarks/gend_holdout_selection.json text eol=lf
+benchmarks/gend_fusion_selection.json text eol=lf

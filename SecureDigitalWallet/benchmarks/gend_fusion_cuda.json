@@ -1,0 +1,2796 @@
+{
+  "gpu": "Tesla T4",
+  "cuda": "13.0",
+  "references_supplied": 0,
+  "nvidia_smi": "Fri Dec 11 19:58:59 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 580.82.07              Driver Version: 580.82.07      CUDA Version: 13.0     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n| N/A   72C    P0             68W /   70W |    2641MiB /  15360MiB |     94%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            4628      C   /usr/bin/python3                       2638MiB |\n+-----------------------------------------------------------------------------------------+\n",
+  "clip_device": "cuda:0",
+  "pe_device": "cuda:0",
+  "clip_checkpoint": [
+    "yermandy/GenD_CLIP_L_14",
+    "891ce014a0308386c4d7d25b3dcf436a22db5504",
+    "d76f0bdfd74a29fe1b1c1b84a80ac92486993e426878e8c7a3944281fbb96833"
+  ],
+  "pe_checkpoint": [
+    "yermandy/GenD_PE_L",
+    "4fd5a38cf071af2640d314110826ed5cd25cab88",
+    "e2367f8db3a6b76f8d5cc5857f1ed0ea0993b33c9e1f428d3b06e5ca95de2213"
+  ],
+  "fusion_weights": [
+    0.762238306781,
+    0.210945109003,
+    -0.878242323066
+  ],
+  "before_cutoff": 59,
+  "after_cutoff": 50.0,
+  "selection_sha256": "d7a1d35b64e4c924251943b6a6c4ff692c95c55a06d61d4d388093b5ee0fc2b4",
+  "counts": {
+    "same_48": {
+      "before": {
+        "correct_real": 22,
+        "caught_swap": 19,
+        "missed_swap": 4,
+        "unsupported_swap": 1,
+        "false_alarm": 2
+      },
+      "after": {
+        "correct_real": 23,
+        "caught_swap": 19,
+        "missed_swap": 5,
+        "false_alarm": 1
+      }
+    },
+    "fresh_48": {
+      "before": {
+        "correct_real": 21,
+        "caught_swap": 20,
+        "false_alarm": 2,
+        "missed_swap": 4,
+        "unsupported_real": 1
+      },
+      "after": {
+        "correct_real": 22,
+        "caught_swap": 20,
+        "missed_swap": 4,
+        "false_alarm": 2
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "H01-real",
+      "pair": "H01",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/71/3091971_1891-07-17_1947.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "c8da8f77d252cdbe0fb827934c315ba9ac94770edce4c148dfdcc0a839297a88",
+      "sha256": "c8da8f77d252cdbe0fb827934c315ba9ac94770edce4c148dfdcc0a839297a88",
+      "before_score": 14.84938486588664,
+      "after_score": 5.088125679940111,
+      "clip_scores": [
+        14.444288611412048,
+        14.631068706512451,
+        20.345905423164368,
+        13.241954147815704,
+        15.142641961574554,
+        12.25961521267891
+      ],
+      "pe_scores": [
+        2.337282709777355,
+        2.519730105996132,
+        4.0101058781147,
+        4.633316397666931
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H01-swap",
+      "pair": "H01",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/71/3091971_1891-07-17_1947.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "28e97bc250f7af996c8dd6750ad033e34483272f6d4a0295fd50b6a20b27d1a4",
+      "sha256": "28e97bc250f7af996c8dd6750ad033e34483272f6d4a0295fd50b6a20b27d1a4",
+      "before_score": 97.04603011139996,
+      "after_score": 96.34546695083458,
+      "clip_scores": [
+        95.28561234474182,
+        97.24589586257935,
+        97.5841760635376,
+        98.80858659744263,
+        97.2337543964386,
+        93.73478293418884
+      ],
+      "pe_scores": [
+        99.9064028263092,
+        99.93053674697876,
+        99.93690848350525,
+        99.86580610275269
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H02-real",
+      "pair": "H02",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/73/4247873_1969-01-06_2015.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "f6e0c9ab59864921c156e4e967f6f343a763bd9dd65769edd89f524dd0277eee",
+      "sha256": "f6e0c9ab59864921c156e4e967f6f343a763bd9dd65769edd89f524dd0277eee",
+      "before_score": 34.29677322011944,
+      "after_score": 11.537706292448119,
+      "clip_scores": [
+        24.43491965532303,
+        17.50704050064087,
+        42.90985465049744,
+        37.61796057224274,
+        48.90647530555725,
+        40.458038449287415
+      ],
+      "pe_scores": [
+        3.1696442514657974,
+        6.660279631614685,
+        3.0984776094555855,
+        4.4222641736269
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H02-swap",
+      "pair": "H02",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/73/4247873_1969-01-06_2015.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "43c7c917d9e2473b1164069401a292e69ecf67d4cbd63c16844fc92ce8be8396",
+      "sha256": "43c7c917d9e2473b1164069401a292e69ecf67d4cbd63c16844fc92ce8be8396",
+      "before_score": 34.79556321940435,
+      "after_score": 41.18945769959853,
+      "clip_scores": [
+        58.190298080444336,
+        23.957620561122894,
+        21.761615574359894,
+        19.647081196308136,
+        45.15628516674042,
+        48.46695065498352
+      ],
+      "pe_scores": [
+        99.65654015541077,
+        98.74500036239624,
+        97.9820728302002,
+        99.3689775466919
+      ],
+      "landmark_recovery": false,
+      "before": "missed_swap",
+      "after": "missed_swap"
+    },
+    {
+      "id": "H03-real",
+      "pair": "H03",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/19/6233919_1967-12-08_2007.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "c3b63287003807370bf7fe49b4117e9ec4628f10798f9b4a9e098a1b026d00fa",
+      "sha256": "c3b63287003807370bf7fe49b4117e9ec4628f10798f9b4a9e098a1b026d00fa",
+      "before_score": 20.248072702106274,
+      "after_score": 5.41908608019092,
+      "clip_scores": [
+        12.296313792467117,
+        9.935437142848969,
+        25.12798309326172,
+        27.83890664577484,
+        22.178122401237488,
+        31.940585374832153
+      ],
+      "pe_scores": [
+        1.225879229605198,
+        0.9376184083521366,
+        1.1124169453978539,
+        1.4502974227070808
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H03-swap",
+      "pair": "H03",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/19/6233919_1967-12-08_2007.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "896bd3232ebe26908a3f4ea74847a4982805e7163712c88a0ac0ae29e2ac4c9b",
+      "sha256": "896bd3232ebe26908a3f4ea74847a4982805e7163712c88a0ac0ae29e2ac4c9b",
+      "before_score": 58.169096595889656,
+      "after_score": 43.71309201126941,
+      "clip_scores": [
+        42.10122525691986,
+        55.074357986450195,
+        62.063175439834595,
+        51.29100680351257,
+        69.3274736404419,
+        67.56606698036194
+      ],
+      "pe_scores": [
+        81.17443323135376,
+        82.86569118499756,
+        84.42115783691406,
+        91.42314195632935
+      ],
+      "landmark_recovery": false,
+      "before": "missed_swap",
+      "after": "missed_swap"
+    },
+    {
+      "id": "H04-real",
+      "pair": "H04",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/12/5885912_1982-09-19_2010.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "7af59aec1c57f6570498da53fba5d874c8a2cc1b124ca18f0c00053b2d8df55c",
+      "sha256": "7af59aec1c57f6570498da53fba5d874c8a2cc1b124ca18f0c00053b2d8df55c",
+      "before_score": 24.21000286405687,
+      "after_score": 7.980565628981848,
+      "clip_scores": [
+        25.78514814376831,
+        24.274738132953644,
+        24.19484108686447,
+        23.511958122253418,
+        21.717162430286407,
+        25.95163881778717
+      ],
+      "pe_scores": [
+        5.209390819072723,
+        4.835541918873787,
+        3.212898224592209,
+        1.9297372549772263
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H04-swap",
+      "pair": "H04",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/12/5885912_1982-09-19_2010.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "34e7d19b4cc6333e9d5c0aa86ed1eed1c1f631e40c048b0545b0d039b1f5b737",
+      "sha256": "34e7d19b4cc6333e9d5c0aa86ed1eed1c1f631e40c048b0545b0d039b1f5b737",
+      "before_score": 69.64666411430592,
+      "after_score": 53.801874139374256,
+      "clip_scores": [
+        86.54175996780396,
+        62.13906407356262,
+        73.83299469947815,
+        58.83641242980957,
+        66.40654802322388,
+        63.42984437942505
+      ],
+      "pe_scores": [
+        94.3208396434784,
+        84.12836194038391,
+        87.66353726387024,
+        75.02253651618958
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H05-real",
+      "pair": "H05",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/34/36882534_1986-11-21_2014.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "1c503cf535b96279b2d0f9bf7b3085d9026738383b8c643833053809857e9240",
+      "sha256": "1c503cf535b96279b2d0f9bf7b3085d9026738383b8c643833053809857e9240",
+      "before_score": 3.5443941811439394,
+      "after_score": 1.6198880098879695,
+      "clip_scores": [
+        4.136410728096962,
+        3.93475741147995,
+        2.839949168264866,
+        3.10677383095026,
+        3.7339039146900177,
+        3.6906693130731583
+      ],
+      "pe_scores": [
+        5.057276040315628,
+        4.049554467201233,
+        2.1940190345048904,
+        2.741972915828228
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H05-swap",
+      "pair": "H05",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/34/36882534_1986-11-21_2014.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "c40baf5c3b87d90adaf93ac130904147442cc7b2045e853534621b76be2ed093",
+      "sha256": "c40baf5c3b87d90adaf93ac130904147442cc7b2045e853534621b76be2ed093",
+      "before_score": 27.706972140218163,
+      "after_score": 14.435666113233784,
+      "clip_scores": [
+        29.003092646598816,
+        39.1558051109314,
+        32.16023147106171,
+        27.326303720474243,
+        21.10617458820343,
+        20.178502798080444
+      ],
+      "pe_scores": [
+        56.54153227806091,
+        38.23243975639343,
+        25.309646129608154,
+        12.66762763261795
+      ],
+      "landmark_recovery": false,
+      "before": "missed_swap",
+      "after": "missed_swap"
+    },
+    {
+      "id": "H06-real",
+      "pair": "H06",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/85/12194585_1984-09-05_2011.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "d9e31b438f0609eab88cc50055ad49a5c246fe48a2109f561b229a03914e8667",
+      "sha256": "d9e31b438f0609eab88cc50055ad49a5c246fe48a2109f561b229a03914e8667",
+      "before_score": 18.885370583806885,
+      "after_score": 5.2376108487632855,
+      "clip_scores": [
+        15.70424884557724,
+        15.857557952404022,
+        26.040059328079224,
+        21.452507376670837,
+        19.436615705490112,
+        16.356278955936432
+      ],
+      "pe_scores": [
+        1.0195303708314896,
+        0.8372437208890915,
+        1.8427776172757149,
+        2.0620539784431458
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H06-swap",
+      "pair": "H06",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/85/12194585_1984-09-05_2011.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "b37db75c54f3f43ef5058af92d96e40f72a9215bdb2d200eda9aea767cae326e",
+      "sha256": "b37db75c54f3f43ef5058af92d96e40f72a9215bdb2d200eda9aea767cae326e",
+      "before_score": null,
+      "after_score": 74.35414439043687,
+      "clip_scores": [
+        83.094322681427,
+        71.79246544837952,
+        53.43438386917114,
+        73.10531735420227,
+        65.33551216125488,
+        80.3401231765747
+      ],
+      "pe_scores": [
+        91.14230871200562,
+        99.66362714767456,
+        99.94694590568542,
+        99.94634985923767
+      ],
+      "landmark_recovery": true,
+      "before": "unsupported_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H07-real",
+      "pair": "H07",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/49/248049_1901-01-29_1954.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "63ddd8c76ffd54c7b563cdc90397f25b831a57fa9335452303a7a64cd0b530d3",
+      "sha256": "63ddd8c76ffd54c7b563cdc90397f25b831a57fa9335452303a7a64cd0b530d3",
+      "before_score": 17.635275938015685,
+      "after_score": 11.518235929286897,
+      "clip_scores": [
+        25.931784510612488,
+        25.974354147911072,
+        15.907193720340729,
+        11.818958073854446,
+        12.040146440267563,
+        18.43353658914566
+      ],
+      "pe_scores": [
+        72.13247418403625,
+        64.02701139450073,
+        44.80578005313873,
+        25.919827818870544
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H07-swap",
+      "pair": "H07",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/49/248049_1901-01-29_1954.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "847f2d3005041800443f9fd2f53cd6117f5d498291897d020f2e88f7c1327617",
+      "sha256": "847f2d3005041800443f9fd2f53cd6117f5d498291897d020f2e88f7c1327617",
+      "before_score": 98.21730751581586,
+      "after_score": 97.66494461165614,
+      "clip_scores": [
+        99.5947539806366,
+        99.44884777069092,
+        98.29207062721252,
+        98.37368130683899,
+        90.69863557815552,
+        94.89277005195618
+      ],
+      "pe_scores": [
+        99.9208152294159,
+        99.94454979896545,
+        99.94537234306335,
+        99.93605017662048
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H08-real",
+      "pair": "H08",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/41/19983341_1972-05-27_2006.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "95b89d6d14dfb25aeb248bf91c70c3e3ddf3fab0fde5ed177c3c1cf37ed34c1a",
+      "sha256": "95b89d6d14dfb25aeb248bf91c70c3e3ddf3fab0fde5ed177c3c1cf37ed34c1a",
+      "before_score": 23.39684368995735,
+      "after_score": 14.53797676016454,
+      "clip_scores": [
+        32.59012699127197,
+        27.16321349143982,
+        16.92854017019272,
+        17.575615644454956,
+        26.8853098154068,
+        21.984584629535675
+      ],
+      "pe_scores": [
+        24.26626980304718,
+        56.304413080215454,
+        36.17444932460785,
+        84.03143882751465
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H08-swap",
+      "pair": "H08",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/41/19983341_1972-05-27_2006.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "76aa26fc5df5650f0419aa63477071384609b2e9db3e0e533ed66d2ebd0ee0c7",
+      "sha256": "76aa26fc5df5650f0419aa63477071384609b2e9db3e0e533ed66d2ebd0ee0c7",
+      "before_score": 91.50768300348167,
+      "after_score": 91.68254281806873,
+      "clip_scores": [
+        97.97618389129639,
+        97.60929346084595,
+        87.547767162323,
+        83.21751952171326,
+        86.34006381034851,
+        78.2315194606781
+      ],
+      "pe_scores": [
+        99.8534083366394,
+        99.93438124656677,
+        99.90838766098022,
+        99.90474581718445
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H09-real",
+      "pair": "H09",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/22/35908122_1945-05-09_1970.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "fdd98d8d9c41fe537281238533f077c8fcaaa6dbb4d416c36a5d84a910404aaf",
+      "sha256": "fdd98d8d9c41fe537281238533f077c8fcaaa6dbb4d416c36a5d84a910404aaf",
+      "before_score": 27.770447081123166,
+      "after_score": 11.03623327740058,
+      "clip_scores": [
+        34.862616658210754,
+        46.07095718383789,
+        31.591960787773132,
+        27.62172222137451,
+        16.943706572055817,
+        16.421733796596527
+      ],
+      "pe_scores": [
+        16.274037957191467,
+        5.860642343759537,
+        5.635751411318779,
+        13.318295776844025
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H09-swap",
+      "pair": "H09",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/22/35908122_1945-05-09_1970.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "1e4d07a4917aa7f6c844d1d96651190d680c6e83767fb9457b617c239873e144",
+      "sha256": "1e4d07a4917aa7f6c844d1d96651190d680c6e83767fb9457b617c239873e144",
+      "before_score": 97.64120318353133,
+      "after_score": 97.11436287657115,
+      "clip_scores": [
+        98.07697534561157,
+        95.55270075798035,
+        98.1464684009552,
+        98.51906895637512,
+        96.64604663848877,
+        97.8369653224945
+      ],
+      "pe_scores": [
+        99.9437153339386,
+        99.91859793663025,
+        99.94843006134033,
+        99.93577599525452
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H10-real",
+      "pair": "H10",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/50/27637550_1917-03-10_2007.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "6ebd1f334056d7179407a4b953645828d057df726e1de7fda0f50d708d0cf6df",
+      "sha256": "6ebd1f334056d7179407a4b953645828d057df726e1de7fda0f50d708d0cf6df",
+      "before_score": 18.232488858403073,
+      "after_score": 6.460876756546326,
+      "clip_scores": [
+        23.241645097732544,
+        19.655637443065643,
+        16.751085221767426,
+        17.47855842113495,
+        18.452976644039154,
+        14.67946469783783
+      ],
+      "pe_scores": [
+        7.314663380384445,
+        4.442997649312019,
+        4.818379878997803,
+        2.311469428241253
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H10-swap",
+      "pair": "H10",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/50/27637550_1917-03-10_2007.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "08b2ff9c45db4489738dd38ddfd092dcdae0725dc431b7aa34980a2648ed4fc9",
+      "sha256": "08b2ff9c45db4489738dd38ddfd092dcdae0725dc431b7aa34980a2648ed4fc9",
+      "before_score": 96.75250903067742,
+      "after_score": 96.67869240282357,
+      "clip_scores": [
+        98.40996265411377,
+        98.55471849441528,
+        95.18468379974365,
+        95.36486268043518,
+        94.7694718837738,
+        95.74238657951355
+      ],
+      "pe_scores": [
+        99.9626636505127,
+        99.96106028556824,
+        99.96368885040283,
+        99.96113181114197
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H11-real",
+      "pair": "H11",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/15/42765315_1970-06-22_2011.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "fce0dbb517faf898cd35a4ca1109815d986b4f8a9ba05065c60947cdfdbbaeb8",
+      "sha256": "fce0dbb517faf898cd35a4ca1109815d986b4f8a9ba05065c60947cdfdbbaeb8",
+      "before_score": 9.130686032901803,
+      "after_score": 3.5859056787749277,
+      "clip_scores": [
+        5.216949433088303,
+        10.052129626274109,
+        6.823670119047165,
+        9.52993556857109,
+        15.188263356685638,
+        10.803444683551788
+      ],
+      "pe_scores": [
+        2.7928167954087257,
+        4.103738069534302,
+        4.797685146331787,
+        5.401864647865295
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H11-swap",
+      "pair": "H11",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/15/42765315_1970-06-22_2011.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "9ec4941fb3799e53447b462000a749709e382615afb3ee8ed170417fdd9182ff",
+      "sha256": "9ec4941fb3799e53447b462000a749709e382615afb3ee8ed170417fdd9182ff",
+      "before_score": 90.30962378941778,
+      "after_score": 82.27630892580447,
+      "clip_scores": [
+        83.831387758255,
+        91.25825762748718,
+        94.40229535102844,
+        88.85770440101624,
+        92.65996813774109,
+        87.69927024841309
+      ],
+      "pe_scores": [
+        96.85057401657104,
+        99.45783615112305,
+        81.44304156303406,
+        96.72213196754456
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H12-real",
+      "pair": "H12",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/84/38634484_1993-07-30_2012.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "a01548241f5404c829c13a691265159a721f800153959e3b0200abe1c2a6e335",
+      "sha256": "a01548241f5404c829c13a691265159a721f800153959e3b0200abe1c2a6e335",
+      "before_score": 40.406165169967636,
+      "after_score": 25.94439692626843,
+      "clip_scores": [
+        41.13094508647919,
+        36.2312376499176,
+        47.095873951911926,
+        45.73436677455902,
+        30.041447281837463,
+        43.171438574790955
+      ],
+      "pe_scores": [
+        89.0760064125061,
+        89.09059166908264,
+        81.18420243263245,
+        3.6278024315834045
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H12-swap",
+      "pair": "H12",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/84/38634484_1993-07-30_2012.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "9372020a020f1c600b2b1fbeee7ba35d882658597542a9f40f97f217de36a63b",
+      "sha256": "9372020a020f1c600b2b1fbeee7ba35d882658597542a9f40f97f217de36a63b",
+      "before_score": 61.02381144356308,
+      "after_score": 34.44990909598019,
+      "clip_scores": [
+        70.14570236206055,
+        71.99921011924744,
+        73.0783998966217,
+        68.12862157821655,
+        40.07166624069214,
+        38.58947157859802
+      ],
+      "pe_scores": [
+        73.00738096237183,
+        68.47307682037354,
+        13.792996108531952,
+        12.314939498901367
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "missed_swap"
+    },
+    {
+      "id": "H13-real",
+      "pair": "H13",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/83/23700583_1931-03-08_2008.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "e5e080534fc77ae6ac5c119ca275622b1a341f1a53e6a0c42ef6e41c757814cf",
+      "sha256": "e5e080534fc77ae6ac5c119ca275622b1a341f1a53e6a0c42ef6e41c757814cf",
+      "before_score": 20.850041179255456,
+      "after_score": 9.613971114213658,
+      "clip_scores": [
+        20.37537693977356,
+        27.78763175010681,
+        30.771255493164062,
+        14.564980566501617,
+        16.130803525447845,
+        18.886306881904602
+      ],
+      "pe_scores": [
+        19.07579004764557,
+        17.776554822921753,
+        19.17913407087326,
+        10.504944622516632
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H13-swap",
+      "pair": "H13",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/83/23700583_1931-03-08_2008.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "b52777fa75dbc60672cd5a501a50e6d5a593ba9e6ab75350c07d0e9d34981261",
+      "sha256": "b52777fa75dbc60672cd5a501a50e6d5a593ba9e6ab75350c07d0e9d34981261",
+      "before_score": 85.95612394620554,
+      "after_score": 79.39504805004984,
+      "clip_scores": [
+        90.91997742652893,
+        80.42383193969727,
+        83.51367712020874,
+        78.45781445503235,
+        89.21828866004944,
+        89.32846784591675
+      ],
+      "pe_scores": [
+        99.21067953109741,
+        99.28796887397766,
+        98.96563291549683,
+        84.73700284957886
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H14-real",
+      "pair": "H14",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/19/31710919_1971-04-29_2014.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "c982fa54aead012f14c5354c64b5f261710323cfa15dd2b34843ff6c5172e0fc",
+      "sha256": "c982fa54aead012f14c5354c64b5f261710323cfa15dd2b34843ff6c5172e0fc",
+      "before_score": 34.00570749037264,
+      "after_score": 10.957086468540089,
+      "clip_scores": [
+        42.99464225769043,
+        48.302555084228516,
+        28.478899598121643,
+        24.362868070602417,
+        21.983350813388824,
+        42.36292243003845
+      ],
+      "pe_scores": [
+        12.451476603746414,
+        4.844183847308159,
+        1.266743615269661,
+        1.4665129594504833
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H14-swap",
+      "pair": "H14",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/19/31710919_1971-04-29_2014.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "59e7dadad9d632117a08020e48582e01eb3c0ad4054118be089f4d27c8c480a9",
+      "sha256": "59e7dadad9d632117a08020e48582e01eb3c0ad4054118be089f4d27c8c480a9",
+      "before_score": 98.33772193235178,
+      "after_score": 97.92521179290677,
+      "clip_scores": [
+        98.38871359825134,
+        98.28019738197327,
+        97.59809374809265,
+        98.40478301048279,
+        98.72598648071289,
+        98.4433650970459
+      ],
+      "pe_scores": [
+        99.94527697563171,
+        99.95782971382141,
+        99.95124340057373,
+        99.96141195297241
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H15-real",
+      "pair": "H15",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/27/1129727_1965-11-19_2013.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "3fb503f4cbd45dc992b8b2e9c6056d8e9dd8b31e3649dc2cce991a8e59ceabcb",
+      "sha256": "3fb503f4cbd45dc992b8b2e9c6056d8e9dd8b31e3649dc2cce991a8e59ceabcb",
+      "before_score": 24.492839063889303,
+      "after_score": 11.959617077437516,
+      "clip_scores": [
+        19.02366429567337,
+        20.711955428123474,
+        17.023098468780518,
+        29.073554277420044,
+        22.005721926689148,
+        44.44571137428284
+      ],
+      "pe_scores": [
+        41.17754101753235,
+        84.64963436126709,
+        5.4177578538656235,
+        3.1725700944662094
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H15-swap",
+      "pair": "H15",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/27/1129727_1965-11-19_2013.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "6b137a1d7ad5d2bac7974b3865533012037b0206922d17a337310d4e95bc7040",
+      "sha256": "6b137a1d7ad5d2bac7974b3865533012037b0206922d17a337310d4e95bc7040",
+      "before_score": 95.9229112949217,
+      "after_score": 88.8843821225456,
+      "clip_scores": [
+        97.53307104110718,
+        93.38374137878418,
+        97.21795916557312,
+        95.96025943756104,
+        95.67493796348572,
+        94.30266618728638
+      ],
+      "pe_scores": [
+        99.77478384971619,
+        98.97783398628235,
+        78.26170325279236,
+        17.958682775497437
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H16-real",
+      "pair": "H16",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/96/33744096_1938-03-27_2010.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "7a802a931b8dd818aac6e9a4d466c6454246cb55f2fea796e8e58a4a3b7897d0",
+      "sha256": "7a802a931b8dd818aac6e9a4d466c6454246cb55f2fea796e8e58a4a3b7897d0",
+      "before_score": 23.108572253709333,
+      "after_score": 6.973809440361005,
+      "clip_scores": [
+        21.04317843914032,
+        35.990720987319946,
+        27.250424027442932,
+        18.708254396915436,
+        23.30065369606018,
+        15.807683765888214
+      ],
+      "pe_scores": [
+        8.041905611753464,
+        1.930181123316288,
+        1.2357918545603752,
+        1.2735838070511818
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H16-swap",
+      "pair": "H16",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/96/33744096_1938-03-27_2010.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "469767f255278b2a6788f61038d5067d7ae36b22f07cb2b96aa59d8f912b6846",
+      "sha256": "469767f255278b2a6788f61038d5067d7ae36b22f07cb2b96aa59d8f912b6846",
+      "before_score": 97.50973035753195,
+      "after_score": 97.22809089624164,
+      "clip_scores": [
+        98.73127341270447,
+        98.35060238838196,
+        95.74132561683655,
+        98.06352853775024,
+        93.96193027496338,
+        97.76997566223145
+      ],
+      "pe_scores": [
+        99.95896220207214,
+        99.96142387390137,
+        99.95296001434326,
+        99.95833039283752
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H17-real",
+      "pair": "H17",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/91/42663091_1890-07-24_1950.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "d6f4077832f63c7cda6f0a0e7bbd6f850a1f09a40736668944092b096c1a00a9",
+      "sha256": "d6f4077832f63c7cda6f0a0e7bbd6f850a1f09a40736668944092b096c1a00a9",
+      "before_score": 72.35578208787172,
+      "after_score": 47.99541540907254,
+      "clip_scores": [
+        67.04793572425842,
+        50.635528564453125,
+        82.06688165664673,
+        55.95676302909851,
+        89.57713842391968,
+        75.5082368850708
+      ],
+      "pe_scores": [
+        11.605001240968704,
+        19.352927803993225,
+        85.17707586288452,
+        94.9508786201477
+      ],
+      "landmark_recovery": false,
+      "before": "false_alarm",
+      "after": "correct_real"
+    },
+    {
+      "id": "H17-swap",
+      "pair": "H17",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/91/42663091_1890-07-24_1950.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "012e1f0d6d7f682cb7558bea37292591be4386156ae1498e41f701e9a309b17a",
+      "sha256": "012e1f0d6d7f682cb7558bea37292591be4386156ae1498e41f701e9a309b17a",
+      "before_score": 97.04778424005634,
+      "after_score": 89.02665143118531,
+      "clip_scores": [
+        96.72898054122925,
+        96.66274785995483,
+        97.64934778213501,
+        97.11214303970337,
+        96.08762264251709,
+        97.72424101829529
+      ],
+      "pe_scores": [
+        95.80932259559631,
+        90.62143564224243,
+        73.76129031181335,
+        36.28687858581543
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H18-real",
+      "pair": "H18",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/45/4289145_1980-08-05_2012.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "94354bd87096af0d486bc45c35b86d6a2bb2ca24620c0a09eba892584f4ae21a",
+      "sha256": "94354bd87096af0d486bc45c35b86d6a2bb2ca24620c0a09eba892584f4ae21a",
+      "before_score": 23.62434988142073,
+      "after_score": 8.427216536513185,
+      "clip_scores": [
+        40.5062198638916,
+        18.22744905948639,
+        24.523282051086426,
+        16.84563457965851,
+        20.990683138370514,
+        24.813364446163177
+      ],
+      "pe_scores": [
+        8.753199875354767,
+        11.425765603780746,
+        1.3976724818348885,
+        4.852401837706566
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H18-swap",
+      "pair": "H18",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/45/4289145_1980-08-05_2012.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "06292afea07f05c8dd9c28d26822058d1e6caf0da722027dace42fd5e3567c2d",
+      "sha256": "06292afea07f05c8dd9c28d26822058d1e6caf0da722027dace42fd5e3567c2d",
+      "before_score": 18.847471872393026,
+      "after_score": 4.887705715697777,
+      "clip_scores": [
+        28.852248191833496,
+        21.5197890996933,
+        13.63910585641861,
+        15.821123123168945,
+        9.593889862298965,
+        30.9408038854599
+      ],
+      "pe_scores": [
+        1.1646955274045467,
+        0.9354020468890667,
+        0.8706679567694664,
+        0.9079230949282646
+      ],
+      "landmark_recovery": false,
+      "before": "missed_swap",
+      "after": "missed_swap"
+    },
+    {
+      "id": "H19-real",
+      "pair": "H19",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/46/32456646_1977-03-01_2012.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "6226ca714ce37b95bd49ed66741aee18a2742cc5154398b28f10f567e72f3f5b",
+      "sha256": "6226ca714ce37b95bd49ed66741aee18a2742cc5154398b28f10f567e72f3f5b",
+      "before_score": 36.19773398690396,
+      "after_score": 10.68100246838552,
+      "clip_scores": [
+        35.76282858848572,
+        36.27195060253143,
+        38.21926414966583,
+        31.865665316581726,
+        36.9331032037735,
+        38.31478953361511
+      ],
+      "pe_scores": [
+        1.8436864018440247,
+        1.439101155847311,
+        2.1869290620088577,
+        3.1574558466672897
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H19-swap",
+      "pair": "H19",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/46/32456646_1977-03-01_2012.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "bf5b7b8de47d8d7bf54886e9cacef7d036e91d3c0557f762917b85823415d3b6",
+      "sha256": "bf5b7b8de47d8d7bf54886e9cacef7d036e91d3c0557f762917b85823415d3b6",
+      "before_score": 85.12734549093224,
+      "after_score": 74.93203543579827,
+      "clip_scores": [
+        80.29815554618835,
+        54.638975858688354,
+        59.37037467956543,
+        89.51138854026794,
+        97.59010076522827,
+        93.41372847557068
+      ],
+      "pe_scores": [
+        97.0188856124878,
+        94.1679060459137,
+        94.06267404556274,
+        95.98277807235718
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H20-real",
+      "pair": "H20",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/30/22588930_1973-06-17_2008.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "86ed9be42d16e54e4e55dcada5b01dac4cbaba7a73a91b4a1a10c23cdb645d33",
+      "sha256": "86ed9be42d16e54e4e55dcada5b01dac4cbaba7a73a91b4a1a10c23cdb645d33",
+      "before_score": 45.21585545001247,
+      "after_score": 21.97990646968689,
+      "clip_scores": [
+        51.90650224685669,
+        30.330297350883484,
+        31.48845136165619,
+        75.24929642677307,
+        30.873465538024902,
+        51.87596082687378
+      ],
+      "pe_scores": [
+        35.40714979171753,
+        28.412258625030518,
+        17.958271503448486,
+        17.512409389019012
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H20-swap",
+      "pair": "H20",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/30/22588930_1973-06-17_2008.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "5a3a6e03492aeb8096c1ef1ce15fad2a71997a7a28cbe3772e4131561543d17e",
+      "sha256": "5a3a6e03492aeb8096c1ef1ce15fad2a71997a7a28cbe3772e4131561543d17e",
+      "before_score": 95.95983692176202,
+      "after_score": 95.99803717537296,
+      "clip_scores": [
+        98.4231173992157,
+        97.73153066635132,
+        95.7758367061615,
+        93.26167702674866,
+        92.10435748100281,
+        94.80203986167908
+      ],
+      "pe_scores": [
+        99.96154308319092,
+        99.96108412742615,
+        99.95354413986206,
+        99.9562680721283
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H21-real",
+      "pair": "H21",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/56/37592956_1972-11-09_2011.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "d5ae68faa5bb47a47e9bcc07f0e201e264fa6dcdbbadb1af5f7de897982452d3",
+      "sha256": "d5ae68faa5bb47a47e9bcc07f0e201e264fa6dcdbbadb1af5f7de897982452d3",
+      "before_score": 15.169525052222474,
+      "after_score": 3.6747535708246843,
+      "clip_scores": [
+        14.324422180652618,
+        14.026542007923126,
+        16.425374150276184,
+        11.53481975197792,
+        14.563862979412079,
+        21.532317996025085
+      ],
+      "pe_scores": [
+        0.7239981554448605,
+        0.572064844891429,
+        0.558838527649641,
+        0.5815182346850634
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H21-swap",
+      "pair": "H21",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/56/37592956_1972-11-09_2011.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "851861955dfc90ef074620e389619b5addb7e604c444092184f35b234af8dada",
+      "sha256": "851861955dfc90ef074620e389619b5addb7e604c444092184f35b234af8dada",
+      "before_score": 92.43267564903448,
+      "after_score": 91.91412318522224,
+      "clip_scores": [
+        90.08510708808899,
+        90.10857343673706,
+        93.8020646572113,
+        94.6491539478302,
+        90.67742824554443,
+        93.906170129776
+      ],
+      "pe_scores": [
+        99.58997368812561,
+        99.93075132369995,
+        99.90416169166565,
+        99.89487528800964
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H22-real",
+      "pair": "H22",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/63/42363_1947-10-03_2010.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "0bd1016cbbe50d4317e8741e59e28e5d1b885b2a19c56377c02bb29611a5e938",
+      "sha256": "0bd1016cbbe50d4317e8741e59e28e5d1b885b2a19c56377c02bb29611a5e938",
+      "before_score": 37.723364511364615,
+      "after_score": 11.467426321831935,
+      "clip_scores": [
+        36.91317439079285,
+        22.858378291130066,
+        42.410025000572205,
+        38.85182440280914,
+        47.52994179725647,
+        40.19901156425476
+      ],
+      "pe_scores": [
+        2.2978313267230988,
+        1.8842672929167747,
+        2.64098159968853,
+        2.799941971898079
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H22-swap",
+      "pair": "H22",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/63/42363_1947-10-03_2010.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "fedabedcfa71d5c1e219a8335433b3719923c0814910c6e2842daa8ac245c44a",
+      "sha256": "fedabedcfa71d5c1e219a8335433b3719923c0814910c6e2842daa8ac245c44a",
+      "before_score": 98.22059044826557,
+      "after_score": 97.77610897380741,
+      "clip_scores": [
+        98.73277544975281,
+        98.2470154762268,
+        97.99673557281494,
+        98.46565127372742,
+        97.39253520965576,
+        98.22196960449219
+      ],
+      "pe_scores": [
+        99.94762539863586,
+        99.95243549346924,
+        99.94809031486511,
+        99.95267391204834
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H23-real",
+      "pair": "H23",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/52/41957652_1974-02-14_2014.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "097abf50af0d28dd8d36ad2e8ab4166f7523118dc5a8238a911ad45e17f43aa2",
+      "sha256": "097abf50af0d28dd8d36ad2e8ab4166f7523118dc5a8238a911ad45e17f43aa2",
+      "before_score": 61.85590921482135,
+      "after_score": 66.78521178176001,
+      "clip_scores": [
+        44.68731880187988,
+        56.948041915893555,
+        75.17595887184143,
+        60.49632430076599,
+        61.74520254135132,
+        69.45008635520935
+      ],
+      "pe_scores": [
+        99.73823428153992,
+        99.74478483200073,
+        99.58066940307617,
+        99.60485100746155
+      ],
+      "landmark_recovery": false,
+      "before": "false_alarm",
+      "after": "false_alarm"
+    },
+    {
+      "id": "H23-swap",
+      "pair": "H23",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/52/41957652_1974-02-14_2014.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "ef9c7cc3a44795a04aa3acdd8d8275655c97ccf3640e6ea457966eb4b65df053",
+      "sha256": "ef9c7cc3a44795a04aa3acdd8d8275655c97ccf3640e6ea457966eb4b65df053",
+      "before_score": 93.45653958151856,
+      "after_score": 90.50385344229869,
+      "clip_scores": [
+        92.90530681610107,
+        96.05294466018677,
+        95.25120854377747,
+        88.80704045295715,
+        96.4455246925354,
+        86.049884557724
+      ],
+      "pe_scores": [
+        98.88094067573547,
+        99.163156747818,
+        99.70239996910095,
+        99.72694516181946
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "H24-real",
+      "pair": "H24",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/94/25076294_1960-02-26_2004.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "4da01937182212143ddf00741d653ce57339f7a35d4aa14e2e89102a76ce5618",
+      "sha256": "4da01937182212143ddf00741d653ce57339f7a35d4aa14e2e89102a76ce5618",
+      "before_score": 25.67510223761698,
+      "after_score": 7.30057620354856,
+      "clip_scores": [
+        29.449042677879333,
+        35.44243574142456,
+        22.982914745807648,
+        27.42997705936432,
+        16.01671725511551,
+        25.63459873199463
+      ],
+      "pe_scores": [
+        3.7420280277729034,
+        1.8013030290603638,
+        1.1631619185209274,
+        1.1140704154968262
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "H24-swap",
+      "pair": "H24",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/94/25076294_1960-02-26_2004.jpg",
+      "cohort": "same_48",
+      "expected_sha256": "7d70e02cfc01b6e88dc5cecee4f0e6274c4e6e69e28256c525854b5b622dcf82",
+      "sha256": "7d70e02cfc01b6e88dc5cecee4f0e6274c4e6e69e28256c525854b5b622dcf82",
+      "before_score": 87.28313084092842,
+      "after_score": 80.19789923059157,
+      "clip_scores": [
+        87.06137537956238,
+        93.29267740249634,
+        73.02131056785583,
+        79.27587628364563,
+        90.82452654838562,
+        91.59610867500305
+      ],
+      "pe_scores": [
+        98.73948097229004,
+        97.45271801948547,
+        97.21986055374146,
+        97.75805473327637
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N01-real",
+      "pair": "N01",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/18/8329018_1946-02-25_1983.jpg",
+      "sha256": "e256bc6daf4a5458391bf98f9000e061fc27802d80dd9200c03714bdf8bd6b4f",
+      "before_score": 15.911743220206748,
+      "after_score": 5.775444313352463,
+      "clip_scores": [
+        15.392464399337769,
+        14.21608030796051,
+        16.834038496017456,
+        9.94362011551857,
+        27.242669463157654,
+        15.39476215839386
+      ],
+      "pe_scores": [
+        3.23152132332325,
+        11.026670783758163,
+        4.038890078663826,
+        2.7323417365550995
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N01-swap",
+      "pair": "N01",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/18/8329018_1946-02-25_1983.jpg",
+      "sha256": "d045680ce7a72a11ab6faf226dbf363e7f417d2602da91407ece94edf0f0e79b",
+      "before_score": 77.27414659458547,
+      "after_score": 58.523640329023415,
+      "clip_scores": [
+        71.91303372383118,
+        88.53103518486023,
+        86.68725490570068,
+        72.26568460464478,
+        78.52978110313416,
+        55.754441022872925
+      ],
+      "pe_scores": [
+        46.389490365982056,
+        44.052886962890625,
+        82.4396014213562,
+        98.70067834854126
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N02-real",
+      "pair": "N02",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/25/14465825_1931-04-27_2008.jpg",
+      "sha256": "93cfc7c73d4534cd15f0f4316b6cc530cd5904b1bd07c49e0b3da9f10cba8387",
+      "before_score": 60.481018116898206,
+      "after_score": 41.368247803785884,
+      "clip_scores": [
+        67.73584485054016,
+        64.13721442222595,
+        72.37767577171326,
+        62.757331132888794,
+        50.56617259979248,
+        43.10829043388367
+      ],
+      "pe_scores": [
+        75.67229270935059,
+        77.39625573158264,
+        70.82856297492981,
+        65.3999388217926
+      ],
+      "landmark_recovery": false,
+      "before": "false_alarm",
+      "after": "correct_real"
+    },
+    {
+      "id": "N02-swap",
+      "pair": "N02",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/25/14465825_1931-04-27_2008.jpg",
+      "sha256": "a88d2d89da66f6f12773b55f92335341f7e1c58919e2bfad0e6c59477f234873",
+      "before_score": 19.780008563008252,
+      "after_score": 8.184058270681946,
+      "clip_scores": [
+        24.868103861808777,
+        24.451033771038055,
+        21.608610451221466,
+        21.390029788017273,
+        12.52758502960205,
+        16.338536143302917
+      ],
+      "pe_scores": [
+        19.07975524663925,
+        13.166403770446777,
+        7.114970684051514,
+        4.5104507356882095
+      ],
+      "landmark_recovery": false,
+      "before": "missed_swap",
+      "after": "missed_swap"
+    },
+    {
+      "id": "N03-real",
+      "pair": "N03",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/52/171252_1896-10-31_1943.jpg",
+      "sha256": "2a4c28a4bb920a2fec90b5aafa8a0d296d930d65a26a362a81f1ecc96cf164e8",
+      "before_score": 83.38419423103761,
+      "after_score": 55.77261236249177,
+      "clip_scores": [
+        95.01304030418396,
+        87.53378987312317,
+        53.7624716758728,
+        65.29962420463562,
+        87.50171065330505,
+        88.62856030464172
+      ],
+      "pe_scores": [
+        36.909034848213196,
+        10.283466428518295,
+        41.26209914684296,
+        68.81519556045532
+      ],
+      "landmark_recovery": false,
+      "before": "false_alarm",
+      "after": "false_alarm"
+    },
+    {
+      "id": "N03-swap",
+      "pair": "N03",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/52/171252_1896-10-31_1943.jpg",
+      "sha256": "196d1afc26ba64169ac0b3c8c60f747b3a0868ce5a2e41e30d11b141662a2b9d",
+      "before_score": 97.27492600399357,
+      "after_score": 95.84116160934933,
+      "clip_scores": [
+        98.32717776298523,
+        98.46720099449158,
+        96.71546220779419,
+        95.98952531814575,
+        96.60308361053467,
+        96.47103548049927
+      ],
+      "pe_scores": [
+        99.90161657333374,
+        99.91219639778137,
+        99.89312291145325,
+        97.5246012210846
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N04-real",
+      "pair": "N04",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/77/3001477_1944-09-27_2010.jpg",
+      "sha256": "7f6a8a0a5eba1f73cff24bfedfc3f1218828325a60d9510386f480845033985e",
+      "before_score": 31.683220101950436,
+      "after_score": 15.834387143726074,
+      "clip_scores": [
+        51.060980558395386,
+        52.50535011291504,
+        24.489891529083252,
+        21.174263954162598,
+        25.94069540500641,
+        22.03821986913681
+      ],
+      "pe_scores": [
+        33.060503005981445,
+        34.67002809047699,
+        27.61697769165039,
+        16.56789779663086
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N04-swap",
+      "pair": "N04",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/77/3001477_1944-09-27_2010.jpg",
+      "sha256": "e4a453a2eb21eeba7bde7594a10fafb2e2f9567eb8a39aa277e79b4e20a34fdf",
+      "before_score": 94.50724461459075,
+      "after_score": 94.22576407632295,
+      "clip_scores": [
+        96.38247489929199,
+        96.30322456359863,
+        94.10791397094727,
+        94.85504031181335,
+        88.31295967102051,
+        94.38177943229675
+      ],
+      "pe_scores": [
+        99.86496567726135,
+        99.9288558959961,
+        99.9401330947876,
+        99.9256432056427
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N05-real",
+      "pair": "N05",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/38/10599938_1917-05-03_1964.jpg",
+      "sha256": "2a3c0f0526225648d41941a180edbc5ac09fa43e1089caf67583c9cda68a3c54",
+      "before_score": 13.674759138532416,
+      "after_score": 5.897771093576858,
+      "clip_scores": [
+        23.758284747600555,
+        23.649241030216217,
+        8.736181259155273,
+        8.69375690817833,
+        12.286841869354248,
+        11.36489138007164
+      ],
+      "pe_scores": [
+        37.28436231613159,
+        16.970281302928925,
+        2.0915381610393524,
+        3.6180656403303146
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N05-swap",
+      "pair": "N05",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/38/10599938_1917-05-03_1964.jpg",
+      "sha256": "cefeb3001a16ac2481fcc49436206eeda5468a1598fa7768b9fd64bc51dbd185",
+      "before_score": 85.77124505910108,
+      "after_score": 76.64366973892291,
+      "clip_scores": [
+        43.941980600357056,
+        64.17193412780762,
+        87.32974529266357,
+        86.7140531539917,
+        96.60832285881042,
+        96.38588428497314
+      ],
+      "pe_scores": [
+        65.01418948173523,
+        78.71927618980408,
+        99.64035749435425,
+        99.65617060661316
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N06-real",
+      "pair": "N06",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/65/15130165_1985-09-17_2014.jpg",
+      "sha256": "01f89bfb282ade61cb5d0971303780f675d04e3fe0faef5e1f963c930fb90321",
+      "before_score": 44.10327494468225,
+      "after_score": 40.27056887098682,
+      "clip_scores": [
+        24.156571924686432,
+        21.811136603355408,
+        34.9809467792511,
+        69.48429942131042,
+        75.34648776054382,
+        42.039063572883606
+      ],
+      "pe_scores": [
+        94.23660635948181,
+        27.65677571296692,
+        99.46475625038147,
+        99.61122870445251
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N06-swap",
+      "pair": "N06",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/65/15130165_1985-09-17_2014.jpg",
+      "sha256": "36af53fca6546ef72847d82a34677ed8868c7ace1e507ed94e523fa4634cf686",
+      "before_score": 69.841737830257,
+      "after_score": 53.237326226124445,
+      "clip_scores": [
+        79.21673655509949,
+        59.969061613082886,
+        73.74781966209412,
+        44.21350657939911,
+        80.34861087799072,
+        74.79660511016846
+      ],
+      "pe_scores": [
+        88.91626000404358,
+        92.91958212852478,
+        56.028151512145996,
+        88.85077834129333
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N07-real",
+      "pair": "N07",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/00/34316600_1994-11-15_2013.jpg",
+      "sha256": "33a00f0bbf68c64d5c62a2bdd9fe353e4906e0737175aa37c89c351361a2bdae",
+      "before_score": 23.137102655904414,
+      "after_score": 6.0057126777833085,
+      "clip_scores": [
+        36.27627789974213,
+        40.69392383098602,
+        20.84338814020157,
+        21.967661380767822,
+        10.980062931776047,
+        17.23923534154892
+      ],
+      "pe_scores": [
+        1.1282850056886673,
+        0.7993119768798351,
+        0.720818666741252,
+        1.9262736663222313
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N07-swap",
+      "pair": "N07",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/00/34316600_1994-11-15_2013.jpg",
+      "sha256": "fdb72d58d47920ceee747bf571caae3b65e1abb64c888cebc1c5a82ad07d9cd7",
+      "before_score": 91.29192764394256,
+      "after_score": 91.75127304803044,
+      "clip_scores": [
+        90.21050333976746,
+        90.61449766159058,
+        92.21737384796143,
+        83.93756151199341,
+        95.26020288467407,
+        92.30214357376099
+      ],
+      "pe_scores": [
+        99.9214768409729,
+        99.91840720176697,
+        99.93318915367126,
+        99.88884329795837
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N08-real",
+      "pair": "N08",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/32/843532_1901-02-10_1941.jpg",
+      "sha256": "9c9195515fa32c703edddbe2b0bc551944b28b9dd202d899e585d055aeafee22",
+      "before_score": 19.19981308414208,
+      "after_score": 6.302371665732667,
+      "clip_scores": [
+        19.10356730222702,
+        18.35441142320633,
+        16.604045033454895,
+        15.700061619281769,
+        20.347590744495392,
+        26.361173391342163
+      ],
+      "pe_scores": [
+        5.251173302531242,
+        3.419620543718338,
+        3.364773839712143,
+        1.5275976620614529
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N08-swap",
+      "pair": "N08",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/32/843532_1901-02-10_1941.jpg",
+      "sha256": "0251c81af7fb10131cf767f13a079032846c52f4e56d52ac6f26ef9d5b06ae85",
+      "before_score": 57.66881060307495,
+      "after_score": 46.144365640998906,
+      "clip_scores": [
+        87.1594786643982,
+        85.5697512626648,
+        42.136624455451965,
+        42.8321897983551,
+        33.11814367771149,
+        37.022072076797485
+      ],
+      "pe_scores": [
+        98.2550323009491,
+        95.24189233779907,
+        88.41150999069214,
+        54.85484004020691
+      ],
+      "landmark_recovery": false,
+      "before": "missed_swap",
+      "after": "missed_swap"
+    },
+    {
+      "id": "N09-real",
+      "pair": "N09",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/01/5399901_1983-10-05_2011.jpg",
+      "sha256": "4561335c4f9718b333dbc88c2e288ae5f32a6c65dd0c7f928ba9983ee35bc237",
+      "before_score": 28.132642463250864,
+      "after_score": 17.595637058179044,
+      "clip_scores": [
+        53.04030179977417,
+        29.819220304489136,
+        16.43960475921631,
+        22.005465626716614,
+        24.14359152317047,
+        29.79365587234497
+      ],
+      "pe_scores": [
+        65.3654396533966,
+        52.27917432785034,
+        49.801474809646606,
+        55.319786071777344
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N09-swap",
+      "pair": "N09",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/01/5399901_1983-10-05_2011.jpg",
+      "sha256": "1540bd6ea2f57c3ad7e772b680d2c78efe4bb86481bc04d14dd72e29fc199462",
+      "before_score": 72.09844371886373,
+      "after_score": 58.026219223590545,
+      "clip_scores": [
+        82.5723648071289,
+        76.2627899646759,
+        64.34704065322876,
+        67.5781786441803,
+        69.56820487976074,
+        69.45777535438538
+      ],
+      "pe_scores": [
+        83.77682566642761,
+        91.27498269081116,
+        97.71755933761597,
+        79.02579307556152
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N10-real",
+      "pair": "N10",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/40/8458340_1954-08-31_1982.jpg",
+      "sha256": "026eade265a29d9b521ed7cca88e965396405896ded648cdcb2646555286ebf0",
+      "before_score": 35.32079470119656,
+      "after_score": 17.225016504040052,
+      "clip_scores": [
+        52.5482177734375,
+        47.10981845855713,
+        28.57493758201599,
+        30.693846940994263,
+        28.13018262386322,
+        27.939099073410034
+      ],
+      "pe_scores": [
+        34.406328201293945,
+        41.441160440444946,
+        13.355238735675812,
+        18.12596768140793
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N10-swap",
+      "pair": "N10",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/40/8458340_1954-08-31_1982.jpg",
+      "sha256": "75403db1401f7388e8887a362e2230f889e38c45c2c5da2ce312305b57308c38",
+      "before_score": 94.13916661067434,
+      "after_score": 94.7678532273001,
+      "clip_scores": [
+        95.79409956932068,
+        96.14943861961365,
+        94.56472396850586,
+        95.26650309562683,
+        88.32623958587646,
+        91.93401336669922
+      ],
+      "pe_scores": [
+        99.9654769897461,
+        99.96401071548462,
+        99.9574363231659,
+        99.9585211277008
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N11-real",
+      "pair": "N11",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/60/5259560_1962-11-09_2011.jpg",
+      "sha256": "e61cb208abb8e90958b3938213e5ae24738e4482d35fb6809096e5a0c428f61b",
+      "before_score": 8.825176296573973,
+      "after_score": 2.8084193054284317,
+      "clip_scores": [
+        10.988128930330276,
+        6.805478781461716,
+        7.45907798409462,
+        7.256012409925461,
+        12.175899744033813,
+        9.449061006307602
+      ],
+      "pe_scores": [
+        1.5046742744743824,
+        4.318009689450264,
+        0.6324755027890205,
+        1.1414523236453533
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N11-swap",
+      "pair": "N11",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/60/5259560_1962-11-09_2011.jpg",
+      "sha256": "05a25603e23cd6337bee9cdf6adace00efb1acfa38ade7055eb823db4ba8524f",
+      "before_score": 97.09807653742232,
+      "after_score": 95.46247762272372,
+      "clip_scores": [
+        97.36020565032959,
+        93.99513602256775,
+        96.78049087524414,
+        96.69972062110901,
+        98.2377827167511,
+        98.01996946334839
+      ],
+      "pe_scores": [
+        99.82471466064453,
+        99.72074627876282,
+        99.69809651374817,
+        99.65258240699768
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N12-real",
+      "pair": "N12",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/68/2954968_1960-06-08_2014.jpg",
+      "sha256": "7678146eaf1be6f3a37a5ef93fec1f90cf8597697bbcbafd73678a30801f71bf",
+      "before_score": 8.9374535235497,
+      "after_score": 4.776654004467729,
+      "clip_scores": [
+        8.258403837680817,
+        8.523863554000854,
+        12.626087665557861,
+        9.005260467529297,
+        8.464851975440979,
+        7.456467300653458
+      ],
+      "pe_scores": [
+        30.081063508987427,
+        24.409060180187225,
+        18.558377027511597,
+        4.366426169872284
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N12-swap",
+      "pair": "N12",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/68/2954968_1960-06-08_2014.jpg",
+      "sha256": "f3a308f722d0c3b7d7d0390b81fdfa79075611b38f76a76d8c2d2a94b924d288",
+      "before_score": 97.67249049992758,
+      "after_score": 97.3912208029974,
+      "clip_scores": [
+        98.41973185539246,
+        97.694331407547,
+        97.77792692184448,
+        97.7371096611023,
+        97.05289602279663,
+        97.06444144248962
+      ],
+      "pe_scores": [
+        99.9575674533844,
+        99.96115565299988,
+        99.96188879013062,
+        99.95877146720886
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N13-real",
+      "pair": "N13",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/27/40902927_1989-08-30_2010.jpg",
+      "sha256": "a7eabfbee16fdd0210f8f4323f48d814ded515dc2e3f0f2c5968c7b829392ef7",
+      "before_score": 8.625249404372578,
+      "after_score": 4.461512770225657,
+      "clip_scores": [
+        8.336877077817917,
+        5.62160536646843,
+        6.501958519220352,
+        7.94239416718483,
+        12.914898991584778,
+        12.797485291957855
+      ],
+      "pe_scores": [
+        10.675770789384842,
+        14.7223100066185,
+        15.100197494029999,
+        15.119853615760803
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N13-swap",
+      "pair": "N13",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/27/40902927_1989-08-30_2010.jpg",
+      "sha256": "f8e192caddefcab329f980d34d98fa017203952cf0529d6a9057d03890f8f56e",
+      "before_score": 23.826848584678412,
+      "after_score": 16.593405233557377,
+      "clip_scores": [
+        37.04797923564911,
+        20.842762291431427,
+        21.49500846862793,
+        21.113575994968414,
+        22.332793474197388,
+        22.29120433330536
+      ],
+      "pe_scores": [
+        87.19627857208252,
+        83.27926397323608,
+        77.95023322105408,
+        12.412243336439133
+      ],
+      "landmark_recovery": false,
+      "before": "missed_swap",
+      "after": "missed_swap"
+    },
+    {
+      "id": "N14-real",
+      "pair": "N14",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/78/938478_1955-05-25_2008.jpg",
+      "sha256": "95458baf25bf793b0e931d5f351db1eb43439c6917e28580678303918b92c217",
+      "before_score": 23.347737080351813,
+      "after_score": 12.249332634119353,
+      "clip_scores": [
+        33.765676617622375,
+        17.8997740149498,
+        23.160013556480408,
+        18.009288609027863,
+        32.908183336257935,
+        18.117444217205048
+      ],
+      "pe_scores": [
+        39.15644288063049,
+        33.45189094543457,
+        24.730399250984192,
+        22.100211679935455
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N14-swap",
+      "pair": "N14",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/78/938478_1955-05-25_2008.jpg",
+      "sha256": "152a2dcdc350ee9f393ca5d6509f47d7128d1a3acc9666d76d19b7c416001248",
+      "before_score": 94.57746858686296,
+      "after_score": 94.1680726881556,
+      "clip_scores": [
+        90.58874845504761,
+        90.75034260749817,
+        95.42760252952576,
+        96.15413546562195,
+        96.51674628257751,
+        95.37418484687805
+      ],
+      "pe_scores": [
+        99.86773133277893,
+        99.91206526756287,
+        99.92730021476746,
+        99.92480874061584
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N15-real",
+      "pair": "N15",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/61/11149161_1985-06-11_2010.jpg",
+      "sha256": "70555899d2f9874e50d00b046611d54fd39b7de9e377554609a88cf4e0d3115a",
+      "before_score": 49.06619687503685,
+      "after_score": 52.57193445737341,
+      "clip_scores": [
+        60.751789808273315,
+        66.8179988861084,
+        51.47175192832947,
+        42.02260076999664,
+        44.38725411891937,
+        29.471862316131592
+      ],
+      "pe_scores": [
+        99.45002794265747,
+        99.29744005203247,
+        99.18215870857239,
+        98.52142930030823
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "false_alarm"
+    },
+    {
+      "id": "N15-swap",
+      "pair": "N15",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/61/11149161_1985-06-11_2010.jpg",
+      "sha256": "61cb3eddb32d20dc266b6f83df53b44a3812c1bc791c0c7678a9474fe618b0fc",
+      "before_score": 17.090558427879856,
+      "after_score": 11.790202496934976,
+      "clip_scores": [
+        17.4090176820755,
+        38.201794028282166,
+        14.92338627576828,
+        22.822394967079163,
+        9.660099446773529,
+        9.596646577119827
+      ],
+      "pe_scores": [
+        87.7268135547638,
+        69.71120834350586,
+        46.27354145050049,
+        20.875047147274017
+      ],
+      "landmark_recovery": false,
+      "before": "missed_swap",
+      "after": "missed_swap"
+    },
+    {
+      "id": "N16-real",
+      "pair": "N16",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/32/23971332_1990-07-14_2011.jpg",
+      "sha256": "87165586174a7b1d9049b8b173e0ccb124174f4210c127d278dce00400ff4070",
+      "before_score": 31.48616423751395,
+      "after_score": 13.161510512636102,
+      "clip_scores": [
+        27.475586533546448,
+        21.670836210250854,
+        33.80617797374725,
+        30.536851286888123,
+        35.07886826992035,
+        42.556557059288025
+      ],
+      "pe_scores": [
+        16.98550134897232,
+        16.70001894235611,
+        12.001105397939682,
+        6.297235935926437
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N16-swap",
+      "pair": "N16",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/32/23971332_1990-07-14_2011.jpg",
+      "sha256": "546174b3c2eb2afc42e5f86865eff34950379a9094fbb18e508b43b95e3e4fd7",
+      "before_score": 99.0852216317291,
+      "after_score": 98.62488964042272,
+      "clip_scores": [
+        98.01298379898071,
+        98.05655479431152,
+        99.31974411010742,
+        99.48977828025818,
+        99.26940202713013,
+        99.40739274024963
+      ],
+      "pe_scores": [
+        99.94145631790161,
+        99.9334990978241,
+        99.94862079620361,
+        99.95135068893433
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N17-real",
+      "pair": "N17",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/22/26333722_1945-11-25_1963.jpg",
+      "sha256": "f7cdaa285dd03c1e2c6709c3b1a84bc2eee2670550bd38412add5ae38eb1f600",
+      "before_score": null,
+      "after_score": 8.395895048558183,
+      "clip_scores": [
+        29.270654916763306,
+        34.27700102329254,
+        10.351811349391937,
+        9.685380011796951,
+        12.482638657093048,
+        13.079997897148132
+      ],
+      "pe_scores": [
+        15.818516910076141,
+        23.267923295497894,
+        27.591809630393982,
+        21.325966715812683
+      ],
+      "landmark_recovery": true,
+      "before": "unsupported_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N17-swap",
+      "pair": "N17",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/22/26333722_1945-11-25_1963.jpg",
+      "sha256": "a986b250ca884845defd096de1c830f26ae6eae0c5cc45787856cff4d355bcb4",
+      "before_score": 92.8974866507507,
+      "after_score": 92.57317081223448,
+      "clip_scores": [
+        95.92233896255493,
+        91.91717505455017,
+        85.73917746543884,
+        89.01783227920532,
+        94.61537599563599,
+        95.62486410140991
+      ],
+      "pe_scores": [
+        99.93413090705872,
+        99.87371563911438,
+        99.90122318267822,
+        99.83662962913513
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N18-real",
+      "pair": "N18",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/96/2303396_1951-08-21_2012.jpg",
+      "sha256": "f14b37e6eeb8ba5dfdf3b63b6d57639ff8023a0b028872b3197a441db0504c83",
+      "before_score": 43.44576261585517,
+      "after_score": 22.079083471082345,
+      "clip_scores": [
+        52.67484784126282,
+        40.865716338157654,
+        46.966105699539185,
+        36.341264843940735,
+        46.30118012428284,
+        38.00381422042847
+      ],
+      "pe_scores": [
+        2.619037590920925,
+        3.681066632270813,
+        76.83979272842407,
+        90.31830430030823
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N18-swap",
+      "pair": "N18",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/96/2303396_1951-08-21_2012.jpg",
+      "sha256": "c66f4818b3d24b23515e1b56eeef9cba330882c8344073a595d9c6041d5ef87e",
+      "before_score": 94.54639912935846,
+      "after_score": 91.53147681099522,
+      "clip_scores": [
+        94.0001904964447,
+        97.79667854309082,
+        94.54243183135986,
+        92.19831228256226,
+        96.08179926872253,
+        88.6066734790802
+      ],
+      "pe_scores": [
+        99.6655821800232,
+        99.49626922607422,
+        98.51446151733398,
+        99.54065084457397
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N19-real",
+      "pair": "N19",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/02/23551102_1984-07-03_2012.jpg",
+      "sha256": "2dbe43ab6b932ec890b7643dd95096aabb4e314a8f08c736000a2a23e59aad58",
+      "before_score": 21.240053796896447,
+      "after_score": 7.429582818831539,
+      "clip_scores": [
+        76.6270399093628,
+        33.79083871841431,
+        9.750203043222427,
+        14.43595439195633,
+        9.95834618806839,
+        10.237238556146622
+      ],
+      "pe_scores": [
+        1.325017586350441,
+        6.895890086889267,
+        10.80436035990715,
+        3.868357092142105
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N19-swap",
+      "pair": "N19",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/02/23551102_1984-07-03_2012.jpg",
+      "sha256": "6550cabc201d4b0b506ca9570689df28e0be97758746dc55c0ee41b21487e4f8",
+      "before_score": 60.012039421898976,
+      "after_score": 52.4635030455544,
+      "clip_scores": [
+        51.5356719493866,
+        45.512035489082336,
+        61.09381318092346,
+        62.823182344436646,
+        72.36801981925964,
+        64.92332816123962
+      ],
+      "pe_scores": [
+        64.61833119392395,
+        82.62422680854797,
+        99.28964972496033,
+        99.61438179016113
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N20-real",
+      "pair": "N20",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/53/38765353_1989-11-19_2014.jpg",
+      "sha256": "80765ce41b6ca8c2a064b6597ec87254129dd495fda2d86820924d51d49f12b8",
+      "before_score": 22.768631047940055,
+      "after_score": 7.036775697378269,
+      "clip_scores": [
+        20.02076655626297,
+        26.01090371608734,
+        20.77590674161911,
+        25.89009702205658,
+        20.62086910009384,
+        23.866258561611176
+      ],
+      "pe_scores": [
+        1.8661517649888992,
+        1.885935291647911,
+        4.0435075759887695,
+        2.7811864390969276
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N20-swap",
+      "pair": "N20",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/53/38765353_1989-11-19_2014.jpg",
+      "sha256": "5173a7ef77677a5740aad758a1fff85968ea67f5f6e03314158af0c2f73429cf",
+      "before_score": 97.36306136569901,
+      "after_score": 96.27306050466173,
+      "clip_scores": [
+        94.03651356697083,
+        94.22447681427002,
+        96.9261109828949,
+        98.33979606628418,
+        98.32256436347961,
+        98.90066385269165
+      ],
+      "pe_scores": [
+        99.86610412597656,
+        99.92294311523438,
+        99.80202913284302,
+        99.78606104850769
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N21-real",
+      "pair": "N21",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/19/15893919_1936-11-25_1960.jpg",
+      "sha256": "48c6c4f83581d9f4931ab49ae60bd380c1b9a48207ca7154cd44211176e6318c",
+      "before_score": 40.1131112007184,
+      "after_score": 24.14952045423461,
+      "clip_scores": [
+        58.137333393096924,
+        65.3146505355835,
+        27.50547230243683,
+        41.82490408420563,
+        23.2435405254364,
+        29.480984807014465
+      ],
+      "pe_scores": [
+        61.61935329437256,
+        52.314430475234985,
+        51.56447887420654,
+        52.869462966918945
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N21-swap",
+      "pair": "N21",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/19/15893919_1936-11-25_1960.jpg",
+      "sha256": "09b8cffb3e03dbf9313807579d06e8fd9b36ac971a704f9ab73b8d37f4bdcce4",
+      "before_score": 95.62275927222181,
+      "after_score": 95.13019535859077,
+      "clip_scores": [
+        96.11621499061584,
+        96.71315550804138,
+        96.13152742385864,
+        97.20181226730347,
+        91.66997075080872,
+        94.016033411026
+      ],
+      "pe_scores": [
+        99.92945194244385,
+        99.94401335716248,
+        99.92129802703857,
+        99.8569130897522
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N22-real",
+      "pair": "N22",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/15/24653815_1985-09-17_2011.jpg",
+      "sha256": "8e56da505b57f8bc85eeb40bdb194171ffb43a0f91acb82779ab01ef3807a45d",
+      "before_score": 22.534121384327072,
+      "after_score": 9.379899252248261,
+      "clip_scores": [
+        14.270921051502228,
+        22.24702090024948,
+        25.66099762916565,
+        31.59739375114441,
+        22.154605388641357,
+        21.893809735774994
+      ],
+      "pe_scores": [
+        21.38618230819702,
+        14.032195508480072,
+        6.143231317400932,
+        6.497681885957718
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N22-swap",
+      "pair": "N22",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/15/24653815_1985-09-17_2011.jpg",
+      "sha256": "c55b419dc565acc25b2c517580f3f97408afe353d0d2158177b290d425b67064",
+      "before_score": 88.87876076240853,
+      "after_score": 88.9195885338463,
+      "clip_scores": [
+        78.18527817726135,
+        84.6005380153656,
+        94.48801279067993,
+        81.2273621559143,
+        93.98983716964722,
+        91.94027781486511
+      ],
+      "pe_scores": [
+        98.89259934425354,
+        99.80950951576233,
+        99.95402097702026,
+        99.95311498641968
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N23-real",
+      "pair": "N23",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/05/2102605_1969-10-09_2008.jpg",
+      "sha256": "b843e4d870a79823ca109e89c52037ed6d2109d74f5ad5f29c597e7fc2f6e918",
+      "before_score": 55.11958252833981,
+      "after_score": 42.343182937401274,
+      "clip_scores": [
+        92.33107566833496,
+        93.32998394966125,
+        17.157122492790222,
+        21.869148313999176,
+        30.168551206588745,
+        44.85384523868561
+      ],
+      "pe_scores": [
+        90.15964865684509,
+        93.83137226104736,
+        77.55651473999023,
+        83.92123579978943
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N23-swap",
+      "pair": "N23",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/05/2102605_1969-10-09_2008.jpg",
+      "sha256": "d0af920255e1375d740462ae0d984e589db7f7d45ef302ad0c9e06457335553d",
+      "before_score": 96.00421492886177,
+      "after_score": 94.06700392133273,
+      "clip_scores": [
+        94.23176646232605,
+        95.69932818412781,
+        96.58469557762146,
+        96.70268893241882,
+        95.33990025520325,
+        96.89309597015381
+      ],
+      "pe_scores": [
+        99.79019165039062,
+        99.67980980873108,
+        99.52031373977661,
+        99.71686005592346
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    },
+    {
+      "id": "N24-real",
+      "pair": "N24",
+      "cohort": "fresh_48",
+      "truth": "real",
+      "archive": "wiki",
+      "member": "wiki/62/2771162_1970-03-22_2012.jpg",
+      "sha256": "51ca8fcbed8bcbd17271986f20373ac9ea56da0d069962daee4761ef46e28844",
+      "before_score": 23.46736895740548,
+      "after_score": 22.18286440629913,
+      "clip_scores": [
+        38.83981704711914,
+        36.9026780128479,
+        20.171692967414856,
+        17.85866916179657,
+        22.333692014217377,
+        12.408330291509628
+      ],
+      "pe_scores": [
+        98.17740321159363,
+        97.33332991600037,
+        87.70005106925964,
+        59.69505310058594
+      ],
+      "landmark_recovery": false,
+      "before": "correct_real",
+      "after": "correct_real"
+    },
+    {
+      "id": "N24-swap",
+      "pair": "N24",
+      "cohort": "fresh_48",
+      "truth": "swap",
+      "archive": "insight",
+      "member": "insight/62/2771162_1970-03-22_2012.jpg",
+      "sha256": "75c958a0964db2ebc57e3cffdfade3f24054f3eb05126159c0634fe16f2a204d",
+      "before_score": 73.08019788021655,
+      "after_score": 79.35409845071622,
+      "clip_scores": [
+        84.25572514533997,
+        86.25786304473877,
+        81.42942190170288,
+        33.86342227458954,
+        71.92314267158508,
+        67.44745969772339
+      ],
+      "pe_scores": [
+        99.69561100006104,
+        99.90389347076416,
+        99.94080066680908,
+        99.94896650314331
+      ],
+      "landmark_recovery": false,
+      "before": "caught_swap",
+      "after": "caught_swap"
+    }
+  ]
+}

@@ -52,13 +52,25 @@ class GenDFaceDetector:
         views = self.prepare_views(payload, (1.3,))
         return None if views is None else views[0]
 
-    def prepare_views(self, payload, contexts):
+    def recover_views(self, payload, contexts):
+        """Retry face alignment at alternate scales after the standard detector abstains."""
+        try:
+            for size, confidence in ((640, .45), (960, .40), (320, .38)):
+                self.faces.setScoreThreshold(confidence)
+                crops = self.prepare_views(payload, contexts, max_face_side=size, allow_upscale=True)
+                if crops is not None:
+                    return crops
+        finally:
+            self.faces.setScoreThreshold(.75)
+        return None
+
+    def prepare_views(self, payload, contexts, *, max_face_side=640, allow_upscale=False):
         with Image.open(io.BytesIO(payload)) as image:
             rgb = np.asarray(ImageOps.exif_transpose(image).convert("RGB"))
         height, width = rgb.shape[:2]
-        scale = min(1, 640 / max(width, height))
+        scale = min(3 if allow_upscale else 1, max_face_side / max(width, height))
         size = max(1, round(width * scale)), max(1, round(height * scale))
-        smaller = cv2.resize(rgb, size) if scale < 1 else rgb
+        smaller = cv2.resize(rgb, size) if scale != 1 else rgb
         self.faces.setInputSize(size)
         _, faces = self.faces.detect(cv2.cvtColor(smaller, cv2.COLOR_RGB2BGR))
         if faces is None:
