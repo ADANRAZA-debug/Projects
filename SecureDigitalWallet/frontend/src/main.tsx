@@ -11,7 +11,7 @@ type Scan = { id: string; image_id: string; mode: string; mpi_ranks: number; wal
 type ScanDetail = { scan: Scan; details: { source_statuses: Source[]; rank_stats: Rank[]; total_candidates: number } | null };
 type Candidate = { id: string; source_category: string; source_ref: string; source_url: string | null; is_simulated: boolean; verified: boolean; similarity: number; exact: boolean; score: number | null; label: string | null; model: string | null; sha256: string; review_recommended: boolean; reference?: { cosine: number | null; label: string; threshold: number; model: string; device: string } | null; forensics: { status: string; gps_tags_present?: boolean; camera_model?: string; editing_software?: string; captured_at?: string; modified_at?: string; flags: string[] } };
 type Review = { outcome: string; gpu_state: string; threshold: number | null; image: { filename: string; integrity: string }; candidates: Candidate[] };
-type Report = { report_id: string; pdf_sha256: string; download_path: string; ready_for_review: boolean };
+type Report = { report_id: string; pdf_sha256: string; download_path: string; ready_for_review: boolean; status: string };
 type Audit = { id: number; event_type: string; created_at: string; curr_hash: string };
 const sources: Record<string, string> = { surface_web: "Surface web (simulated)", social_media: "Social media (simulated)", deep_web: "Deep web (simulated)", dark_web: "Dark web (simulated)", instagram: "Authorized Instagram imports" };
 const tabs = ["Vault", "Distributed scans", "Evidence", "Audit trail"] as const;
@@ -62,6 +62,7 @@ function App() {
   const [jobId, setJobId] = useState("");
   const [detector, setDetector] = useState("general");
   const [includeOriginal, setIncludeOriginal] = useState(false);
+  const [authorizeProcessing, setAuthorizeProcessing] = useState(false);
   const [report, setReport] = useState<Report>();
   const [downloaded, setDownloaded] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -69,6 +70,7 @@ function App() {
   const [audit, setAudit] = useState<Audit[]>([]);
   const [chain, setChain] = useState<{ status: string; total_records: number }>();
   const selectedImage = images.find(image => image.id === selected);
+  const hasImportedCandidates = review?.candidates.some(candidate => !candidate.is_simulated);
 
   async function work(label: string, action: () => Promise<void>) {
     setError(""); setMessage(""); setBusy(label);
@@ -106,6 +108,7 @@ function App() {
       request("/evidence/scans/" + scanId + "/review", token).then(r => r.json()),
     ]);
     setScan(details); setReview(evidence); setReport(undefined); setConsent(false); setDownloaded(false); setPortal("");
+    setAuthorizeProcessing(false); setIncludeOriginal(false);
     setJobId(sessionStorage.getItem("sdwJob-" + scanId) || "");
   }
 
@@ -129,7 +132,10 @@ function App() {
   return <div className="shell"><aside><div className="brand"><ShieldCheck size={25}/><span>Secure Digital<br/>Wallet</span></div><nav aria-label="Wallet sections">{tabs.map((item, index) => {
     const Icon = tabIcons[index];
     return <button key={item} className={tab === item ? "active" : ""} aria-current={tab === item ? "page" : undefined} onClick={() => void changeTab(item)}><Icon size={19}/>{item}</button>;
-  })}</nav><button className="logout" onClick={() => { sessionStorage.removeItem("sdwToken"); window.location.reload(); }}><LogOut size={17}/> Sign out</button></aside><main className="workspace">
+  })}</nav><button className="logout" disabled={!!busy} onClick={() => void work("Signing out", async () => {
+    await request("/auth/logout", token, { method: "POST" });
+    sessionStorage.removeItem("sdwToken"); window.location.reload();
+  })}><LogOut size={17}/> Sign out</button></aside><main className="workspace">
     <header><div className="eyebrow"><ShieldCheck size={16}/> PRIVATE WORKSPACE</div><h1>{tab}</h1></header>
     {busy && <div role="status" className="alert running">{busy}…</div>}
     {error && <div role="alert" className="alert error">{error}</div>}
@@ -165,7 +171,24 @@ function App() {
         <fieldset><legend>Source scope</legend><div className="checks">{Object.entries(sources).map(([key, label]) => <label key={key}><input type="checkbox" checked={mode === "general" ? key !== "instagram" || instagram.length > 0 : scope.includes(key)} disabled={mode === "general" || !!busy} onChange={e => setScope(e.target.checked ? [...scope, key] : scope.filter(item => item !== key))}/>{label}</label>)}</div></fieldset>
         <p className="hint">Exact SHA-256 or at least 60% pHash similarity qualifies for analysis.</p>
         <button className="primary" disabled={!!busy || !selected || (mode === "custom" && !scope.length)} onClick={() => void work("MPI ranks are searching the selected collections", async () => {
-          const data = await request("/scans/" + mode, token, { method: "POST", body: JSON.stringify({ image_id: selected, mpi_ranks: ranks, categories: scope }) }).then(r => r.json());
+          const operationId = crypto.randomUUID();
+          const polling = new AbortController();
+          const timer = window.setInterval(() => {
+            void request("/scans/progress/" + operationId, token, { signal: polling.signal })
+              .then(response => response.json())
+              .then(({stage}) => { if (stage && !polling.signal.aborted) setBusy(stage); })
+              .catch(() => { /* The scan response carries operation errors. */ });
+          }, 350);
+          let data;
+          try {
+            data = await request("/scans/" + mode, token, { method: "POST", body: JSON.stringify({
+              image_id: selected, mpi_ranks: ranks, categories: scope, operation_id: operationId,
+            }) }).then(r => r.json());
+          } finally {
+            window.clearInterval(timer);
+            polling.abort();
+          }
+          setBusy("Loading scan results");
           await refresh(); await loadScan(data.scan_id);
         })}>Run {mode} scan <ArrowRight size={17}/></button>
       </Panel>
@@ -205,12 +228,13 @@ function App() {
       <Panel title="Candidate analysis" icon={<Cpu size={20}/>}><p><strong>{review.outcome}</strong> · {review.image.filename}</p>
         <div className="checks"><span className="tag">{review.gpu_state}</span>{review.threshold !== null && <span className="tag">Threshold {review.threshold}%</span>}<span className="tag">Integrity {review.image.integrity}</span></div>
         {review.threshold !== null && <p className="hint">Genuine photos can score high and face swaps can score low. Review the source and other evidence before drawing a conclusion.</p>}
-        {!!review.candidates.length && <><p className="hint">Export saves candidate files to your device. Upload only images you have permission to process in the GPU service.</p><div className="actions"><label>Detector <select value={detector} onChange={event => { setDetector(event.target.value); setIncludeOriginal(false); }}><option value="reference">Compare with original (SFace)</option><option value="gend">Face swaps without original (GenD)</option><option value="face_swap">Face swaps (DeepGuard B4)</option><option value="general">General image classifier (ViT)</option></select></label><button disabled={!!busy || (detector === "reference" && !includeOriginal)} onClick={() => void work("Packaging authorized candidates", async () => {
-          const response = await request("/gpu-jobs/export", token, { method: "POST", body: JSON.stringify({scan_id: scan.scan.id, detector, include_original: includeOriginal}) });
+        {!!review.candidates.length && <><p className="hint">Export saves candidate files to your device. Upload only images you have permission to process in the GPU service.</p><div className="actions"><label>Detector <select value={detector} onChange={event => { setDetector(event.target.value); setIncludeOriginal(false); }}><option value="reference">Compare with original (SFace)</option><option value="gend">Face swaps without original (GenD)</option><option value="face_swap">Face swaps (DeepGuard B4)</option><option value="general">General image classifier (ViT)</option></select></label><button disabled={!!busy || (detector === "reference" && !includeOriginal) || (hasImportedCandidates && !authorizeProcessing)} onClick={() => void work("Packaging authorized candidates", async () => {
+          const response = await request("/gpu-jobs/export", token, { method: "POST", body: JSON.stringify({scan_id: scan.scan.id, detector, include_original: includeOriginal, authorize_processing: authorizeProcessing}) });
           const id = response.headers.get("X-GPU-Job-Id") || "";
           setJobId(id); sessionStorage.setItem("sdwJob-" + scan.scan.id, id); download(await response.blob(), "gpu_job.zip");
-          setIncludeOriginal(false);
+          setIncludeOriginal(false); setAuthorizeProcessing(false);
         })}>Export GPU job</button></div>
+        {hasImportedCandidates && <label className="consent"><input type="checkbox" checked={authorizeProcessing} onChange={event => setAuthorizeProcessing(event.target.checked)}/> Include readable copies of imported candidates. I have permission to process these images on the chosen GPU.</label>}
         {detector === "reference" && <label className="consent"><input type="checkbox" checked={includeOriginal} onChange={event => setIncludeOriginal(event.target.checked)}/> Include the decrypted original in this local ZIP. I have permission to process the original and matching candidates on my chosen GPU.</label>}
         <form className="inline" onSubmit={event => {
           event.preventDefault(); const body = new FormData(event.currentTarget); body.delete("job_id");
@@ -235,7 +259,7 @@ function App() {
           const response = await request(report.download_path.replace(/^\/api/, ""), token); download(await response.blob(), "wallet-evidence.pdf"); setDownloaded(true);
         })}>Download PDF for review</button>}</div>
         {report && <dl className="facts"><dt>PDF SHA-256</dt><dd>{report.pdf_sha256}</dd></dl>}
-        {report && !report.ready_for_review && <p className="hint">Import GPU results and prepare a fresh PDF to enable handoff.</p>}
+        {report && !report.ready_for_review && <p className="hint">{report.status === "preview_integrity_failed" ? "Evidence integrity must pass before handoff." : "Import GPU results and prepare a fresh PDF to enable handoff."}</p>}
         {report?.ready_for_review && <><label className="consent"><input type="checkbox" disabled={!downloaded} checked={consent} onChange={e => setConsent(e.target.checked)}/> I reviewed the PDF and consent to a simulated NCCIA handoff.</label>
         <button disabled={!!busy || !consent} onClick={() => void work("Recording consent", async () => {
           const handoff = await request("/evidence/reports/" + report.report_id + "/consent", token,
@@ -247,7 +271,7 @@ function App() {
     {tab === "Audit trail" && <Panel title="Hash-linked records" icon={<Fingerprint size={20}/>}>
       <div className="actions"><button className="primary" disabled={!!busy} onClick={() => void work("Verifying audit chain", async () => {
         setChain(await request("/audit/verify", token).then(r => r.json()));
-      })}>Verify audit chain</button>{chain && <strong>{chain.status} · {chain.total_records} records</strong>}</div>
+      })}>Verify audit chain</button>{chain && <strong>{chain.status} · {chain.total_records} of your records</strong>}</div>
       {audit.length ? <div className="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Record hash</th></tr></thead><tbody>{audit.map(event => <tr key={event.id}><td>{new Date(event.created_at).toLocaleString()}</td><td>{event.event_type.replaceAll("_", " ")}</td><td><code title={event.curr_hash}>{event.curr_hash.slice(0, 18)}…</code></td></tr>)}</tbody></table></div> : <p className="empty">Your recorded events appear here.</p>}
     </Panel>}
   </main></div>;

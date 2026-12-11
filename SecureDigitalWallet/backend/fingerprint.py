@@ -5,6 +5,7 @@ from pathlib import Path
 import imagehash
 from PIL import Image
 
+PHASH_SIMILARITY_THRESHOLD = 60.0
 
 def compute_sha256(file_bytes: bytes) -> str:
     """Return hex SHA-256 digest of raw image bytes."""
@@ -33,7 +34,7 @@ def evaluate_candidate_match(
     query_phash: str,
     cand_sha256: str,
     cand_phash: str,
-    threshold: float = 60.0,
+    threshold: float = PHASH_SIMILARITY_THRESHOLD,
 ) -> dict:
     """
     Apply the official CS426 assignment rule:

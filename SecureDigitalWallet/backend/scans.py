@@ -2,6 +2,7 @@
 import json
 import subprocess
 import uuid
+from threading import Lock
 from datetime import datetime, timezone
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -16,17 +17,18 @@ from mpi_engine.launcher import launch_search
 from mpi_engine.sources import VALID_CATEGORIES, VALID_SOURCE_IDS
 
 router = APIRouter(prefix="/api/scans", tags=["scans"])
+active_scans: dict[tuple[int, uuid.UUID], str] = {}
+active_scans_lock = Lock()
 
 
 class GeneralScanRequest(BaseModel):
     image_id: str
     mpi_ranks: int = 2
+    operation_id: uuid.UUID | None = None
 
 
-class CustomScanRequest(BaseModel):
-    image_id: str
+class CustomScanRequest(GeneralScanRequest):
     categories: List[str]
-    mpi_ranks: int = 2
 
 
 def _execute_mpi_scan(
@@ -35,6 +37,7 @@ def _execute_mpi_scan(
     mode: str,
     categories: List[str],
     mpi_ranks: int,
+    operation_id: uuid.UUID | None = None,
 ) -> dict:
     if mpi_ranks not in (1, 2, 4):
         raise HTTPException(status_code=400, detail="mpi_ranks must be 1, 2, or 4.")
@@ -51,6 +54,9 @@ def _execute_mpi_scan(
 
     scan_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
+    if operation_id is not None:
+        with active_scans_lock:
+            active_scans[user_id, operation_id] = "MPI workers searching selected sources"
 
     try:
         mpi_result = launch_search(img["sha256"], img["phash"], categories, mpi_ranks, owner=user_id)
@@ -58,6 +64,9 @@ def _execute_mpi_scan(
         raise HTTPException(
             status_code=503, detail="MPI search could not complete. Check the MPI runtime and launcher."
         ) from exc
+    if operation_id is not None:
+        with active_scans_lock:
+            active_scans[user_id, operation_id] = "Saving matches and rank timings"
 
     with db_session() as conn:
         conn.execute(
@@ -116,6 +125,27 @@ def _execute_mpi_scan(
     return {"scan_id": scan_id, "mode": mode, "categories": categories, **mpi_result}
 
 
+def run_scan(user_id: int, req: GeneralScanRequest, mode: str, sources: list[str]) -> dict:
+    if req.operation_id is None:
+        return _execute_mpi_scan(user_id, req.image_id, mode, sources, req.mpi_ranks)
+    key = (user_id, req.operation_id)
+    with active_scans_lock:
+        if key in active_scans:
+            raise HTTPException(409, "This scan is already running.")
+        active_scans[key] = "Verifying the original"
+    try:
+        return _execute_mpi_scan(user_id, req.image_id, mode, sources, req.mpi_ranks, req.operation_id)
+    finally:
+        with active_scans_lock:
+            del active_scans[key]
+
+
+@router.get("/progress/{operation_id}")
+def get_scan_progress(operation_id: uuid.UUID, current_user: dict = Depends(get_current_user)):
+    with active_scans_lock:
+        return {"stage": active_scans.get((current_user["id"], operation_id))}
+
+
 @router.post("/general", status_code=status.HTTP_201_CREATED)
 def start_general_scan(
     req: GeneralScanRequest, current_user: dict = Depends(get_current_user)
@@ -123,13 +153,7 @@ def start_general_scan(
     sources = list(VALID_CATEGORIES)
     if instagram_items(current_user["id"]):
         sources.append("instagram")
-    return _execute_mpi_scan(
-        user_id=current_user["id"],
-        image_id=req.image_id,
-        mode="general",
-        categories=sources,
-        mpi_ranks=req.mpi_ranks,
-    )
+    return run_scan(current_user["id"], req, "general", sources)
 
 
 @router.post("/custom", status_code=status.HTTP_201_CREATED)
@@ -142,13 +166,7 @@ def start_custom_scan(
     if invalid:
         raise HTTPException(status_code=400, detail=f"Unsupported categories: {invalid}")
 
-    return _execute_mpi_scan(
-        user_id=current_user["id"],
-        image_id=req.image_id,
-        mode="custom",
-        categories=list(dict.fromkeys(req.categories)),
-        mpi_ranks=req.mpi_ranks,
-    )
+    return run_scan(current_user["id"], req, "custom", list(dict.fromkeys(req.categories)))
 
 
 @router.get("/{scan_id}")

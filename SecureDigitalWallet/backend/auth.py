@@ -1,6 +1,9 @@
 """Authentication utilities and FastAPI router."""
 from datetime import datetime, timedelta, timezone
 import hmac
+import hashlib
+import sqlite3
+import uuid
 from typing import Optional
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -52,7 +55,7 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     expire = datetime.now(timezone.utc) + (
         expires_delta or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     )
-    to_encode.update({"exp": expire})
+    to_encode.update({"exp": expire, "jti": uuid.uuid4().hex})
     return jwt.encode(to_encode, signing_key(), algorithm=settings.ALGORITHM)
 
 
@@ -64,16 +67,17 @@ def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
     )
     try:
         payload = jwt.decode(token, signing_key(), algorithms=[settings.ALGORITHM], options={"require": ["exp", "sub"]})
-        user_id: Optional[str] = payload.get("sub")
-        if user_id is None:
-            raise credentials_exc
-    except jwt.PyJWTError:
+        user_id = int(payload["sub"])
+    except (jwt.PyJWTError, ValueError, TypeError):
         raise credentials_exc
 
     with db_session() as conn:
+        if conn.execute("SELECT 1 FROM revoked_tokens WHERE token_sha256 = ?",
+                        (hashlib.sha256(token.encode()).hexdigest(),)).fetchone():
+            raise credentials_exc
         row = conn.execute(
             "SELECT id, username, email, created_at FROM users WHERE id = ?",
-            (int(user_id),),
+            (user_id,),
         ).fetchone()
     if row is None:
         raise credentials_exc
@@ -86,18 +90,15 @@ def register(user: UserRegister):
         raise HTTPException(status_code=400, detail="Use at least 6 characters and at most 72 UTF-8 bytes.")
     now = datetime.now(timezone.utc).isoformat()
     pw_hash = hash_password(user.password)
-    with db_session() as conn:
-        existing = conn.execute(
-            "SELECT id FROM users WHERE username = ? OR email = ?",
-            (user.username, user.email),
-        ).fetchone()
-        if existing:
-            raise HTTPException(status_code=409, detail="Username or email already exists")
-        cur = conn.execute(
-            "INSERT INTO users (username, email, password_hash, created_at) VALUES (?, ?, ?, ?)",
-            (user.username, user.email, pw_hash, now),
-        )
-        user_id = cur.lastrowid
+    try:
+        with db_session() as conn:
+            cur = conn.execute(
+                "INSERT INTO users (username, email, password_hash, created_at) VALUES (?, ?, ?, ?)",
+                (user.username, user.email, pw_hash, now),
+            )
+            user_id = cur.lastrowid
+    except sqlite3.IntegrityError as exc:
+        raise HTTPException(status_code=409, detail="Username or email already exists") from exc
     return UserOut(id=user_id, username=user.username, email=user.email, created_at=now)
 
 
@@ -115,7 +116,13 @@ def login(form_data: OAuth2PasswordRequestForm = Depends()):
 
 
 @router.post("/logout")
-def logout(current_user: dict = Depends(get_current_user)):
+def logout(current_user: dict = Depends(get_current_user), token: str = Depends(oauth2_scheme)):
+    # The authentication dependency has already checked the signature and expiry.
+    claims = jwt.decode(token, options={"verify_signature": False})
+    with db_session() as conn:
+        conn.execute("DELETE FROM revoked_tokens WHERE expires_at <= ?", (int(datetime.now(timezone.utc).timestamp()),))
+        conn.execute("INSERT OR IGNORE INTO revoked_tokens VALUES (?, ?)",
+                     (hashlib.sha256(token.encode()).hexdigest(), claims["exp"]))
     return {"message": "Logged out successfully", "username": current_user["username"]}
 
 

@@ -116,7 +116,7 @@ def gather_evidence(scan_id, owner):
     return {
         "scan_id": scan_id, "mode": scan["mode"], "created_at": scan["created_at"], "outcome": outcome,
         "image": {**{key: image[key] for key in ("filename", "sha256", "phash")}, "integrity": integrity},
-        "gpu_state": (gpu or reference_job)["gpu_device"] if gpu or reference_job else (
+        "gpu_state": "Worker-reported GPU: " + (gpu or reference_job)["gpu_device"] if gpu or reference_job else (
             "Awaiting GPU results" if candidates else "No candidates for GPU analysis"),
         "threshold": threshold, "sources": sources, "candidates": candidates,
         "audit_status": verify_audit_chain()["status"], "audit_events": [dict(row) for row in audit],
@@ -135,7 +135,14 @@ def prepare_report(scan_id: str, current_user: dict = Depends(get_current_user))
     report_id = str(uuid.uuid4())
     pdf = render_evidence(snapshot, thumbnails)
     digest = compute_sha256(pdf)
-    status = "preview_pending_gpu" if snapshot["candidates"] and snapshot["threshold"] is None else "ready_for_review"
+    if (snapshot["image"]["integrity"] not in ("SEALED", "LEGACY_UNSEALED")
+            or snapshot["audit_status"] != "VALID"
+            or any(not candidate["verified"] for candidate in snapshot["candidates"])):
+        status = "preview_integrity_failed"
+    elif any(not (candidate["model"] or candidate["reference"]) for candidate in snapshot["candidates"]):
+        status = "preview_pending_gpu"
+    else:
+        status = "ready_for_review"
     with db_session() as conn:
         conn.execute(
             "INSERT INTO nccia_reports VALUES (?, ?, ?, 0, ?, ?, ?)",
@@ -146,6 +153,7 @@ def prepare_report(scan_id: str, current_user: dict = Depends(get_current_user))
             "user_id": owner, "scan_id": scan_id, "report_id": report_id, "pdf_sha256": digest,
         }, conn=conn)
     return {"report_id": report_id, "pdf_sha256": digest, "ready_for_review": status == "ready_for_review",
+            "status": status,
             "download_path": f"/api/evidence/reports/{report_id}/pdf"}
 
 
@@ -189,6 +197,8 @@ def record_consent(report_id: str, request: Consent, current_user: dict = Depend
             raise HTTPException(404, "Report not found.")
         if row["status"] == "preview_pending_gpu":
             raise HTTPException(409, "Import GPU results and prepare a new PDF before handoff.")
+        if row["status"] == "preview_integrity_failed":
+            raise HTTPException(409, "Evidence integrity must pass before handoff.")
         if not request.reviewed or not request.consent or request.pdf_sha256 != row["sha256"]:
             raise HTTPException(400, "Review the matching PDF and explicitly confirm simulated handoff.")
         if not row["consent_given"]:

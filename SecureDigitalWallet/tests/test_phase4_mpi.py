@@ -128,7 +128,9 @@ def test_authorized_instagram_import_is_searchable_only_by_its_owner():
     match = scan["matches"][0]
     assert match["source_id"] == "instagram" and match["source_url"] == saved["post_url"]
     assert not match["exact_sha256_match"] and match["candidate_sha256"] == added["sha256"]
-    job = client.post("/api/gpu-jobs/export", headers=owner, json={"scan_id": scan["scan_id"]})
+    assert client.post("/api/gpu-jobs/export", headers=owner, json={"scan_id": scan["scan_id"]}).status_code == 400
+    export_request = {"scan_id": scan["scan_id"], "authorize_processing": True}
+    job = client.post("/api/gpu-jobs/export", headers=owner, json=export_request)
     assert job.status_code == 200
 
     empty = client.post("/api/scans/custom", headers=other, json={**scope, "image_id": other_probe}).raise_for_status().json()
@@ -137,7 +139,7 @@ def test_authorized_instagram_import_is_searchable_only_by_its_owner():
     client.delete(f"/api/sources/instagram/{added['id']}", headers=owner).raise_for_status()
     review = client.get(f"/api/evidence/scans/{scan['scan_id']}/review", headers=owner).raise_for_status().json()
     assert not review["candidates"][0]["verified"]
-    assert client.post("/api/gpu-jobs/export", headers=owner, json={"scan_id": scan["scan_id"]}).status_code == 409
+    assert client.post("/api/gpu-jobs/export", headers=owner, json=export_request).status_code == 409
 
 
 def test_scans_reject_plaintext_replacement_of_a_sealed_original():

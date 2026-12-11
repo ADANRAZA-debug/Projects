@@ -69,6 +69,31 @@ def _make_results_zip(payload: dict, arcname: str = "gpu_results/results.json") 
     return buf.getvalue()
 
 
+def test_reference_only_report_is_ready_for_review():
+    client = TestClient(app)
+    headers, scan_id = _setup_scan(client, "reference_only")
+    report_endpoint = f"/api/evidence/scans/{scan_id}/reports"
+    assert client.post(report_endpoint, headers=headers).json()["status"] == "preview_pending_gpu"
+    response = client.post("/api/gpu-jobs/export", headers=headers, json={
+        "scan_id": scan_id, "detector": "reference", "include_original": True,
+    }).raise_for_status()
+    with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+        manifest = json.loads(archive.read("gpu_job/manifest.json"))
+    payload = {key: manifest[key] for key in (
+        "job_id", "model_revision", "reference_sha256", "cosine_threshold", "scene_check",
+    )}
+    payload.update(gpu_device="Mock reference test device", results=[
+        {"candidate_id": item["candidate_id"], "sha256": item["sha256"],
+         "model_name": manifest["model_name"], "status": "no_supported_face", "cosine": None}
+        for item in manifest["candidates"]
+    ])
+    client.post(f"/api/gpu-jobs/import/{manifest['job_id']}", headers=headers,
+                files={"file": ("reference.zip", _make_results_zip(payload))}).raise_for_status()
+    report = client.post(report_endpoint, headers=headers).raise_for_status().json()
+    assert report["status"] == "ready_for_review"
+    assert report["ready_for_review"]
+
+
 def test_gpu_export_import_and_security_checks():
     client = TestClient(app)
     h1, scan_id = _setup_scan(client, "gpu_user1")
@@ -100,6 +125,7 @@ def test_gpu_export_import_and_security_checks():
     payload = {
         "job_id": job_id,
         "gpu_device": "Mock CUDA test device",
+        "model_revision": manifest["model_revision"],
         "threshold": 50,
         "results": [
             {

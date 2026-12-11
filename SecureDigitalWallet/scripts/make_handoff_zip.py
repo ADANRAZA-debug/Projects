@@ -1,5 +1,6 @@
 """Package the current assignment source and synthetic artifacts from an explicit allowlist."""
 from pathlib import Path
+import argparse
 from zipfile import ZIP_DEFLATED, ZipFile
 
 
@@ -11,6 +12,7 @@ PATTERNS = (
     "frontend/vite.config.js", "mpi_engine/*.py", "forensic_engine/*.py", "evidence_engine/*.py",
     "tests/test_*.py", "scripts/export_demo_job.py", "scripts/demo_audit_tamper.py",
     "scripts/make_handoff_zip.py", "scripts/verify_photo_workflow.py", "kaggle/phase5_gpu_worker.ipynb",
+    "scripts/build_automated_demo_notebook.py", "kaggle/automated_wallet_demo.ipynb",
     "docs/TECHNICAL_REPORT.md", "docs/SUBMISSION_CHECKLIST.md", "docs/kaggle_gpu_workflow.md", "docs/deepfake_model_provenance.md",
     "datasets/README.md", "benchmarks/benchmark_mpi.py", "benchmarks/mpi_benchmark_results.*",
     "datasets/photo_demo/README.md", "datasets/photo_demo/instagram-archived.jpg",
@@ -43,6 +45,7 @@ PATTERNS = (
     "scripts/run_reference_gpu_job.py",
     "artifacts/demo/evidence-final.pdf", "artifacts/demo/simulated-handoff.json",
     "artifacts/demo/gpu_results_*.zip", "artifacts/demo/colab-cuda.jpg",
+    "artifacts/demo/wallet-one-click-proof.zip",
     "artifacts/demo/colab-classifier.jpg", "artifacts/demo/wallet-demo.jpg", "artifacts/demo/wallet-evidence.jpg",
     "artifacts/verification/photo-workflow.json", "artifacts/verification/instagram-scan.jpg",
     "artifacts/verification/instagram-evidence.jpg", "artifacts/verification/instagram-evidence.pdf",
@@ -52,16 +55,19 @@ PATTERNS = (
 
 
 def main():
-    OUTPUT.parent.mkdir(exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    output = parser.parse_args().output
+    output.parent.mkdir(parents=True, exist_ok=True)
     files = sorted({path for pattern in PATTERNS for path in ROOT.glob(pattern) if path.is_file()})
-    with ZipFile(OUTPUT, "w", ZIP_DEFLATED) as archive:
+    with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         for path in files:
             archive.write(path, path.relative_to(ROOT).as_posix())
-    with ZipFile(OUTPUT) as archive:
+    with ZipFile(output) as archive:
         assert archive.testzip() is None
         assert not any(name.endswith((".db", ".ogg")) or name.startswith(("private_evidence/", ".wallet-work/"))
                        for name in archive.namelist())
-    print(f"{OUTPUT.name}: {len(files)} files")
+    print(f"{output.name}: {len(files)} files")
 
 
 if __name__ == "__main__":

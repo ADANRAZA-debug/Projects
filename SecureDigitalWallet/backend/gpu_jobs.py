@@ -21,7 +21,7 @@ from backend.integrity import check_original
 from backend.storage import read_original
 from forensic_engine.detector_spec import (
     FACE_SWAP_MODEL, FACE_SWAP_REVISION, GEND_MODEL, GEND_MULTIVIEW_CUTOFF, GEND_MULTIVIEW_POLICY, GEND_REVISION,
-    LEGACY_MODEL, REFERENCE_MODEL, REFERENCE_REVISION,
+    LEGACY_MODEL, LEGACY_REVISION, REFERENCE_MODEL, REFERENCE_REVISION,
     REFERENCE_SCENE_CHECK, REFERENCE_SCENE_CUTOFF,
 )
 from mpi_engine.sources import resolve_candidate
@@ -37,6 +37,7 @@ class ExportJobRequest(BaseModel):
     scan_id: str
     detector: Literal["general", "face_swap", "gend", "reference"] = "general"
     include_original: StrictBool = False
+    authorize_processing: StrictBool = False
 
 
 @router.post("/export")
@@ -68,11 +69,17 @@ def export_gpu_job(req: ExportJobRequest, current_user: dict = Depends(get_curre
 
     if not matches:
         raise HTTPException(400, "No qualifying candidates to export.")
+    if not req.authorize_processing and any(
+        not json.loads(match["metadata_json"] or "{}").get("is_simulated", True) for match in matches
+    ):
+        raise HTTPException(400, "Confirm that the archive will contain readable copies of authorized candidate images.")
 
     job_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
     manifest = {"job_id": job_id, "scan_id": req.scan_id, "exported_at": now, "candidates": []}
-    if req.detector == "face_swap":
+    if req.detector == "general":
+        manifest.update(model_name=LEGACY_MODEL, model_revision=LEGACY_REVISION)
+    elif req.detector == "face_swap":
         manifest.update(model_name=FACE_SWAP_MODEL, model_revision=FACE_SWAP_REVISION)
     elif req.detector == "gend":
         manifest.update(model_name=GEND_MODEL, model_revision=GEND_REVISION, threshold=GEND_MULTIVIEW_CUTOFF,
@@ -213,6 +220,8 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
                 continue
             score = item.get("deepfake_score")
             label = "Uncertain / Unsupported"
+            if score is None and item.get("status") == "unreadable":
+                label = "Uncertain / Unreadable image"
             if model == GEND_MODEL and (item.get("status") not in ("scored", "no_supported_face", "unreadable")
                                         or (score is not None) != (item["status"] == "scored")):
                 raise HTTPException(400, "Invalid GenD result status.")

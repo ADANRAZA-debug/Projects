@@ -44,6 +44,16 @@ def init_db() -> None:
                 created_at TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS revoked_tokens (
+                token_sha256 TEXT PRIMARY KEY,
+                expires_at INTEGER NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS pending_original_deletions (
+                stored_path TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL
+            );
+
             CREATE TABLE IF NOT EXISTS images (
                 id TEXT PRIMARY KEY,
                 user_id INTEGER NOT NULL,

@@ -12,7 +12,7 @@ from typing import List
 from cryptography.exceptions import InvalidTag
 from mpi4py import MPI
 
-from backend.fingerprint import compute_phash, compute_sha256, evaluate_candidate_match
+from backend.fingerprint import PHASH_SIMILARITY_THRESHOLD, compute_phash, compute_sha256, evaluate_candidate_match
 from mpi_engine.sources import VALID_CATEGORIES, VALID_SOURCE_IDS, get_authorized_sources, resolve_candidate
 
 
@@ -21,7 +21,7 @@ def run_mpi_search(
     query_phash: str,
     categories: List[str],
     candidates_per_category: int = 25,
-    threshold: float = 60.0,
+    threshold: float = PHASH_SIMILARITY_THRESHOLD,
     owner: int | None = None,
 ) -> dict | None:
     comm = MPI.COMM_WORLD

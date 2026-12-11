@@ -12,12 +12,13 @@ from backend.evidence import router as evidence_router
 from backend.gpu_jobs import router as gpu_jobs_router
 from backend.instagram import router as instagram_router
 from backend.scans import router as scans_router
-from backend.vault import router as vault_router
+from backend.vault import retry_original_deletions, router as vault_router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    retry_original_deletions()
     yield
 
 

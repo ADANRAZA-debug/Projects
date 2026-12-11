@@ -84,7 +84,9 @@ def exercise(client, output):
     }
     assert client.get(f"/api/scans/{near['scan_id']}", headers=other).status_code == 404
 
-    response = client.post("/api/gpu-jobs/export", headers=owner, json={"scan_id": near["scan_id"]}).raise_for_status()
+    response = client.post("/api/gpu-jobs/export", headers=owner, json={
+        "scan_id": near["scan_id"], "authorize_processing": True,
+    }).raise_for_status()
     with zipfile.ZipFile(io.BytesIO(response.content)) as job:
         manifest = json.loads(job.read("gpu_job/manifest.json"))
         candidate, = manifest["candidates"]

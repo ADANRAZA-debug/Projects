@@ -38,12 +38,21 @@ Open [the local wallet](http://127.0.0.1:8000/). Use a new test account. Keep th
 
 ## Demonstration
 
+### One-click Colab demo
+
+Open the [automated demo in Colab](https://colab.research.google.com/github/ADANRAZA-debug/Projects/blob/main/SecureDigitalWallet/kaggle/automated_wallet_demo.ipynb) and choose **Runtime → Run all**. The notebook requests a T4, creates a disposable wallet, runs the two-rank MPI scan, runs the CUDA classifier, imports the result into the same wallet job, and checks the evidence PDF's SHA-256. The final cell downloads one proof archive with the result ZIP, complete trial timings, pixel check, sensitivity plot, and PDF. The generated images and simulated handoff keep this workflow separate from real complaints. Real cases still require the owner to review the PDF and record consent in the wallet. [Notebook source](kaggle/automated_wallet_demo.ipynb) · [Verified T4 run](artifacts/demo/wallet-one-click-proof.zip)
+
+### Local dashboard demo
+
 1. Run `python -m scripts.export_demo_job` with the MPI environment active. It produces a synthetic probe, a job ZIP and an isolated demo database in `artifacts/demo/`.
 2. In the wallet, register and upload `artifacts/demo/demo-probe.png`. Verify its SHA-256, 64-bit pHash, and HMAC-authenticated integrity receipt.
 3. Run General Scan with two ranks. The probe has one exact surface fixture and one near social fixture. Run Custom Scan with dark web selected to see the no-match case. Create an empty `datasets/dark_web.disabled` marker for a local unavailable-source demonstration, then remove that marker.
-4. Export the ZIP from the scan you intend to grade. Open [the GPU notebook](kaggle/phase5_gpu_worker.ipynb) in Colab, choose an NVIDIA T4 runtime, and upload the ZIP as `/content/gpu_job.zip`. Run all cells and import the downloaded result ZIP into the same wallet job. The notebook prints device evidence, launch dimensions, synchronized timings, and CPU/GPU score agreement. An unsigned import alone does not authenticate GPU execution. Pair it with the live notebook output.
+4. Export the ZIP from the scan you intend to grade. Confirm permission if the ZIP contains imported photos. Open [the GPU notebook](kaggle/phase5_gpu_worker.ipynb) in Colab, choose an NVIDIA T4 runtime, and upload the ZIP as `/content/gpu_job.zip`. Run through the cell that writes the result archive and import that ZIP into the same wallet job. The notebook prints NVIDIA device details, launch dimensions, synchronized timings for each trial, CPU/GPU score agreement, and the result archive's SHA-256. The wallet checks the exported candidate digests and pinned model revision. Retain the live notebook output alongside the worker-reported hardware label.
+
 5. Inspect candidate scores and EXIF status. Prepare and download a private PDF, review it, then confirm the simulated NCCIA handoff. The official portal opens only through the displayed link. [NCCIA complaint portal](https://complaint.nccia.gov.pk/)
 6. Run `python -m scripts.demo_audit_tamper` to show record-edit detection. Run `python -m pytest -q` and `python -m benchmarks.benchmark_mpi` to repeat the integration checks and MPI benchmark.
+
+Save an audit checkpoint with `python -m backend.audit > audit-checkpoint.json`. Keep that file separately from the wallet database. After restarting or restoring the wallet, run `python -m backend.audit --verify audit-checkpoint.json` with the same wallet key and database settings. Verification checks that the current chain still contains the independently retained record count and head hash.
 
 ### Instagram photo demonstration
 

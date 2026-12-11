@@ -17,7 +17,6 @@ class Settings(BaseSettings):
 
     MAX_UPLOAD_SIZE_BYTES: int = 10 * 1024 * 1024  # 10 MB
     ALLOWED_MIME_TYPES: set[str] = {"image/jpeg", "image/png", "image/webp"}
-    PHASH_SIMILARITY_THRESHOLD: float = 60.0
 
 
 settings = Settings()

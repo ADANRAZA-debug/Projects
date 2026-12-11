@@ -116,12 +116,15 @@ def list_images(current_user: dict = Depends(get_current_user)):
 @router.delete("/images/{image_id}", status_code=status.HTTP_200_OK)
 def delete_image(image_id: str, current_user: dict = Depends(get_current_user)):
     with db_session() as conn:
+        conn.execute("BEGIN IMMEDIATE")
         row = conn.execute(
             "SELECT id, user_id, storage_path FROM images WHERE id = ? AND user_id = ?",
             (image_id, current_user["id"]),
         ).fetchone()
         if not row:
             raise HTTPException(status_code=404, detail="Image not found.")
+        conn.execute("INSERT OR IGNORE INTO pending_original_deletions VALUES (?, ?)",
+                     (row["storage_path"], row["user_id"]))
         conn.execute("DELETE FROM images WHERE id = ?", (image_id,))
         append_audit_record(
             "IMAGE_DELETED",
@@ -129,8 +132,24 @@ def delete_image(image_id: str, current_user: dict = Depends(get_current_user)):
             conn=conn,
         )
 
-    original_path(row).unlink(missing_ok=True)
-    return {"deleted": image_id}
+    return {"deleted": image_id, "storage_cleanup_pending": not finish_original_deletion(row)}
+
+
+def finish_original_deletion(row) -> bool:
+    try:
+        original_path(row).unlink(missing_ok=True)
+    except OSError:
+        return False
+    with db_session() as conn:
+        conn.execute("DELETE FROM pending_original_deletions WHERE stored_path = ?", (row["storage_path"],))
+    return True
+
+
+def retry_original_deletions():
+    with db_session() as conn:
+        pending = conn.execute("SELECT user_id, stored_path AS storage_path FROM pending_original_deletions").fetchall()
+    for row in pending:
+        finish_original_deletion(row)
 
 
 @router.get("/images/{image_id}/verify")
