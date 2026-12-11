@@ -53,12 +53,13 @@ def build_grace():
 def build_reference():
     paths = ("backend/fingerprint.py", "forensic_engine/detector_spec.py", "forensic_engine/face_swap.py",
              "forensic_engine/reference_face.py", "benchmarks/benchmark_grace.py",
-             "benchmarks/benchmark_reference_swaps.py", "benchmarks/reference_unseen_selection.json",
+             "benchmarks/benchmark_reference_swaps.py", "benchmarks/benchmark_scene_check.py",
+             "benchmarks/scene_check_selection.json",
              "scripts/run_reference_gpu_job.py")
     cells = [
         cell("markdown", "# SecureDigitalWallet reference face check on CUDA\n"
              "Select an NVIDIA GPU runtime. The benchmark fetches the public pairs, verifies decoded RGB, "
-             "and prints the decision at the wallet's frozen 0.50 cosine cutoff. The JSON records the NVIDIA "
+             "and compares the previous policy with the same-scene check and 0.55 cosine cutoff. The JSON records the NVIDIA "
              "device, executed CUDA operations, per-image scores and CPU/GPU pixel agreement."),
         cell("code", "import subprocess\nimport sys\nimport torch\n"
              "assert torch.cuda.is_available(), 'Select a GPU runtime first.'\n"
@@ -74,10 +75,9 @@ def build_reference():
     for filename in paths:
         cells.append(cell("code", f"%%writefile {filename}\n" + (ROOT / filename).read_text(encoding="utf-8")))
     cells.extend([
-        cell("code", "subprocess.run([sys.executable, '-m', 'benchmarks.benchmark_reference_swaps', "
-             "'--manifest', 'benchmarks/reference_unseen_selection.json', '--device', 'cuda', "
-             "'--output', 'reference_unseen_cuda.json'], check=True)"),
-        cell("code", "from google.colab import files\nfiles.download('reference_unseen_cuda.json')"),
+        cell("code", "subprocess.run([sys.executable, '-m', 'benchmarks.benchmark_scene_check', "
+             "'--device', 'cuda'], check=True)"),
+        cell("code", "from google.colab import files\nfiles.download('scene_check_cuda.json')"),
         cell("markdown", "## Optional wallet export\nFor an authorized wallet job, upload its ZIP as `gpu_job.zip`. "
              "The ZIP contains the decrypted reference original. Run the next cell, then import "
              "`reference_gpu_results.zip` using the same wallet job ID."),

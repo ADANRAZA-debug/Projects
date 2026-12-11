@@ -92,6 +92,8 @@ def gather_evidence(scan_id, owner):
             cosine = reference_result["cosine"]
             if not image_verification["intact"] or reference_check["sha256"] != image["sha256"] or not verified:
                 cosine, label = None, "Evidence integrity could not be verified"
+            elif reference_result["status"] == "scene_unverified":
+                label = "Same scene unverified · face comparison skipped"
             elif cosine is None:
                 label = "Unreadable image" if reference_result["status"] == "unreadable" else "No supported face pair"
             else:
@@ -114,7 +116,8 @@ def gather_evidence(scan_id, owner):
     return {
         "scan_id": scan_id, "mode": scan["mode"], "created_at": scan["created_at"], "outcome": outcome,
         "image": {**{key: image[key] for key in ("filename", "sha256", "phash")}, "integrity": integrity},
-        "gpu_state": gpu["gpu_device"] if gpu else ("Awaiting GPU results" if candidates else "No candidates for GPU analysis"),
+        "gpu_state": (gpu or reference_job)["gpu_device"] if gpu or reference_job else (
+            "Awaiting GPU results" if candidates else "No candidates for GPU analysis"),
         "threshold": threshold, "sources": sources, "candidates": candidates,
         "audit_status": verify_audit_chain()["status"], "audit_events": [dict(row) for row in audit],
     }, thumbnails

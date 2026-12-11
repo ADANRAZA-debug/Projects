@@ -1,0 +1,148 @@
+{
+  "dataset": "Sowaiba01/Deepfake",
+  "revision": "d8b189507fc026b3e0c794a06c318cb13d0c8743",
+  "fresh_selection": "Pairs 00317 to 05126 spaced by 687. Each unrelated negative is the highest pHash match among the seven other fresh originals, ties resolved by ascending ID.",
+  "cohorts": {
+    "previous_18": [
+      [
+        710,
+        1420
+      ],
+      [
+        1420,
+        2130
+      ],
+      [
+        2130,
+        2840
+      ],
+      [
+        2840,
+        3550
+      ],
+      [
+        3550,
+        4260
+      ],
+      [
+        4260,
+        710
+      ]
+    ],
+    "fresh_24": [
+      [
+        317,
+        2378
+      ],
+      [
+        1004,
+        1691
+      ],
+      [
+        1691,
+        3752
+      ],
+      [
+        2378,
+        5126
+      ],
+      [
+        3065,
+        1691
+      ],
+      [
+        3752,
+        1691
+      ],
+      [
+        4439,
+        1691
+      ],
+      [
+        5126,
+        1691
+      ]
+    ],
+    "held_out_24": [
+      [
+        511,
+        1124
+      ],
+      [
+        1124,
+        2350
+      ],
+      [
+        1737,
+        4802
+      ],
+      [
+        2350,
+        1124
+      ],
+      [
+        2963,
+        4802
+      ],
+      [
+        3576,
+        2350
+      ],
+      [
+        4189,
+        1124
+      ],
+      [
+        4802,
+        1737
+      ]
+    ]
+  },
+  "sha256": {
+    "fake/fake_00317.jpg": "9d5a7fa5e3f87a4c72b776bfa7a2416a5cbd07b65ad689a959c3f99c8bef55b2",
+    "fake/fake_00710.jpg": "19146e3cbe56b9f702403b94145e80e9598eb1457170dd58810b738f045388f4",
+    "fake/fake_01004.jpg": "4160fe94324ce4e986d1301a258f3bfb173d90df683c6acdbf2835eb1ed77008",
+    "fake/fake_01420.jpg": "27823bb227188e81b6b4fd74f94911c297bf88c978dd844b9ec845be9a84b993",
+    "fake/fake_01691.jpg": "6c1a06e2e5bb70b9a232a1c3ad7c5231b77c8c29eafe9f7970dec9aaed3f4432",
+    "fake/fake_02130.jpg": "d64c9f0c14dc827d4b9fcfcdbd47fb12a3113719d4a93826d8f37ce7f45ec8bc",
+    "fake/fake_02378.jpg": "51cc67e8a32dd887567be00153fc9b4b62c00d1d685d05d786c18532336cad8e",
+    "fake/fake_02840.jpg": "71a3668c5b66fec2abb4692f893e495013098bbcb247836be6d377a1ec9d30ab",
+    "fake/fake_03065.jpg": "cc25b9a7cdd13a8da5256f0a06448e5d15326f0903360df47cb95a740399667b",
+    "fake/fake_03550.jpg": "48dc46ad742c5f5145708401aee7ccaa02b68406207280429eee685d61f5898e",
+    "fake/fake_03752.jpg": "a3cb4f052cf6ae09ecf30fbd8eeab2b8c8438d60bc48675cd95298fa9a80b8a5",
+    "fake/fake_04260.jpg": "310e4fd7351fdec7771c367ead7eb3361cfd420f9e6c08c42d0c273690a5c73d",
+    "fake/fake_04439.jpg": "22b66cea60cf46e01ee81b2df5cfefcffcc58f29db1f15d23cfe0e3bc95a38e7",
+    "fake/fake_05126.jpg": "5f24979cf41fa54fbc51075ac30a0eab49e6f0da30c7ce71be460d036cd2d49d",
+    "real/real_00317.jpg": "2f0c0f482fffd38ba5ed6339fc1f0b51793714016a4bc5e92337b5846772c43f",
+    "real/real_00710.jpg": "78a29c2d8f2f14560df1c8795fad027768d82aa62bb6b908d5002d93f0ca7086",
+    "real/real_01004.jpg": "59a8fb29bf48c941d7927905ffdbeb64ddbaaffc5f64a7c5647f44f6caeb67af",
+    "real/real_01420.jpg": "33145c991c691a6a1cb324d22a7326efb9fb31b5b49f8f619ad2aee423374a00",
+    "real/real_01691.jpg": "84725f8421d9123c6b15b99fcbd4c8d3bcf7b816b2499617f5f2d6f9bca40fd4",
+    "real/real_02130.jpg": "b8fc6df00fe30d123b10e3e5642c614e763a5ea81b5053d019e827fe0b5c2ac9",
+    "real/real_02378.jpg": "61e3a9c690aa80e238edbffde9a7f91b9ba0ffd6bd3d5b3d1d3b4d5eeb46a841",
+    "real/real_02840.jpg": "450734b4d19e5929078443934fabe0ed8da17633ae263ce29c75380b84794202",
+    "real/real_03065.jpg": "bd1fbbf81ee41c23731467432878417d7a66a1bc06327e93a2be7db0239f56a6",
+    "real/real_03550.jpg": "0a05bd5cce0d9cf0d55beec72d3dfc37a561286944b989b994dd3c1bb72ee28c",
+    "real/real_03752.jpg": "a26f3bda446b0cccb48d0680004ddf211aae66ab7bf420c40c6d184823ecb388",
+    "real/real_04260.jpg": "2b02efefd21ec27f40eebb2806c2153c61345105f37e874c29f11836c40248fc",
+    "real/real_04439.jpg": "8428e994da6b96974604d8f75e891a712b4631559b681d375ee47c9dcdce873f",
+    "real/real_05126.jpg": "42d18be2a5fdb4e8a220506683cd9fcf1022018ad891fb2c4ff7429afce940af",
+    "real/real_00511.jpg": "15e79f3a58e03e93a80f6b7d35bd99f0695e989b600a800c778f113570f4f354",
+    "fake/fake_00511.jpg": "4d540e169cdcf63e6e3211903b8fb0d70d9beb1b17db829fb6706e28da39e0ad",
+    "real/real_01124.jpg": "6e66b0e27de96e615a9159ae15f97685637dfcbbc23fedd6c497a226489cbee1",
+    "fake/fake_01124.jpg": "889b2ee25e7c91dfab627ca0be7ac07ba868e817861d10b0d80b9a9d4c99d24e",
+    "real/real_01737.jpg": "eb702034efb6fcf7729e674cf4acb26c218399af264a23cbc13e800eac65c4f9",
+    "fake/fake_01737.jpg": "aa48385b4e45b7da1a94ce7bc503089bf00721d3781f221bc35c898e0e62a837",
+    "real/real_02350.jpg": "6af9ecbeebf2bb872fd87cf07a3bdcce811e17d5bb99ac8a7ef484aed642efce",
+    "fake/fake_02350.jpg": "708c1c0fc6fde1c50d44e6bfbd2d31ef2bf5b475d95e08134506c228b5b1eddf",
+    "real/real_02963.jpg": "6e690c65855e151051a483ef16e2f20fc4e5b5274504c841b89b7470a234d12a",
+    "fake/fake_02963.jpg": "7421387126f547bf3c71e2b3e0f34d9ae44d3b6ac008f4ad8f4ec2de53efabd5",
+    "real/real_03576.jpg": "2393e10fce7e3b371120341bb0d76f1732125e815b74e2b72aa5caccbd825a0d",
+    "fake/fake_03576.jpg": "041aaec2af19d417e3a204605a2d7755ba009e1c9d974f51edb47c92fb779c2e",
+    "real/real_04189.jpg": "6de84c1193d0f83b3e7d6ce469fb37a4bcccf1122293a99f6327aa758621c689",
+    "fake/fake_04189.jpg": "2750a4855a530a9b23a93e7f9042c77ce23372562c7bbf972d94b04ae56d7ee1",
+    "real/real_04802.jpg": "d81b0c310e9785086262a1646bdaab53d9594d8614344f2377ee5e9403afd50c",
+    "fake/fake_04802.jpg": "7249131b733d1b714b8f098a6af23acc26eef241137c3573b146c812d58265e5"
+  },
+  "held_out_selection": "Pairs 00511 to 04802 spaced by 613, frozen after choosing the 0.55 cutoff and before running the held-out scores. Unrelated selection follows the same pHash rule."
+}

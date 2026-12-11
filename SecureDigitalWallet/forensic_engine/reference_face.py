@@ -49,6 +49,43 @@ def cosine(first, second, recognizer):
     return float(np.clip(recognizer.match(first, second, cv2.FaceRecognizerSF_FR_COSINE), -1, 1))
 
 
+def scene_features(rgb):
+    """Find local detail at a fixed scale for comparisons that tolerate cropping."""
+    height, width = rgb.shape[:2]
+    scale = 384 / max(height, width)
+    gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+    gray = cv2.resize(gray, (max(1, round(width * scale)), max(1, round(height * scale))),
+                      interpolation=cv2.INTER_AREA if scale <= 1 else cv2.INTER_LINEAR)
+    points, descriptors = cv2.SIFT_create(nfeatures=700).detectAndCompute(gray, None)
+    return points, descriptors, gray.size
+
+
+def same_scene(first, second):
+    """Require spatially distributed details that agree on one crop/scale/rotation."""
+    points_a, vectors_a, area_a = first
+    points_b, vectors_b, area_b = second
+    if vectors_a is None or vectors_b is None or min(len(vectors_a), len(vectors_b)) < 8:
+        return False
+    matcher = cv2.BFMatcher(cv2.NORM_L2)
+    forward = matcher.knnMatch(vectors_a, vectors_b, k=2)
+    reverse = {a.queryIdx: a.trainIdx for a, b in matcher.knnMatch(vectors_b, vectors_a, k=2)
+               if a.distance < .75 * b.distance}
+    pairs = [(points_a[a.queryIdx].pt, points_b[a.trainIdx].pt) for a, b in forward
+             if a.distance < .75 * b.distance and reverse.get(a.trainIdx) == a.queryIdx]
+    if len(pairs) < 8:
+        return False
+    origin, target = (np.ascontiguousarray(points.reshape(-1, 1, 2))
+                      for points in np.asarray(pairs, np.float32).transpose(1, 0, 2))
+    _, inliers = cv2.estimateAffinePartial2D(origin, target, method=cv2.RANSAC, ransacReprojThreshold=3)
+    if inliers is None:
+        return False
+    accepted = inliers.ravel().astype(bool)
+    if accepted.sum() < max(8, len(pairs) * .5):
+        return False
+    return all(cv2.contourArea(cv2.convexHull(points[accepted])) >= .02 * area
+               for points, area in ((origin, area_a), (target, area_b)))
+
+
 class CudaReference:
     def __init__(self, model):
         import onnxruntime as ort

@@ -28,7 +28,9 @@ def render_evidence(snapshot: dict, thumbnails: dict[str, bytes]) -> bytes:
     line(f"Original pHash {snapshot['image']['phash']}")
     line(f"Vault integrity {snapshot['image']['integrity']}")
     line(f"Search outcome {snapshot['outcome']}")
-    line(f"GPU state {snapshot['gpu_state']} | Threshold {snapshot['threshold'] if snapshot['threshold'] is not None else 'pending'}")
+    line(f"GPU state {snapshot['gpu_state']}")
+    if snapshot["threshold"] is not None:
+        line(f"Classifier threshold {snapshot['threshold']}%")
     line("Source coverage", "Heading2")
     for source in snapshot["sources"]:
         availability = "available" if source["available"] else "inaccessible"
@@ -45,8 +47,9 @@ def render_evidence(snapshot: dict, thumbnails: dict[str, bytes]) -> bytes:
             line(f"Public post {candidate['source_url']}")
         line(f"Similarity {candidate['similarity']}% | exact match {candidate['exact']} | rank {candidate['rank']}")
         line(f"Candidate SHA-256 {candidate['sha256']} | verified {candidate['verified']}")
-        likelihood = f"{candidate['score']}%" if candidate["score"] is not None else "unavailable"
-        line(f"Model {candidate['model'] or 'pending'} | likelihood {likelihood} | {candidate['label'] or 'pending'}")
+        if candidate["model"]:
+            likelihood = f"{candidate['score']}%" if candidate["score"] is not None else "unavailable"
+            line(f"Model {candidate['model']} | likelihood {likelihood} | {candidate['label']}")
         if candidate.get("review_recommended"):
             line("Uncertain result. The score is close to the cutoff. Manual review recommended.")
         reference = candidate.get("reference")

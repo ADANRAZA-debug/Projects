@@ -34,6 +34,7 @@ PATTERNS = (
     "benchmarks/grace_rtfs_holdout_cpu.json",
     "benchmarks/reference_unseen_selection.json", "benchmarks/reference_unseen_cpu.json",
     "benchmarks/reference_unseen_cuda.json", "kaggle/reference_face_cuda.ipynb",
+    "benchmarks/benchmark_scene_check.py", "benchmarks/scene_check_selection.json", "benchmarks/scene_check_cuda.json",
     "scripts/run_reference_gpu_job.py",
     "artifacts/demo/evidence-final.pdf", "artifacts/demo/simulated-handoff.json",
     "artifacts/demo/gpu_results_*.zip", "artifacts/demo/colab-cuda.jpg",

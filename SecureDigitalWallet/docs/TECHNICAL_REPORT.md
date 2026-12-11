@@ -122,7 +122,7 @@ The reference test scored two edited versions of each of 16 originals, so the 48
 
 The wallet exports an opted-in, integrity-verified original with a SHA-256 digest and reuses the existing MPI candidate manifest. The worker aligns the faces with YuNet and runs SFace. A custom CUDA kernel changes the aligned 112 × 112 pixels from interleaved BGR bytes to planar RGB floats. The wallet imports cosine scores separately from deepfake likelihood, checks both image digests, and includes the reference decision in its PDF. Face vectors stay in process memory.
 
-The Colab run used a Tesla T4. `nvidia-smi` recorded driver 580.82.07 and CUDA 13.0. The ONNX Runtime profile recorded `Conv`, `Gemm`, and five other operation types on `CUDAExecutionProvider`. In the pixel check, all 37,632 channel values across one 112 × 112 face crop matched OpenCV's CPU tensor exactly. The largest cosine difference between CPU and CUDA in the same Colab run was 0.000000452. The separate Windows CPU run differed by up to 0.002658 and agreed on all 72 decisions at the wallet cutoff. [Tesla T4 evidence and per-image scores](../benchmarks/reference_unseen_cuda.json) · [Colab notebook](../kaggle/reference_face_cuda.ipynb)
+The earlier Colab run used a Tesla T4. `nvidia-smi` recorded driver 580.82.07 and CUDA 13.0. The ONNX Runtime profile recorded `Conv`, `Gemm`, and five other operation types on `CUDAExecutionProvider`. In the pixel check, all 37,632 channel values across one 112 × 112 face crop matched OpenCV's CPU tensor exactly. The largest cosine difference between CPU and CUDA in the same Colab run was 0.000000452. The separate Windows CPU run differed by up to 0.002658 and agreed on all 72 decisions at the then-current 0.50 cutoff. [Earlier Tesla T4 evidence](../benchmarks/reference_unseen_cuda.json)
 
 | Tesla T4 test at the 0.50 cutoff | Correct | Actual swaps sent to review | Genuine edits falsely sent to review |
 |---|---:|---:|---:|
@@ -131,6 +131,21 @@ The Colab run used a Tesla T4. `nvidia-smi` recorded driver 580.82.07 and CUDA 1
 | Combined | 72/72 | 24/24 | 0/48 |
 
 All candidates cleared the 60% pHash gate. The 72 outcomes use 24 trusted originals with one swap and two ordinary-to-heavy crop and compression variants each. These inputs are disjoint from the earlier selection and use the same datasets and swap families. The measured accuracy applies to this held-out, known-original benchmark. [Input manifest](../benchmarks/reference_unseen_selection.json) · [Windows CPU scores](../benchmarks/reference_unseen_cpu.json)
+
+### Same-scene verification
+
+An unrelated portrait can pass the 60% pHash filter and score low on face similarity. The worker now matches SIFT features in both directions and uses RANSAC to check that the matches agree on a single scale, rotation, and translation. It requires at least eight geometric inliers, at least half of tentative matches, and coverage over at least 2% of each resized image. Verified byte-identical images already establish the same scene through SHA-256. When scene evidence is insufficient, Evidence shows **Same scene unverified** and the worker skips the face comparison. Closely cropped or low-detail images can also receive this result.
+
+The first fresh set revealed a swap with cosine similarity near 0.506. The face-review cutoff was raised from 0.50 to 0.55, then eight more pairs were evaluated as a held-out check. Each source contributes an InsightFace swap, a genuine crop and recompression, and an unrelated genuine control. For the two new groups, unrelated controls are the closest pHash matches among the other originals in the same group. Colab verified source SHA-256 and replayed both decision policies on the same candidates and GPU cosine scores. The SIFT scene check ran on CPU and ONNX Runtime profiled SFace convolutions on the Tesla T4 using CUDA 13.0. One crop matched the CPU pixel layout on all 37,632 RGB values. [Input selection](../benchmarks/scene_check_selection.json) · [Per-image results and GPU evidence](../benchmarks/scene_check_cuda.json) · [Colab notebook](../kaggle/reference_face_cuda.ipynb)
+
+| Photo scenarios | Swaps flagged before → after | Genuine edits consistent before → after | Unrelated false alarms before → after |
+|---|---:|---:|---:|
+| Original 18 | 6/6 → 6/6 | 6/6 → 6/6 | 2/6 → 0/6 |
+| First fresh 24 | 7/8 → 8/8 | 8/8 → 8/8 | 7/8 → 0/8 |
+| Held-out 24 | 8/8 → 8/8 | 8/8 → 8/8 | 0/8 → 0/8 |
+| Combined 66 | 21/22 → 22/22 | 22/22 → 22/22 | 9/22 → 0/22 |
+
+The previously flagged unrelated candidates for originals 02840 and 03550 scored 78.12% and 65.62% on pHash and failed scene verification. All unrelated controls in the final held-out group were already below the pHash gate. The results measure this known-original workflow on one still-image dataset and swap generator.
 
 ## Forensics and handoff
 

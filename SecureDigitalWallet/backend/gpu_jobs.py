@@ -20,7 +20,8 @@ from backend.fingerprint import compute_sha256
 from backend.integrity import check_original
 from backend.storage import read_original
 from forensic_engine.detector_spec import (
-    FACE_SWAP_MODEL, FACE_SWAP_REVISION, LEGACY_MODEL, REFERENCE_CUTOFF, REFERENCE_MODEL, REFERENCE_REVISION,
+    FACE_SWAP_MODEL, FACE_SWAP_REVISION, LEGACY_MODEL, REFERENCE_MODEL, REFERENCE_REVISION,
+    REFERENCE_SCENE_CHECK, REFERENCE_SCENE_CUTOFF,
 )
 from mpi_engine.sources import resolve_candidate
 
@@ -76,7 +77,8 @@ def export_gpu_job(req: ExportJobRequest, current_user: dict = Depends(get_curre
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
         if reference is not None:
             manifest.update(model_name=REFERENCE_MODEL, model_revision=REFERENCE_REVISION,
-                            reference_sha256=image["sha256"], cosine_threshold=REFERENCE_CUTOFF)
+                            reference_sha256=image["sha256"], cosine_threshold=REFERENCE_SCENE_CUTOFF,
+                            scene_check=REFERENCE_SCENE_CHECK)
             zf.writestr("gpu_job/reference/original", reference)
         for match in matches:
             stored = json.loads(match["metadata_json"] or "{}")
@@ -173,8 +175,10 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
         reference_results = model == REFERENCE_MODEL
         if reference_results:
             if (result.get("reference_sha256") != manifest["reference_sha256"]
-                    or result.get("cosine_threshold") != REFERENCE_CUTOFF):
+                    or result.get("cosine_threshold") != manifest["cosine_threshold"]):
                 raise HTTPException(400, "Reference digest or cosine cutoff does not match the exported job.")
+            if result.get("scene_check") != manifest.get("scene_check"):
+                raise HTTPException(400, "Same-scene check does not match the exported job. Use the current notebook.")
         elif not valid_score(threshold):
             raise HTTPException(400, "A valid classification threshold is required.")
         expected = {candidate["candidate_id"]: candidate["sha256"] for candidate in manifest["candidates"]}
@@ -192,7 +196,9 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
             if reference_results:
                 cosine = item.get("cosine")
                 if cosine is None:
-                    if item.get("status") not in ("no_supported_face", "unreadable"):
+                    status = item.get("status")
+                    if (status not in ("no_supported_face", "unreadable")
+                            and not (status == "scene_unverified" and manifest.get("scene_check") == REFERENCE_SCENE_CHECK)):
                         raise HTTPException(400, "Missing reference result status.")
                 elif type(cosine) not in (int, float) or not -1 <= cosine <= 1 or item.get("status") != "scored":
                     raise HTTPException(400, "Invalid reference cosine result.")
@@ -221,7 +227,7 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
             )
         telemetry = {key: result[key] for key in ("benchmark", "cuda", "threshold", "model_revision") if key in result}
         if reference_results:
-            telemetry["reference_check"] = {"threshold": REFERENCE_CUTOFF, "model": model,
+            telemetry["reference_check"] = {"threshold": manifest["cosine_threshold"], "model": model,
                                             "sha256": manifest["reference_sha256"], "scores": reference_scores}
         conn.execute("UPDATE gpu_job_details SET telemetry_json = ? WHERE job_id = ?", (json.dumps(telemetry), job_id))
         conn.execute(

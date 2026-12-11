@@ -195,12 +195,14 @@ def test_gpu_export_import_and_security_checks():
         "results": [
             {"candidate_id": item["candidate_id"], "sha256": item["sha256"],
              "model_name": reference_manifest["model_name"], "status": "scored", "cosine": score}
-            for item, score in zip(reference_manifest["candidates"], (.25, .75), strict=True)
+            for item, score in zip(reference_manifest["candidates"], (.52, .75), strict=True)
         ],
     }
     reference_endpoint = f"/api/gpu-jobs/import/{reference_job}"
     assert client.post(reference_endpoint, headers=h1, files={"file": ("reference.zip", _make_results_zip(results))}).status_code == 400
     results["reference_sha256"] = reference_manifest["reference_sha256"]
+    assert client.post(reference_endpoint, headers=h1, files={"file": ("reference.zip", _make_results_zip(results))}).status_code == 400
+    results["scene_check"] = reference_manifest["scene_check"]
     assert client.post(reference_endpoint, headers=h1, files={"file": ("reference.zip", _make_results_zip(results))}).status_code == 200
     after_reference = client.get(f"/api/evidence/scans/{scan_id}/review", headers=h1).json()
     assert {(item["id"], item["score"], item["label"]) for item in after_reference["candidates"]} == {
@@ -208,4 +210,15 @@ def test_gpu_export_import_and_security_checks():
     }
     assert {item["reference"]["label"] for item in after_reference["candidates"]} == {
         "Face mismatch · manual review", "Faces consistent",
+    }
+    assert {item["reference"]["threshold"] for item in after_reference["candidates"]} == {.55}
+
+    second_export = client.post("/api/gpu-jobs/export", headers=h1, json=reference_request)
+    results["job_id"] = second_export.headers["X-GPU-Job-Id"]
+    results["results"][0].update(status="scene_unverified", cosine=None)
+    second_endpoint = f"/api/gpu-jobs/import/{results['job_id']}"
+    assert client.post(second_endpoint, headers=h1, files={"file": ("reference.zip", _make_results_zip(results))}).status_code == 200
+    after_scene_check = client.get(f"/api/evidence/scans/{scan_id}/review", headers=h1).json()
+    assert {item["reference"]["label"] for item in after_scene_check["candidates"]} == {
+        "Same scene unverified · face comparison skipped", "Faces consistent",
     }
