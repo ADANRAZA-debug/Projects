@@ -20,7 +20,8 @@ from backend.fingerprint import compute_sha256
 from backend.integrity import check_original
 from backend.storage import read_original
 from forensic_engine.detector_spec import (
-    FACE_SWAP_MODEL, FACE_SWAP_REVISION, GEND_CUTOFF, GEND_MODEL, GEND_REVISION, LEGACY_MODEL, REFERENCE_MODEL, REFERENCE_REVISION,
+    FACE_SWAP_MODEL, FACE_SWAP_REVISION, GEND_MODEL, GEND_MULTIVIEW_CUTOFF, GEND_MULTIVIEW_POLICY, GEND_REVISION,
+    LEGACY_MODEL, REFERENCE_MODEL, REFERENCE_REVISION,
     REFERENCE_SCENE_CHECK, REFERENCE_SCENE_CUTOFF,
 )
 from mpi_engine.sources import resolve_candidate
@@ -74,7 +75,8 @@ def export_gpu_job(req: ExportJobRequest, current_user: dict = Depends(get_curre
     if req.detector == "face_swap":
         manifest.update(model_name=FACE_SWAP_MODEL, model_revision=FACE_SWAP_REVISION)
     elif req.detector == "gend":
-        manifest.update(model_name=GEND_MODEL, model_revision=GEND_REVISION, threshold=GEND_CUTOFF)
+        manifest.update(model_name=GEND_MODEL, model_revision=GEND_REVISION, threshold=GEND_MULTIVIEW_CUTOFF,
+                        gend_policy=GEND_MULTIVIEW_POLICY)
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
         if reference is not None:
@@ -183,8 +185,9 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
                 raise HTTPException(400, "Same-scene check does not match the exported job. Use the current notebook.")
         elif not valid_score(threshold):
             raise HTTPException(400, "A valid classification threshold is required.")
-        elif model == GEND_MODEL and threshold != manifest.get("threshold"):
-            raise HTTPException(400, "GenD cutoff does not match the exported job.")
+        elif model == GEND_MODEL and (threshold != manifest.get("threshold")
+                                      or result.get("gend_policy") != manifest.get("gend_policy")):
+            raise HTTPException(400, "GenD policy or cutoff does not match the exported job.")
         expected = {candidate["candidate_id"]: candidate["sha256"] for candidate in manifest["candidates"]}
         reference_scores = {}
         if len(items) != len(expected):

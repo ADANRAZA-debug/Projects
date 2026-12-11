@@ -70,7 +70,7 @@ For a CUDA rerun on an NVIDIA Colab runtime, run the notebook's dependency and C
 
 ### Face swaps without a trusted original
 
-Choose **Face swaps without original (GenD)** in Evidence and export the job. Open the [standalone CUDA notebook](kaggle/standalone_detectors_cuda.ipynb), run the setup and source cells, then use **Optional GenD wallet export** and import the results into the same wallet job. GenD aligns one face per candidate and flags a score of 50% or higher. It flagged 22 of 24 actual swaps and falsely flagged 6 of 24 real photos in the 48-image CUDA comparison. [Per-image results](benchmarks/standalone_improved_decisions.csv) · [GPU proof](benchmarks/standalone_improved_cuda.json)
+Choose **Face swaps without original (GenD)** in Evidence and export the job. Open the [GenD CUDA notebook](kaggle/gend_multiview_cuda.ipynb), run the setup and source cells, then use **Optional wallet job** and import the results into the same wallet job. GenD aligns the largest face, scores three crops and their horizontal flips, averages their log-odds, and flags an aggregate score of 59% or higher. [Per-image results](benchmarks/gend_multiview_decisions.csv) · [GPU proof](benchmarks/gend_multiview_cuda.json)
 
 ### DeepGuard face-swap jobs
 

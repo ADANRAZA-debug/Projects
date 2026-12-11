@@ -10,6 +10,7 @@ import torch
 from PIL import Image, UnidentifiedImageError
 
 from forensic_engine import gend_face
+from forensic_engine.detector_spec import GEND_MULTIVIEW_CUTOFF, GEND_MULTIVIEW_POLICY
 
 
 def run(job, output, cache):
@@ -18,8 +19,12 @@ def run(job, output, cache):
     results = []
     with ZipFile(job) as archive:
         manifest = json.loads(archive.read("gpu_job/manifest.json"))
+        policy = manifest.get("gend_policy")
+        if policy not in (None, GEND_MULTIVIEW_POLICY):
+            raise ValueError("Export a fresh GenD job for this worker.")
+        cutoff = GEND_MULTIVIEW_CUTOFF if policy else gend_face.CUTOFF
         if (manifest.get("model_name"), manifest.get("model_revision"), manifest.get("threshold")) != (
-            gend_face.MODEL, gend_face.REVISION, gend_face.CUTOFF,
+            gend_face.MODEL, gend_face.REVISION, cutoff,
         ):
             raise ValueError("Export a GenD face-swap job from the wallet.")
         detector = gend_face.GenDFaceDetector(cache)
@@ -33,19 +38,24 @@ def run(job, output, cache):
             row = {key: item[key] for key in ("candidate_id", "sha256")}
             row.update(model_name=gend_face.MODEL, deepfake_score=None, status="unreadable")
             try:
-                crop = detector.prepare(payload)
+                crops = detector.prepare_views(payload, gend_face.MULTIVIEW_CONTEXTS if policy else (1.3,))
             except (UnidentifiedImageError, Image.DecompressionBombError, OSError, cv2.error):
                 pass
             else:
-                if crop is None:
+                if crops is None:
                     row["status"] = "no_supported_face"
                 else:
-                    score, inference_ms = detector.score(crop)
+                    if policy:
+                        score, inference_ms, views = detector.score_multiview(crops)
+                        row["view_scores"] = views
+                    else:
+                        score, inference_ms = detector.score(crops[0])
                     row.update(status="scored", deepfake_score=score, cuda_inference_ms=inference_ms)
             results.append(row)
             print(name, row["status"], row["deepfake_score"], flush=True)
     report = {"job_id": manifest["job_id"], "gpu_device": torch.cuda.get_device_name(0),
-              "model_revision": gend_face.REVISION, "threshold": gend_face.CUTOFF,
+              "model_revision": gend_face.REVISION, "threshold": cutoff,
+              **({"gend_policy": policy} if policy else {}),
               "cuda": {"version": torch.version.cuda, "weights_sha256": gend_face.WEIGHTS_SHA256}, "results": results}
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         archive.writestr("gpu_results/results.json", json.dumps(report, indent=2))

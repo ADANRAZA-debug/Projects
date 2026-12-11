@@ -1,6 +1,7 @@
 """Single-image GenD CLIP classification with a pinned, data-only checkpoint."""
 import hashlib
 import io
+import math
 from pathlib import Path
 
 import cv2
@@ -14,6 +15,13 @@ from forensic_engine.face_swap import YUNET_REVISION, YUNET_SHA256, verified_fil
 
 WEIGHTS_SHA256 = "d76f0bdfd74a29fe1b1c1b84a80ac92486993e426878e8c7a3944281fbb96833"
 LANDMARK_TEMPLATE = np.array([[.34, .46], [.66, .46], [.50, .64], [.37, .82], [.63, .82]], np.float32)
+MULTIVIEW_CONTEXTS = (1.30, 1.85, 2.15)
+
+
+def aggregate_views(scores):
+    probabilities = [min(.9999, max(.0001, score / 100)) for score in scores]
+    mean_log_odds = sum(math.log(value / (1 - value)) for value in probabilities) / len(probabilities)
+    return 100 / (1 + math.exp(-mean_log_odds))
 
 
 class GenDFaceDetector:
@@ -46,6 +54,10 @@ class GenDFaceDetector:
         self.processor = CLIPImageProcessor()
 
     def prepare(self, payload):
+        views = self.prepare_views(payload, (1.3,))
+        return None if views is None else views[0]
+
+    def prepare_views(self, payload, contexts):
         with Image.open(io.BytesIO(payload)) as image:
             rgb = np.asarray(ImageOps.exif_transpose(image).convert("RGB"))
         height, width = rgb.shape[:2]
@@ -59,24 +71,37 @@ class GenDFaceDetector:
         face = max(faces, key=lambda item: item[2] * item[3])
         landmarks = face[4:14].reshape(5, 2) / scale
         size = 256
-        template = (LANDMARK_TEMPLATE + .15) * (size / 1.3)
-        transform, _ = cv2.estimateAffinePartial2D(landmarks, template, method=cv2.LMEDS)
-        if transform is None:
-            return None
-        return cv2.warpAffine(rgb, transform, (size, size), flags=cv2.INTER_LINEAR)
+        crops = []
+        for context in contexts:
+            destination = (LANDMARK_TEMPLATE + (context - 1) / 2) * (size / context)
+            transform, _ = cv2.estimateAffinePartial2D(landmarks, destination, method=cv2.LMEDS)
+            if transform is None:
+                return None
+            crops.append(cv2.warpAffine(rgb, transform, (size, size), flags=cv2.INTER_LINEAR))
+        return crops
 
     @torch.inference_mode()
     def score(self, crop):
-        pixels = self.processor(images=crop, return_tensors="pt").pixel_values.to(self.device)
+        scores, inference_ms = self.score_views([crop])
+        return scores[0], inference_ms
+
+    def score_multiview(self, crops):
+        views = [view for crop in crops for view in (crop, np.ascontiguousarray(crop[:, ::-1]))]
+        scores, inference_ms = self.score_views(views)
+        return aggregate_views(scores), inference_ms, scores
+
+    @torch.inference_mode()
+    def score_views(self, crops):
+        pixels = self.processor(images=crops, return_tensors="pt").pixel_values.to(self.device)
         if self.device.type == "cuda":
             start = torch.cuda.Event(enable_timing=True)
             stop = torch.cuda.Event(enable_timing=True)
             start.record()
         embedding = self.encoder(pixel_values=pixels).pooler_output
-        score = self.head(torch.nn.functional.normalize(embedding)).softmax(dim=-1)[0, 1]
+        scores = self.head(torch.nn.functional.normalize(embedding)).softmax(dim=-1)[:, 1]
         inference_ms = None
         if self.device.type == "cuda":
             stop.record()
             stop.synchronize()
             inference_ms = start.elapsed_time(stop)
-        return 100 * float(score.item()), inference_ms
+        return [100 * value for value in scores.tolist()], inference_ms

@@ -164,6 +164,17 @@ GenD missed swaps P10 and F07. It falsely flagged the genuine P03, P07, P09, P10
 
 The wallet pins the GenD CLIP ViT-L/14 checkpoint by revision and SHA-256. YuNet finds the largest face, OpenCV aligns its five landmarks, and the CLIP image processor prepares the crop. The encoder and classification head run in PyTorch on CUDA. The Tesla T4 report records `cuda:0`, per-image CUDA event timings, and the CUDA 13.0 runtime. No trusted-original bytes are included in GenD jobs. A photo with no supported crop receives an uncertain result. [Model checkpoint and method](https://huggingface.co/yermandy/GenD_CLIP_L_14) · [GPU report](../benchmarks/standalone_improved_cuda.json) · [Reproduction notebook](../kaggle/standalone_detectors_cuda.ipynb)
 
+### GenD with multiple face crops
+
+The updated worker scores three aligned crops of the same candidate and their horizontal flips. It averages the six scores in log-odds space and applies a 59% cutoff. The 48 replay images were used to choose the crop sizes and cutoff. The 32-image holdout was selected using distinct source IDs and scored after those settings were fixed. All images came from the same OpenRL dataset and the swaps used InsightFace. The CUDA run used a Tesla T4, and the report records image SHA-256 digests, individual scores, and CUDA event timings. [Input selection](../benchmarks/gend_multiview_selection.json) · [CUDA evidence](../benchmarks/gend_multiview_cuda.json) · [Per-image decisions](../benchmarks/gend_multiview_decisions.csv)
+
+| Set | Correct before → after | Swaps detected before → after | False alarms before → after |
+|---|---:|---:|---:|
+| 48 replay images | 40/48 → 45/48 | 22/24 → 22/24 | 6/24 → 1/24 |
+| 32 held-out images | 30/32 → 30/32 | 15/16 → 14/16 | 1/16 → 0/16 |
+
+On the replay, P10 and F07 remain missed swaps and F06 remains a false alarm. On the holdout, H01 remained a miss, H02 became a miss, and the false alarm on H14 was corrected. The held-out results show a tradeoff between false alarms and swap recall on this dataset.
+
 ## Forensics and handoff
 
 Matched images are digest-checked before parsing EXIF after classifier results are imported. The report carries source IDs, collection timestamps, evidence SHA-256, pHash match and model results, missing or inconsistent metadata flags, GPS presence, image thumbnails and related audit links. Coordinates stay out of the report. The consent action is bound to a reviewed PDF digest and records a simulated handoff. It provides the official complaint-channel link. [NCCIA complaint portal](https://complaint.nccia.gov.pk/)

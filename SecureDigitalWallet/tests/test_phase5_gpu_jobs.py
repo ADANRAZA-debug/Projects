@@ -241,6 +241,8 @@ def test_gpu_export_import_and_security_checks():
     gend_endpoint = f"/api/gpu-jobs/import/{gend_result['job_id']}"
     assert client.post(gend_endpoint, headers=h1, files={"file": ("gend.zip", _make_results_zip(gend_result))}).status_code == 400
     gend_result["threshold"] = gend_manifest["threshold"]
+    assert client.post(gend_endpoint, headers=h1, files={"file": ("gend.zip", _make_results_zip(gend_result))}).status_code == 400
+    gend_result["gend_policy"] = gend_manifest["gend_policy"]
     assert client.post(gend_endpoint, headers=h1, files={"file": ("gend.zip", _make_results_zip(gend_result))}).status_code == 200
     final_review = client.get(f"/api/evidence/scans/{scan_id}/review", headers=h1).json()
     assert {item["label"] for item in final_review["candidates"]} == {

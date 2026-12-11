@@ -128,6 +128,36 @@ def build_standalone():
     (ROOT / "kaggle/standalone_detectors_cuda.ipynb").write_text(json.dumps(notebook, indent=1) + "\n", encoding="utf-8")
 
 
+def build_gend_multiview():
+    paths = ("forensic_engine/detector_spec.py", "forensic_engine/face_swap.py", "forensic_engine/gend_face.py",
+             "benchmarks/benchmark_face_swaps.py", "benchmarks/compare_face_swap_models.py",
+             "benchmarks/benchmark_grace.py", "benchmarks/benchmark_standalone_detectors.py",
+             "benchmarks/benchmark_gend_multiview.py", "benchmarks/gend_multiview_selection.json",
+             "scripts/run_face_swap_gpu_job.py", "scripts/run_gend_gpu_job.py")
+    cells = [
+        cell("markdown", "# GenD with multiple face crops on Colab CUDA\nTest the original and updated GenD policies "
+             "with 48 replay candidates and 32 held-out candidates. The detector receives one photo at a time."),
+        cell("code", '%pip -q install "transformers==4.57.6" "opencv-python-headless==5.1.0.95" "pillow==13.0.0" "timm==1.0.32"'),
+        cell("code", "from pathlib import Path\nimport subprocess, sys\nfrom google.colab import files\n"
+             "for folder in ('forensic_engine', 'benchmarks', 'scripts'):\n"
+             "    Path(folder).mkdir(exist_ok=True)\n    Path(folder, '__init__.py').touch()"),
+    ]
+    cells.extend(cell("code", f"%%writefile {name}\n" + (ROOT / name).read_text(encoding="utf-8")) for name in paths)
+    cells.extend([
+        cell("code", "subprocess.run([sys.executable, '-u', '-m', 'benchmarks.benchmark_gend_multiview'], check=True)\n"
+             "files.download('gend_multiview_cuda.json')"),
+        cell("markdown", "## Optional wallet job\nUpload an authorized GenD export as `gpu_job.zip`. "
+             "Run the next cell and import the results against its wallet job ID."),
+        cell("code", "if Path('gpu_job.zip').is_file():\n"
+             "    subprocess.run([sys.executable, '-u', '-m', 'scripts.run_gend_gpu_job', 'gpu_job.zip'], check=True)\n"
+             "    files.download('gend_gpu_results.zip')"),
+    ])
+    notebook = {"cells": cells, "metadata": {"accelerator": "GPU", "colab": {"gpuType": "T4"},
+                "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}},
+                "nbformat": 4, "nbformat_minor": 4}
+    (ROOT / "kaggle/gend_multiview_cuda.ipynb").write_text(json.dumps(notebook, indent=1) + "\n", encoding="utf-8")
+
+
 def main():
     cells = [
         cell("markdown", "# SecureDigitalWallet face-swap CUDA comparison\n"
@@ -161,6 +191,8 @@ def main():
         build_reference()
     if (ROOT / "benchmarks/standalone_improvement_selection.json").is_file():
         build_standalone()
+    if (ROOT / "benchmarks/gend_multiview_selection.json").is_file():
+        build_gend_multiview()
 
 
 if __name__ == "__main__":

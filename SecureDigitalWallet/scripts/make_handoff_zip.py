@@ -38,6 +38,8 @@ PATTERNS = (
     "benchmarks/benchmark_standalone_detectors.py", "benchmarks/standalone_improvement_selection.json",
     "benchmarks/standalone_improved_cuda.json", "benchmarks/standalone_improved_decisions.csv",
     "scripts/run_gend_gpu_job.py", "kaggle/standalone_detectors_cuda.ipynb",
+    "benchmarks/benchmark_gend_multiview.py", "benchmarks/gend_multiview_selection.json",
+    "benchmarks/gend_multiview_cuda.json", "benchmarks/gend_multiview_decisions.csv", "kaggle/gend_multiview_cuda.ipynb",
     "scripts/run_reference_gpu_job.py",
     "artifacts/demo/evidence-final.pdf", "artifacts/demo/simulated-handoff.json",
     "artifacts/demo/gpu_results_*.zip", "artifacts/demo/colab-cuda.jpg",
