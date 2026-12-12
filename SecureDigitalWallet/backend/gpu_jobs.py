@@ -21,7 +21,9 @@ from backend.integrity import check_original
 from backend.storage import read_original
 from forensic_engine.detector_spec import (
     FACE_SWAP_MODEL, FACE_SWAP_REVISION, GEND_MODEL, GEND_MULTIVIEW_CONTEXTS, GEND_MULTIVIEW_CUTOFF,
-    GEND_MULTIVIEW_POLICIES, GEND_RECOVERY_POLICY, GEND_REVISION, aggregate_gend_views,
+    GEND_GRACE_VIDEO_CUTOFF, GEND_GRACE_VIDEO_POLICY, GEND_MULTIVIEW_POLICIES,
+    GEND_RECOVERY_POLICY, GEND_REVISION, GRACE_REVISION, GRACE_WEIGHTS_SHA256,
+    aggregate_gend_views, combine_video_scores,
     LEGACY_MODEL, LEGACY_REVISION, REFERENCE_MODEL, REFERENCE_REVISION,
     REFERENCE_SCENE_CHECK, REFERENCE_SCENE_CUTOFF,
 )
@@ -36,7 +38,7 @@ MAX_RESULTS_BYTES = 2 * 1024 * 1024
 
 class ExportJobRequest(BaseModel):
     scan_id: str
-    detector: Literal["general", "face_swap", "gend", "reference"] = "general"
+    detector: Literal["general", "face_swap", "gend", "gend_grace", "reference"] = "general"
     include_original: StrictBool = False
     authorize_processing: StrictBool = False
 
@@ -85,6 +87,9 @@ def export_gpu_job(req: ExportJobRequest, current_user: dict = Depends(get_curre
     elif req.detector == "gend":
         manifest.update(model_name=GEND_MODEL, model_revision=GEND_REVISION, threshold=GEND_MULTIVIEW_CUTOFF,
                         gend_policy=GEND_RECOVERY_POLICY)
+    elif req.detector == "gend_grace":
+        manifest.update(model_name=GEND_MODEL, model_revision=GEND_REVISION, threshold=GEND_GRACE_VIDEO_CUTOFF,
+                        gend_policy=GEND_GRACE_VIDEO_POLICY, grace_revision=GRACE_REVISION)
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
         if reference is not None:
@@ -185,6 +190,10 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
         if revision is not None and result.get("model_revision") != revision:
             raise HTTPException(400, "Results used a different classifier revision than the job.")
         reference_results = model == REFERENCE_MODEL
+        combined = model == GEND_MODEL and manifest.get("gend_policy") == GEND_GRACE_VIDEO_POLICY
+        if combined and (result.get("grace_revision") != manifest.get("grace_revision")
+                         or result.get("grace_weights_sha256") != GRACE_WEIGHTS_SHA256):
+            raise HTTPException(400, "Results used a different GRACE checkpoint than the job.")
         if reference_results:
             if (result.get("reference_sha256") != manifest["reference_sha256"]
                     or result.get("cosine_threshold") != manifest["cosine_threshold"]):
@@ -227,12 +236,27 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
             if model == GEND_MODEL and (item.get("status") not in ("scored", "no_supported_face", "unreadable")
                                         or (score is not None) != (item["status"] == "scored")):
                 raise HTTPException(400, "Invalid GenD result status.")
-            if model == GEND_MODEL and manifest.get("gend_policy") == GEND_RECOVERY_POLICY:
+            if model == GEND_MODEL and (manifest.get("gend_policy") == GEND_RECOVERY_POLICY or combined):
                 recovered = item.get("landmark_recovery")
                 if type(recovered) is not bool or (recovered and score is None):
                     raise HTTPException(400, "Invalid GenD face alignment status.")
                 if recovered:
                     recovered_candidates.append(candidate_id)
+            if combined:
+                clip, grace = item.get("gend_score"), item.get("grace_logit")
+                views = item.get("view_scores")
+                if (clip is not None and (not valid_score(clip) or not isinstance(views, list)
+                        or len(views) != 2*len(GEND_MULTIVIEW_CONTEXTS) or not all(valid_score(v) for v in views)
+                        or not math.isclose(clip, aggregate_gend_views(views), rel_tol=0, abs_tol=1e-6))):
+                    raise HTTPException(400, "Invalid GenD component score.")
+                if (grace is not None and not (type(grace) in (int, float) and -1e6 <= grace <= 1e6)
+                        or clip is None and (views is not None or recovered)):
+                    raise HTTPException(400, "Invalid video detector component result.")
+                expected_score = combine_video_scores(clip, grace)
+                if ((score is None) != (expected_score is None) or
+                        score is not None and (not valid_score(score) or
+                                               not math.isclose(score, expected_score, rel_tol=0, abs_tol=1e-6))):
+                    raise HTTPException(400, "Video review score disagrees with its component scores.")
             if model in (FACE_SWAP_MODEL, GEND_MODEL) and score is None and item.get("status") == "no_supported_face":
                 label = "Uncertain / No supported face detected"
             if score is not None:
@@ -256,9 +280,11 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
             conn.execute(
                 """UPDATE scan_matches SET deepfake_score = ?, deepfake_label = ?, deepfake_model = ?
                    WHERE id = ? AND scan_id = ?""",
-                (score, label, model, candidate_id, job["scan_id"]),
+                (score, label, model + " + GRACE" if combined else model, candidate_id, job["scan_id"]),
             )
         telemetry = {key: result[key] for key in ("benchmark", "cuda", "threshold", "model_revision") if key in result}
+        if combined:
+            telemetry.update(grace_revision=GRACE_REVISION, grace_weights_sha256=GRACE_WEIGHTS_SHA256)
         if recovered_candidates:
             telemetry["recovered_candidates"] = recovered_candidates
         if reference_results:

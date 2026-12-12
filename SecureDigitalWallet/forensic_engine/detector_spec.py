@@ -14,6 +14,13 @@ GEND_RECOVERY_POLICY = "multiview-recovery-v2"
 GEND_MULTIVIEW_POLICIES = (GEND_MULTIVIEW_POLICY, GEND_RECOVERY_POLICY)
 GEND_MULTIVIEW_CUTOFF = 59.0
 GEND_MULTIVIEW_CONTEXTS = (1.30, 1.85, 2.15)
+GEND_GRACE_VIDEO_POLICY = "gend-grace-video-v1"
+GEND_GRACE_VIDEO_CUTOFF = 50.0
+GEND_GRACE_VIDEO_WEIGHTS = (0.8094694627902099, 0.29142849468047444, -0.09259757721237581)
+GEND_GRACE_VIDEO_BOUNDARY = 0.587386718210009
+GRACE_REVISION = "54d2f8c149915e9da6d800adb6ec961e290254f0"
+GRACE_WEIGHTS_SHA256 = "f5b842d058de713f6ed97b21e9e98ce12751b0c3c5808a01dd31b01f7c5b5075"
+GRACE_CUTOFF = 68.83637020364404
 REFERENCE_MODEL = "OpenCV SFace"
 REFERENCE_REVISION = "ba91a3b91d00d76e86540d4013f944bd6b514e39"
 REFERENCE_CUTOFF = 0.50
@@ -25,3 +32,22 @@ def aggregate_gend_views(scores):
     probabilities = [min(.9999, max(.0001, score / 100)) for score in scores]
     mean_log_odds = sum(math.log(value / (1 - value)) for value in probabilities) / len(probabilities)
     return 100 / (1 + math.exp(-mean_log_odds))
+
+
+def combine_video_scores(gend_score, grace_logit):
+    """Map the fixed decision boundary to 50 and retain each model's fallback cutoff."""
+    def logit(score):
+        p = min(.9999, max(.0001, score / 100))
+        return math.log(p/(1-p))
+
+    if gend_score is None and grace_logit is None:
+        return None
+    if gend_score is None:
+        value = grace_logit - logit(GRACE_CUTOFF)
+    elif grace_logit is None:
+        value = logit(gend_score) - logit(GEND_MULTIVIEW_CUTOFF)
+    else:
+        a, b, bias = GEND_GRACE_VIDEO_WEIGHTS
+        value = a*logit(gend_score) + b*grace_logit + bias - GEND_GRACE_VIDEO_BOUNDARY
+    exp = math.exp(-abs(value))
+    return 100*(1 if value >= 0 else exp)/(1+exp)

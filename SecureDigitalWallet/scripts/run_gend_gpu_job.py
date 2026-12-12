@@ -10,7 +10,10 @@ import torch
 from PIL import Image, UnidentifiedImageError
 
 from forensic_engine import gend_face
-from forensic_engine.detector_spec import GEND_MULTIVIEW_CUTOFF, GEND_MULTIVIEW_POLICIES, GEND_RECOVERY_POLICY
+from forensic_engine.detector_spec import (
+    GEND_GRACE_VIDEO_CUTOFF, GEND_GRACE_VIDEO_POLICY, GEND_MULTIVIEW_CUTOFF,
+    GEND_MULTIVIEW_POLICIES, GEND_RECOVERY_POLICY, GRACE_REVISION, GRACE_WEIGHTS_SHA256, combine_video_scores,
+)
 
 
 def run(job, output, cache):
@@ -20,14 +23,22 @@ def run(job, output, cache):
     with ZipFile(job) as archive:
         manifest = json.loads(archive.read("gpu_job/manifest.json"))
         policy = manifest.get("gend_policy")
-        if policy is not None and policy not in GEND_MULTIVIEW_POLICIES:
+        combined = policy == GEND_GRACE_VIDEO_POLICY
+        if policy is not None and policy not in GEND_MULTIVIEW_POLICIES and not combined:
             raise ValueError("Export a fresh GenD job for this worker.")
         cutoff = GEND_MULTIVIEW_CUTOFF if policy else gend_face.CUTOFF
+        if combined:
+            cutoff = GEND_GRACE_VIDEO_CUTOFF
+            if manifest.get("grace_revision") != GRACE_REVISION:
+                raise ValueError("Export a fresh GenD + GRACE job for this worker.")
+            from forensic_engine.grace_review import GraceReview
+            grace = GraceReview(cache / "grace")
         if (manifest.get("model_name"), manifest.get("model_revision"), manifest.get("threshold")) != (
             gend_face.MODEL, gend_face.REVISION, cutoff,
         ):
             raise ValueError("Export a GenD face-swap job from the wallet.")
         detector = gend_face.GenDFaceDetector(cache)
+        recovery = policy == GEND_RECOVERY_POLICY or combined
         for item in manifest["candidates"]:
             name = PurePosixPath(item["filename"])
             if name.name != str(name) or str(name) in {".", ".."} or "\\" in str(name):
@@ -38,11 +49,11 @@ def run(job, output, cache):
             row = {key: item[key] for key in ("candidate_id", "sha256")}
             row.update(model_name=gend_face.MODEL, deepfake_score=None, status="unreadable")
             contexts = gend_face.MULTIVIEW_CONTEXTS if policy else (1.3,)
-            if policy == GEND_RECOVERY_POLICY:
+            if recovery:
                 row["landmark_recovery"] = False
             try:
                 crops = detector.prepare_views(payload, contexts)
-                if crops is None and policy == GEND_RECOVERY_POLICY:
+                if crops is None and recovery:
                     crops = detector.recover_views(payload, contexts)
                     row["landmark_recovery"] = crops is not None
             except (UnidentifiedImageError, Image.DecompressionBombError, OSError, cv2.error):
@@ -57,12 +68,23 @@ def run(job, output, cache):
                     else:
                         score, inference_ms = detector.score(crops[0])
                     row.update(status="scored", deepfake_score=score, cuda_inference_ms=inference_ms)
+            if combined:
+                row["gend_score"] = row["deepfake_score"]
+                try:
+                    row["grace_logit"] = grace.logit(payload)
+                except (UnidentifiedImageError, Image.DecompressionBombError, OSError, cv2.error):
+                    row["grace_logit"] = None
+                row["deepfake_score"] = combine_video_scores(row["gend_score"], row["grace_logit"])
+                if row["deepfake_score"] is not None:
+                    row["status"] = "scored"
             results.append(row)
             print(name, row["status"], row["deepfake_score"], flush=True)
     report = {"job_id": manifest["job_id"], "gpu_device": torch.cuda.get_device_name(0),
               "model_revision": gend_face.REVISION, "threshold": cutoff,
               **({"gend_policy": policy} if policy else {}),
               "cuda": {"version": torch.version.cuda, "weights_sha256": gend_face.WEIGHTS_SHA256}, "results": results}
+    if combined:
+        report.update(grace_revision=GRACE_REVISION, grace_weights_sha256=GRACE_WEIGHTS_SHA256)
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         archive.writestr("gpu_results/results.json", json.dumps(report, indent=2))
 

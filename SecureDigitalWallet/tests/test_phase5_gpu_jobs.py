@@ -286,6 +286,29 @@ def test_gpu_export_import_and_security_checks():
     }
     recovered, = [item for item in final_review["candidates"] if item["recovered_alignment"]]
     assert recovered["review_recommended"]
+    from forensic_engine.detector_spec import GRACE_WEIGHTS_SHA256, combine_video_scores
+
+    video_export = client.post("/api/gpu-jobs/export", headers=h1,
+                               json={"scan_id": scan_id, "detector": "gend_grace"})
+    assert video_export.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(video_export.content)) as archive:
+        assert "gpu_job/reference/original" not in archive.namelist()
+        video_manifest = json.loads(archive.read("gpu_job/manifest.json"))
+    video_rows = gend_result["results"]
+    video_rows[0].update(gend_score=73.5, grace_logit=1.8, deepfake_score=0.0)
+    video_rows[1].update(gend_score=None, grace_logit=None)
+    video_results = {**gend_result, **{key: video_manifest[key] for key in
+                     ("job_id", "threshold", "gend_policy", "grace_revision")},
+                     "grace_weights_sha256": GRACE_WEIGHTS_SHA256}
+    video_endpoint = f"/api/gpu-jobs/import/{video_manifest['job_id']}"
+
+    def import_video():
+        return client.post(video_endpoint, headers=h1,
+                           files={"file": ("video.zip", _make_results_zip(video_results))})
+
+    assert import_video().status_code == 400
+    video_rows[0]["deepfake_score"] = combine_video_scores(73.5, 1.8)
+    assert import_video().status_code == 200
     assert {item["reference"]["label"] for item in final_review["candidates"]} == {
         "Same scene unverified · face comparison skipped", "Faces consistent",
     }
