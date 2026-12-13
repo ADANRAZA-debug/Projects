@@ -23,7 +23,8 @@ from forensic_engine.detector_spec import (
     FACE_SWAP_MODEL, FACE_SWAP_REVISION, GEND_MODEL, GEND_MULTIVIEW_CONTEXTS, GEND_MULTIVIEW_CUTOFF,
     GEND_GRACE_VIDEO_CUTOFF, GEND_GRACE_VIDEO_POLICY, GEND_MULTIVIEW_POLICIES,
     GEND_RECOVERY_POLICY, GEND_REVISION, GRACE_REVISION, GRACE_WEIGHTS_SHA256,
-    aggregate_gend_views, combine_video_scores,
+    DINO_REVISION, DINO_WEIGHTS_SHA256, STILL_PHOTO_POLICY,
+    aggregate_gend_views, combine_still_photo_scores, combine_video_scores,
     LEGACY_MODEL, LEGACY_REVISION, REFERENCE_MODEL, REFERENCE_REVISION,
     REFERENCE_SCENE_CHECK, REFERENCE_SCENE_CUTOFF,
 )
@@ -38,7 +39,7 @@ MAX_RESULTS_BYTES = 2 * 1024 * 1024
 
 class ExportJobRequest(BaseModel):
     scan_id: str
-    detector: Literal["general", "face_swap", "gend", "gend_grace", "reference"] = "general"
+    detector: Literal["general", "face_swap", "gend", "gend_grace", "still_photo", "reference"] = "general"
     include_original: StrictBool = False
     authorize_processing: StrictBool = False
 
@@ -87,9 +88,11 @@ def export_gpu_job(req: ExportJobRequest, current_user: dict = Depends(get_curre
     elif req.detector == "gend":
         manifest.update(model_name=GEND_MODEL, model_revision=GEND_REVISION, threshold=GEND_MULTIVIEW_CUTOFF,
                         gend_policy=GEND_RECOVERY_POLICY)
-    elif req.detector == "gend_grace":
+    elif req.detector in ("gend_grace", "still_photo"):
         manifest.update(model_name=GEND_MODEL, model_revision=GEND_REVISION, threshold=GEND_GRACE_VIDEO_CUTOFF,
                         gend_policy=GEND_GRACE_VIDEO_POLICY, grace_revision=GRACE_REVISION)
+        if req.detector == "still_photo":
+            manifest.update(gend_policy=STILL_PHOTO_POLICY, dino_revision=DINO_REVISION)
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
         if reference is not None:
@@ -190,10 +193,14 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
         if revision is not None and result.get("model_revision") != revision:
             raise HTTPException(400, "Results used a different classifier revision than the job.")
         reference_results = model == REFERENCE_MODEL
-        combined = model == GEND_MODEL and manifest.get("gend_policy") == GEND_GRACE_VIDEO_POLICY
+        still_photo = model == GEND_MODEL and manifest.get("gend_policy") == STILL_PHOTO_POLICY
+        combined = model == GEND_MODEL and (manifest.get("gend_policy") == GEND_GRACE_VIDEO_POLICY or still_photo)
         if combined and (result.get("grace_revision") != manifest.get("grace_revision")
                          or result.get("grace_weights_sha256") != GRACE_WEIGHTS_SHA256):
             raise HTTPException(400, "Results used a different GRACE checkpoint than the job.")
+        if still_photo and (result.get("dino_revision") != manifest.get("dino_revision")
+                             or result.get("dino_weights_sha256") != DINO_WEIGHTS_SHA256):
+            raise HTTPException(400, "Results used a different DINOv3 checkpoint than the job.")
         if reference_results:
             if (result.get("reference_sha256") != manifest["reference_sha256"]
                     or result.get("cosine_threshold") != manifest["cosine_threshold"]):
@@ -253,10 +260,21 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
                         or clip is None and (views is not None or recovered)):
                     raise HTTPException(400, "Invalid video detector component result.")
                 expected_score = combine_video_scores(clip, grace)
+                if still_photo:
+                    dino, dino_views = item.get("dino_score"), item.get("dino_view_scores")
+                    if clip is None:
+                        if dino is not None or dino_views is not None:
+                            raise HTTPException(400, "DINOv3 requires the same aligned face as GenD.")
+                    elif (not valid_score(dino) or not isinstance(dino_views, list)
+                          or len(dino_views) != 2 * len(GEND_MULTIVIEW_CONTEXTS)
+                          or not all(valid_score(view) for view in dino_views)
+                          or not math.isclose(dino, aggregate_gend_views(dino_views), rel_tol=0, abs_tol=1e-6)):
+                        raise HTTPException(400, "Invalid DINOv3 component score.")
+                    expected_score = combine_still_photo_scores(expected_score, dino)
                 if ((score is None) != (expected_score is None) or
                         score is not None and (not valid_score(score) or
                                                not math.isclose(score, expected_score, rel_tol=0, abs_tol=1e-6))):
-                    raise HTTPException(400, "Video review score disagrees with its component scores.")
+                    raise HTTPException(400, "Combined review score disagrees with its component scores.")
             if model in (FACE_SWAP_MODEL, GEND_MODEL) and score is None and item.get("status") == "no_supported_face":
                 label = "Uncertain / No supported face detected"
             if score is not None:
@@ -280,11 +298,14 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
             conn.execute(
                 """UPDATE scan_matches SET deepfake_score = ?, deepfake_label = ?, deepfake_model = ?
                    WHERE id = ? AND scan_id = ?""",
-                (score, label, model + " + GRACE" if combined else model, candidate_id, job["scan_id"]),
+                (score, label, model + " + GRACE + DINOv3" if still_photo else model + " + GRACE" if combined else model,
+                 candidate_id, job["scan_id"]),
             )
         telemetry = {key: result[key] for key in ("benchmark", "cuda", "threshold", "model_revision") if key in result}
         if combined:
             telemetry.update(grace_revision=GRACE_REVISION, grace_weights_sha256=GRACE_WEIGHTS_SHA256)
+        if still_photo:
+            telemetry.update(dino_revision=DINO_REVISION, dino_weights_sha256=DINO_WEIGHTS_SHA256)
         if recovered_candidates:
             telemetry["recovered_candidates"] = recovered_candidates
         if reference_results:

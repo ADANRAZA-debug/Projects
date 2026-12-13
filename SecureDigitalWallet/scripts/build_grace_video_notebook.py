@@ -1,4 +1,4 @@
-"""Build the reference-free video-frame worker notebook from shipping files."""
+"""Build the reference-free video and still-photo worker notebook from shipping files."""
 import base64
 import io
 import json
@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     payload = io.BytesIO()
     names = ("scripts/run_gend_gpu_job.py", "forensic_engine/gend_face.py", "forensic_engine/face_swap.py",
-             "forensic_engine/grace_review.py", "forensic_engine/detector_spec.py")
+             "forensic_engine/grace_review.py", "forensic_engine/detector_spec.py", "forensic_engine/gend_dino.py")
     with ZipFile(payload, "w", ZIP_DEFLATED) as archive:
         for name in names:
             archive.writestr(name, (ROOT / name).read_bytes())
@@ -35,7 +35,7 @@ subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'transformers==4.5
                 'onnxruntime-gpu[cuda,cudnn]==1.30.0'], check=True)
 uploaded = files.upload()
 if len(uploaded) != 1:
-    raise ValueError('Choose one GenD + GRACE wallet export.')
+    raise ValueError('Choose one video or still-photo wallet export.')
 job = work / 'job.zip'
 job.write_bytes(next(iter(uploaded.values())))
 output = work / 'video-review-results.zip'
@@ -44,8 +44,8 @@ subprocess.run([sys.executable, '-u', '-m', 'scripts.run_gend_gpu_job', str(job)
 files.download(str(output))
 """
     heading = {"cell_type":"markdown","metadata":{},"source":[
-        "# SecureDigitalWallet · portrait-video frame review\n",
-        "Export a GenD + GRACE job from the wallet. Use only images you may process in Colab. "
+        "# SecureDigitalWallet · reference-free photo and video frame review\n",
+        "Export a portrait-video or still-photo review job. Use only images you may process in Colab. "
         "Run all on a T4, choose one job ZIP, and import the downloaded result into the wallet."
     ]}
     cell = {"cell_type":"code","metadata":{},"execution_count":None,"outputs":[],"source":source.splitlines(keepends=True)}

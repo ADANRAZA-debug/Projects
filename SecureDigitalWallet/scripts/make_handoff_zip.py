@@ -39,6 +39,8 @@ PATTERNS = (
     "kaggle/grace_cuda_comparison.ipynb",
     "benchmarks/benchmark_grace_fusion.py", "benchmarks/grace_video_validation.zip",
     "kaggle/grace_video_wallet.ipynb", "scripts/build_grace_video_notebook.py",
+    "benchmarks/still_photo_validation.md", "benchmarks/still_photo_reproduction.zip",
+    "kaggle/swappir_still_photo_t4.ipynb",
     "benchmarks/benchmark_reference_swaps.py", "benchmarks/rtfs_reference_holdout.json",
     "benchmarks/reference_face_swap_cpu.json", "benchmarks/reference_face_swap_holdout_cpu.json",
     "benchmarks/grace_rtfs_holdout_cpu.json",

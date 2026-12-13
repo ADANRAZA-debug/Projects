@@ -286,7 +286,9 @@ def test_gpu_export_import_and_security_checks():
     }
     recovered, = [item for item in final_review["candidates"] if item["recovered_alignment"]]
     assert recovered["review_recommended"]
-    from forensic_engine.detector_spec import GRACE_WEIGHTS_SHA256, combine_video_scores
+    from forensic_engine.detector_spec import (
+        DINO_WEIGHTS_SHA256, GRACE_WEIGHTS_SHA256, combine_still_photo_scores, combine_video_scores,
+    )
 
     video_export = client.post("/api/gpu-jobs/export", headers=h1,
                                json={"scan_id": scan_id, "detector": "gend_grace"})
@@ -309,6 +311,28 @@ def test_gpu_export_import_and_security_checks():
     assert import_video().status_code == 400
     video_rows[0]["deepfake_score"] = combine_video_scores(73.5, 1.8)
     assert import_video().status_code == 200
+
+    photo_export = client.post("/api/gpu-jobs/export", headers=h1,
+                               json={"scan_id": scan_id, "detector": "still_photo"})
+    assert photo_export.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(photo_export.content)) as archive:
+        assert "gpu_job/reference/original" not in archive.namelist()
+        photo_manifest = json.loads(archive.read("gpu_job/manifest.json"))
+    photo_results = {**video_results, **{key: photo_manifest[key] for key in
+                                        ("job_id", "threshold", "gend_policy", "dino_revision")},
+                     "dino_weights_sha256": DINO_WEIGHTS_SHA256}
+    photo_endpoint = f"/api/gpu-jobs/import/{photo_manifest['job_id']}"
+
+    def import_photo():
+        return client.post(photo_endpoint, headers=h1,
+                           files={"file": ("photo.zip", _make_results_zip(photo_results))})
+
+    photo_score = combine_still_photo_scores(video_rows[0]["deepfake_score"], 85.0)
+    video_rows[0].update(dino_score=85.0, dino_view_scores=[84.0] * 6, deepfake_score=photo_score)
+    video_rows[1]["dino_score"] = None
+    assert import_photo().status_code == 400
+    video_rows[0]["dino_view_scores"] = [85.0] * 6
+    assert import_photo().status_code == 200
     assert {item["reference"]["label"] for item in final_review["candidates"]} == {
         "Same scene unverified · face comparison skipped", "Faces consistent",
     }

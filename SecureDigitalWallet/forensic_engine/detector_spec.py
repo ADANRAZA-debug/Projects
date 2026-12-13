@@ -18,6 +18,12 @@ GEND_GRACE_VIDEO_POLICY = "gend-grace-video-v1"
 GEND_GRACE_VIDEO_CUTOFF = 50.0
 GEND_GRACE_VIDEO_WEIGHTS = (0.8094694627902099, 0.29142849468047444, -0.09259757721237581)
 GEND_GRACE_VIDEO_BOUNDARY = 0.587386718210009
+STILL_PHOTO_POLICY = "gend-grace-dino-still-v1"
+DINO_MODEL = "yermandy/GenD_DINOv3_L"
+DINO_REVISION = "7c6ce541b303c0a10d9a509fffc0eb772bfad9cb"
+DINO_WEIGHTS_SHA256 = "76d45aa5528a9f82520b8c251578248ea4569e32ea2bf5b4e7cd850bbe51f1aa"
+STILL_PHOTO_DINO_WEIGHT = 0.25
+STILL_PHOTO_LOG_ODDS_CUTOFF = 0.13342460924089128
 GRACE_REVISION = "54d2f8c149915e9da6d800adb6ec961e290254f0"
 GRACE_WEIGHTS_SHA256 = "f5b842d058de713f6ed97b21e9e98ce12751b0c3c5808a01dd31b01f7c5b5075"
 GRACE_CUTOFF = 68.83637020364404
@@ -34,20 +40,38 @@ def aggregate_gend_views(scores):
     return 100 / (1 + math.exp(-mean_log_odds))
 
 
+def log_odds(score):
+    p = min(.9999, max(.0001, score / 100))
+    return math.log(p / (1 - p))
+
+
+def score_from_log_odds(value):
+    exp = math.exp(-abs(value))
+    return 100 * (1 if value >= 0 else exp) / (1 + exp)
+
+
 def combine_video_scores(gend_score, grace_logit):
     """Map the fixed decision boundary to 50 and retain each model's fallback cutoff."""
-    def logit(score):
-        p = min(.9999, max(.0001, score / 100))
-        return math.log(p/(1-p))
-
     if gend_score is None and grace_logit is None:
         return None
     if gend_score is None:
-        value = grace_logit - logit(GRACE_CUTOFF)
+        value = grace_logit - log_odds(GRACE_CUTOFF)
     elif grace_logit is None:
-        value = logit(gend_score) - logit(GEND_MULTIVIEW_CUTOFF)
+        value = log_odds(gend_score) - log_odds(GEND_MULTIVIEW_CUTOFF)
     else:
         a, b, bias = GEND_GRACE_VIDEO_WEIGHTS
-        value = a*logit(gend_score) + b*grace_logit + bias - GEND_GRACE_VIDEO_BOUNDARY
-    exp = math.exp(-abs(value))
-    return 100*(1 if value >= 0 else exp)/(1+exp)
+        value = a * log_odds(gend_score) + b * grace_logit + bias - GEND_GRACE_VIDEO_BOUNDARY
+    return score_from_log_odds(value)
+
+
+def combine_still_photo_scores(video_score, dino_score):
+    if video_score is None and dino_score is None:
+        return None
+    if dino_score is None:
+        value = log_odds(video_score)
+    elif video_score is None:
+        value = log_odds(dino_score)
+    else:
+        weight = STILL_PHOTO_DINO_WEIGHT
+        value = weight * log_odds(dino_score) + (1 - weight) * log_odds(video_score)
+    return score_from_log_odds(value - STILL_PHOTO_LOG_ODDS_CUTOFF)
