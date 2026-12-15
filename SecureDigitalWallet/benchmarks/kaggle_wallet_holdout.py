@@ -154,7 +154,7 @@ def run(directory, output, *, preflight=False, detector="gend"):
                 components = classifier_components.get(match["id"], {})
                 rows.append({**item, "score": score, "outcome": outcome, **components})
     counts = Counter(row["outcome"] for row in rows)
-    results = {"dataset": DATASET, "revision": REVISION, "detector": detector, "references_supplied": False,
+    results = {"dataset": manifest["dataset"], "revision": manifest["revision"], "detector": detector, "references_supplied": False,
                "threshold": threshold, "images": len(rows), "job_id": job["job_id"], "kaggle_gpu": device,
                "accuracy_percent": round(100 * (counts["TP"] + counts["TN"]) / len(rows), 2),
                "outcomes": {outcome: counts[outcome] for outcome in ("TP", "TN", "FP", "FN", "unscored")},

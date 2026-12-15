@@ -37,6 +37,8 @@ Include the curated ZIP from the allowlist in [make_handoff_zip.py](../scripts/m
 
 ## Changelog
 
+- Tested the unchanged 59% face-swap detector on twelve new Swappir CelebA-HQ candidates in one Kaggle Tesla T4 batch. The wallet imported all twelve scores. Six genuine controls and six SimSwap images were correctly classified, with zero misses and zero false alarms. The cohort used a different dataset and generator from the earlier Kaggle batches. [External holdout](../artifacts/gpu-automation/kaggle-simswap-results.json)
+
 - Verified the medium-crop DeepGuard review on five Kaggle T4 batches without reference originals. On the 48 replay images, it recovered H01 and improved from 47/48 to 48/48. The fresh twelve stayed at 12/12. All 60 candidates scored with zero false alarms under either policy. [Before-and-after evidence](../artifacts/gpu-automation/kaggle-context-comparison.json)
 
 - Verified the DeepGuard-assisted face-swap review on four Kaggle T4 batches without reference originals. It recovered G03 and G04 on the previous 36 images, increasing accuracy from 34/36 to 36/36. The fresh twelve stayed at 11/12 with one missed swap. All 48 candidates scored, and neither set gained a false alarm. [Before-and-after evidence](../artifacts/gpu-automation/kaggle-deepguard-comparison.json)
