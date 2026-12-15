@@ -19,6 +19,7 @@ DEPENDENCIES["still_photo"] = DEPENDENCIES["gend_grace"]
 DEPENDENCIES["gend_rescue"] = DEPENDENCIES["gend"]
 DEPENDENCIES["gend_review"] = DEPENDENCIES["gend_grace"]
 DEPENDENCIES["gend_deepguard"] = DEPENDENCIES["gend_grace"] + ("timm==1.0.32", "numba")
+DEPENDENCIES["gend_context"] = DEPENDENCIES["gend_deepguard"]
 
 
 def prepare(detector):

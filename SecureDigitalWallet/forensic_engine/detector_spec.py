@@ -15,6 +15,7 @@ GEND_RECOVERY_POLICY = "multiview-recovery-v2"
 GEND_DINO_RESCUE_POLICY = "gend-dino-corroboration-v1"
 GEND_REVIEW_POLICY = "gend-grace-dino-corroboration-v2"
 GEND_DEEPGUARD_POLICY = "gend-grace-dino-deepguard-corroboration-v3"
+GEND_DEEPGUARD_CONTEXT_POLICY = "gend-grace-dino-deepguard-context-v4"
 GEND_MULTIVIEW_POLICIES = (GEND_MULTIVIEW_POLICY, GEND_RECOVERY_POLICY)
 GEND_MULTIVIEW_CUTOFF = 59.0
 GEND_MULTIVIEW_CONTEXTS = (1.30, 1.85, 2.15)
@@ -68,14 +69,16 @@ def reviewed_gend_score(gend_score, gend_views, dino_views, grace_logit):
     return score
 
 
-def deepguard_corroborated_score(gend_score, gend_views, dino_views, grace_logit, deepguard_views):
+def deepguard_corroborated_score(gend_score, gend_views, dino_views, grace_logit, deepguard_views, *, context_review=False):
     """Promote only strong localized DeepGuard evidence supported by two other detectors."""
     score = reviewed_gend_score(gend_score, gend_views, dino_views, grace_logit)
     if score is None or score >= GEND_MULTIVIEW_CUTOFF or not deepguard_views or grace_logit is None:
         return score
     full, crop = deepguard_views
     grace = score_from_log_odds(grace_logit)
-    if crop >= 99 and full >= 5 and grace >= 60 and min(gend_views[:2]) >= 35:
+    tight_support = grace >= 60 and min(gend_views[:2]) >= 35
+    medium_support = context_review and grace >= 90 and min(gend_views[2:4]) >= 35
+    if crop >= 99 and full >= 5 and (tight_support or medium_support):
         return min(crop, grace)
     return score
 

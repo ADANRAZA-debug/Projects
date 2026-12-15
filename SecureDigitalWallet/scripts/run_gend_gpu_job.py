@@ -16,6 +16,7 @@ from forensic_engine.detector_spec import (
     DINO_REVISION, DINO_WEIGHTS_SHA256, STILL_PHOTO_POLICY, combine_still_photo_scores,
     GEND_DINO_RESCUE_POLICY, GEND_REVIEW_POLICY, corroborated_gend_score, reviewed_gend_score,
     GEND_DEEPGUARD_POLICY, FACE_SWAP_REVISION, FACE_SWAP_WEIGHTS_SHA256, deepguard_corroborated_score,
+    GEND_DEEPGUARD_CONTEXT_POLICY,
 )
 
 
@@ -28,7 +29,8 @@ def run(job, output, cache):
         policy = manifest.get("gend_policy")
         still_photo = policy == STILL_PHOTO_POLICY
         rescue = policy == GEND_DINO_RESCUE_POLICY
-        deepguard_review = policy == GEND_DEEPGUARD_POLICY
+        context_review = policy == GEND_DEEPGUARD_CONTEXT_POLICY
+        deepguard_review = policy == GEND_DEEPGUARD_POLICY or context_review
         review = policy == GEND_REVIEW_POLICY or deepguard_review
         uses_dino = still_photo or rescue or review
         combined = policy == GEND_GRACE_VIDEO_POLICY or still_photo
@@ -119,7 +121,8 @@ def run(job, output, cache):
                                 pass
                         row["deepguard_views"] = views
                         row["deepfake_score"] = deepguard_corroborated_score(
-                            row["gend_score"], row.get("view_scores"), row.get("dino_view_scores"), row["grace_logit"], views)
+                            row["gend_score"], row.get("view_scores"), row.get("dino_view_scores"), row["grace_logit"], views,
+                            context_review=context_review)
                 else:
                     row["deepfake_score"] = combine_video_scores(row["gend_score"], row["grace_logit"])
                     if still_photo:

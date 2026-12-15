@@ -38,7 +38,7 @@ def prepare(directory, prior=()):
     excluded_views = [int(compute_phash(BytesIO(path.read_bytes())), 16)
                       for collection in prior for path in collection.glob("*.jpg")]
     seed = SEED + b"followup:" + b"next:" * (len(prior) - 1) if prior else SEED
-    prefix = "H" if len(prior) >= 3 else "G" if len(prior) == 2 else "F" if prior else "K"
+    prefix = ("K", "F", "G", "H", "J")[min(len(prior), 4)]
     total_size = 0
     with ZipFile(RemoteZip(url + "/wiki.zip")) as genuine, ZipFile(RemoteZip(url + "/insight.zip")) as swapped:
         shared = {name.removeprefix("insight/") for name in swapped.namelist() if name.endswith(".jpg")}
@@ -170,7 +170,7 @@ if __name__ == "__main__":
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--preflight", action="store_true")
     parser.add_argument("--exclude-prior", type=Path, action="append", default=[])
-    parser.add_argument("--detector", choices=("face_swap", "gend", "gend_grace", "still_photo", "gend_rescue", "gend_review", "gend_deepguard"), default="gend")
+    parser.add_argument("--detector", choices=("face_swap", "gend", "gend_grace", "still_photo", "gend_rescue", "gend_review", "gend_deepguard", "gend_context"), default="gend")
     parser.add_argument("--output", type=Path, default=Path("artifacts/gpu-automation/kaggle-gpu-holdout.json"))
     args = parser.parse_args()
     if args.prepare_only:

@@ -40,4 +40,12 @@ Select **Face-swap review without original (with DeepGuard)** under **Evidence â
 
 The two known misses informed these gates. The fourth cohort was frozen before scoring, excluding the preceding three cohorts by source ID and exact hash and screening for perceptual near-duplicates. The fourth cohort covers new images from the same research dataset and InsightFace generator. [Fourth cohort manifest](../artifacts/gpu-automation/kaggle-deepguard-fresh-manifest.json)
 
+## DeepGuard review with medium crops
+
+Select **Face-swap review without original (DeepGuard + medium crops)**. This version keeps the 59% cutoff and the earlier rule. A below-cutoff candidate can also be flagged when the existing DeepGuard full-image and face-crop checks pass, both medium GenD views are at least 35%, and GRACE is at least 90%. The wallet verifies the same pinned checkpoints and recomputes the score before import.
+
+H01 informed the medium-crop rule. The fifth cohort was frozen before inference. It excludes the preceding four cohorts by source ID and exact hash and was screened for perceptual near-duplicates. It uses different images from the same source and swap generator. [Fifth cohort manifest](../artifacts/gpu-automation/kaggle-context-fresh-manifest.json)
+
+Five live Kaggle Tesla T4 batches imported all 60 scores automatically. With the revised rule, accuracy increased from 47/48 to 48/48 on the replay. `H01-swap.jpg` went from 36.81% to 91.94%, crossing the 59% cutoff. The fresh set stayed at 12/12. Neither policy produced any false alarms or unscored images on either set. The comparison recomputes both policies from the same GPU component scores. [Per-image scores and CUDA proof](../artifacts/gpu-automation/kaggle-context-comparison.json)
+
 Four live Kaggle Tesla T4 batches ran through the Windows wallet on CUDA 13.0. All 48 scores imported automatically. On the previous 36 images, accuracy improved from 34/36 to 36/36. `G03-swap.jpg` went from 33.76% to 60.39%, and `G04-swap.jpg` went from 18.50% to 96.48%. Both crossed the 59% boundary. The fourth cohort stayed at 11/12, with `H01-swap.jpg` still missed at 36.81%. Both policies produced zero false alarms and zero unscored images on both sets. The before and after decisions use the same GPU component scores. The test demonstrated recovery of the known misses, with no change in accuracy on the fresh cohort. [Per-image scores and CUDA proof](../artifacts/gpu-automation/kaggle-deepguard-comparison.json)

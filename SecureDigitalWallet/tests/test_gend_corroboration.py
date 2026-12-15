@@ -41,3 +41,14 @@ def test_localized_deepguard_requires_support_from_other_models():
     assert deepguard_corroborated_score(33.76, clip, dino, .42, [16.88, 98.99]) == 33.76
     assert deepguard_corroborated_score(33.76, [34, *clip[1:]], dino, .42, [16.88, 99.54]) == 33.76
     assert deepguard_corroborated_score(91, clip, dino, .42, None) == 91
+
+
+def test_medium_crops_need_stronger_grace_support_in_the_new_policy():
+    clip = [21, 47, 39, 39, 27, 52]
+    dino = [9] * 6
+    deepguard = [25, 99.99]
+    assert deepguard_corroborated_score(36.8, clip, dino, 2.43, deepguard) == 36.8
+    assert deepguard_corroborated_score(36.8, clip, dino, 2.43, deepguard, context_review=True) > 90
+    assert deepguard_corroborated_score(36.8, clip, dino, 2.1, deepguard, context_review=True) == 36.8
+    assert deepguard_corroborated_score(36.8, [21, 47, 39, 34, 27, 52], dino, 2.43, deepguard,
+                                        context_review=True) == 36.8

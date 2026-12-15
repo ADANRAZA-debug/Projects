@@ -19,6 +19,7 @@ PATTERNS = (
     "artifacts/gpu-automation/kaggle-review-fresh-manifest.json",
     "artifacts/gpu-automation/kaggle-deepguard-comparison.json",
     "artifacts/gpu-automation/kaggle-deepguard-fresh-manifest.json",
+    "artifacts/gpu-automation/kaggle-context-comparison.json", "artifacts/gpu-automation/kaggle-context-fresh-manifest.json",
     "artifacts/gpu-automation/verify_loopback.py", "artifacts/gpu-automation/loopback-results.json",
     "frontend/src/*", "frontend/index.html", "frontend/package*.json", "frontend/tsconfig.json",
     "frontend/vite.config.js", "mpi_engine/*.py", "forensic_engine/*.py", "evidence_engine/*.py",

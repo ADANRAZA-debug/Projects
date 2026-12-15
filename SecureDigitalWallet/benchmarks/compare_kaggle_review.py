@@ -12,7 +12,7 @@ from forensic_engine.detector_spec import (
 
 def compare(report, prior=()):
     assert report["references_supplied"] is False and report["threshold"] == GEND_MULTIVIEW_CUTOFF
-    assert report["detector"] in ("gend_review", "gend_deepguard") and report["images"] == len(report["rows"])
+    assert report["detector"] in ("gend_review", "gend_deepguard", "gend_context") and report["images"] == len(report["rows"])
     assert report["telemetry"]["runtime_evidence"]["device"] == "Tesla T4"
     earlier = {row["sha256"]: row for row in prior}
     results = []
@@ -20,7 +20,11 @@ def compare(report, prior=()):
         inputs = (row["gend_score"], row.get("view_scores"), row.get("dino_view_scores"))
         grace = row.get("grace_logit")
         review = reviewed_gend_score(*inputs, grace)
-        if report["detector"] == "gend_deepguard":
+        if report["detector"] == "gend_context":
+            deepguard = row.get("deepguard_views")
+            old_score = deepguard_corroborated_score(*inputs, grace, deepguard)
+            new_score = deepguard_corroborated_score(*inputs, grace, deepguard, context_review=True)
+        elif report["detector"] == "gend_deepguard":
             old_score = review
             new_score = deepguard_corroborated_score(*inputs, grace, row.get("deepguard_views"))
         else:
@@ -51,9 +55,13 @@ def main():
     for name in ("same_k", "same_f", "fresh", "prior", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--same-g", type=Path)
+    parser.add_argument("--same-h", type=Path)
     args = parser.parse_args()
     prior = json.loads(args.prior.read_text(encoding="utf-8"))
-    if args.same_g:
+    if args.same_h:
+        previous_k, previous_f, previous_g = prior["same_36"]["batches"]
+        previous_h, = prior["fresh"]["batches"]
+    elif args.same_g:
         previous_k, previous_f = prior["same_24"]["batches"]
         previous_g, = prior["fresh"]["batches"]
     else:
@@ -63,6 +71,9 @@ def main():
     retests = [k, f]
     if args.same_g:
         retests.append(compare(json.loads(args.same_g.read_text(encoding="utf-8")), previous_g["rows"]))
+    if args.same_h:
+        assert args.same_g
+        retests.append(compare(json.loads(args.same_h.read_text(encoding="utf-8")), previous_h["rows"]))
     fresh = compare(json.loads(args.fresh.read_text(encoding="utf-8")))
     seen = [row for batch in retests for row in batch["rows"]]
     assert len({row["sha256"] for row in seen + fresh["rows"]}) == len(seen) + len(fresh["rows"])
