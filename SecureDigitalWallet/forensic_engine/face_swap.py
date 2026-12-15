@@ -13,8 +13,8 @@ import torch
 from PIL import Image, ImageOps
 
 from forensic_engine.detector_spec import FACE_SWAP_MODEL as MODEL_NAME, FACE_SWAP_REVISION as MODEL_REVISION
+from forensic_engine.detector_spec import FACE_SWAP_WEIGHTS_SHA256 as MODEL_SHA256
 
-MODEL_SHA256 = "2ab7bf75ef6ca81ecf2ca6b8d9c4f9349fbe4b083d0829f3edfa243b916e59b3"
 YUNET_REVISION = "f12e12798e8314f7c074a6656816c048dcc95b7a"
 YUNET_SHA256 = "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
 SIZE = 224

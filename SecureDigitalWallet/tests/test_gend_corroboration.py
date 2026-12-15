@@ -1,4 +1,4 @@
-from forensic_engine.detector_spec import corroborated_gend_score, reviewed_gend_score
+from forensic_engine.detector_spec import corroborated_gend_score, reviewed_gend_score, deepguard_corroborated_score
 
 
 def test_gen_d_promotion_requires_both_tight_views_and_all_dino_views():
@@ -30,3 +30,14 @@ def test_dino_disagreement_only_clears_moderate_clip_alerts_with_a_low_wide_view
     assert reviewed_gend_score(80, clip, [24] * 6, 1.04) == 80
     assert reviewed_gend_score(75, [*clip[:4], 67, 68], [24] * 6, 1.04) == 67
     assert reviewed_gend_score(None, None, None, 1.12) is None
+
+
+def test_localized_deepguard_requires_support_from_other_models():
+    clip = [54.7, 48.35, 28.87, 42.24, 15.96, 21.6]
+    dino = [2] * 6
+    assert deepguard_corroborated_score(33.76, clip, dino, .42, [16.88, 99.54]) >= 59
+    assert deepguard_corroborated_score(33.76, clip, dino, .35, [16.88, 99.54]) == 33.76
+    assert deepguard_corroborated_score(33.76, clip, dino, .42, [4.99, 99.54]) == 33.76
+    assert deepguard_corroborated_score(33.76, clip, dino, .42, [16.88, 98.99]) == 33.76
+    assert deepguard_corroborated_score(33.76, [34, *clip[1:]], dino, .42, [16.88, 99.54]) == 33.76
+    assert deepguard_corroborated_score(91, clip, dino, .42, None) == 91

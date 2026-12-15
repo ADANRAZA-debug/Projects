@@ -5,19 +5,27 @@ import json
 from pathlib import Path
 
 from benchmarks.compare_kaggle_corroboration import decision
-from forensic_engine.detector_spec import GEND_MULTIVIEW_CUTOFF, corroborated_gend_score, reviewed_gend_score
+from forensic_engine.detector_spec import (
+    GEND_MULTIVIEW_CUTOFF, corroborated_gend_score, deepguard_corroborated_score, reviewed_gend_score,
+)
 
 
 def compare(report, prior=()):
     assert report["references_supplied"] is False and report["threshold"] == GEND_MULTIVIEW_CUTOFF
-    assert report["detector"] == "gend_review" and report["images"] == len(report["rows"])
+    assert report["detector"] in ("gend_review", "gend_deepguard") and report["images"] == len(report["rows"])
     assert report["telemetry"]["runtime_evidence"]["device"] == "Tesla T4"
     earlier = {row["sha256"]: row for row in prior}
     results = []
     for row in sorted(report["rows"], key=lambda item: item["file"]):
         inputs = (row["gend_score"], row.get("view_scores"), row.get("dino_view_scores"))
-        old_score = corroborated_gend_score(*inputs)
-        new_score = reviewed_gend_score(*inputs, row.get("grace_logit"))
+        grace = row.get("grace_logit")
+        review = reviewed_gend_score(*inputs, grace)
+        if report["detector"] == "gend_deepguard":
+            old_score = review
+            new_score = deepguard_corroborated_score(*inputs, grace, row.get("deepguard_views"))
+        else:
+            old_score = corroborated_gend_score(*inputs)
+            new_score = review
         assert row["score"] == new_score
         before, after = decision(row["truth"], old_score), decision(row["truth"], new_score)
         assert row["outcome"] == after
@@ -42,14 +50,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("same_k", "same_f", "fresh", "prior", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--same-g", type=Path)
     args = parser.parse_args()
     prior = json.loads(args.prior.read_text(encoding="utf-8"))
-    k = compare(json.loads(args.same_k.read_text(encoding="utf-8")), prior["same"]["rows"])
-    f = compare(json.loads(args.same_f.read_text(encoding="utf-8")), prior["fresh"]["rows"])
+    if args.same_g:
+        previous_k, previous_f = prior["same_24"]["batches"]
+        previous_g, = prior["fresh"]["batches"]
+    else:
+        previous_k, previous_f = prior["same"], prior["fresh"]
+    k = compare(json.loads(args.same_k.read_text(encoding="utf-8")), previous_k["rows"])
+    f = compare(json.loads(args.same_f.read_text(encoding="utf-8")), previous_f["rows"])
+    retests = [k, f]
+    if args.same_g:
+        retests.append(compare(json.loads(args.same_g.read_text(encoding="utf-8")), previous_g["rows"]))
     fresh = compare(json.loads(args.fresh.read_text(encoding="utf-8")))
-    seen = k["rows"] + f["rows"]
+    seen = [row for batch in retests for row in batch["rows"]]
     assert len({row["sha256"] for row in seen + fresh["rows"]}) == len(seen) + len(fresh["rows"])
-    result = {"same_24": {**summarize(seen), "batches": [k, f]},
+    result = {f"same_{len(seen)}": {**summarize(seen), "batches": retests},
               "fresh": {**summarize(fresh["rows"]), "batches": [fresh]}}
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     for name, cohort in result.items():

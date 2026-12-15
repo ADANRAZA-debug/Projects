@@ -27,6 +27,7 @@ from forensic_engine.detector_spec import (
     GEND_GRACE_VIDEO_CUTOFF, GEND_GRACE_VIDEO_POLICY, GEND_MULTIVIEW_POLICIES,
     GEND_RECOVERY_POLICY, GEND_REVISION, GRACE_REVISION, GRACE_WEIGHTS_SHA256,
     DINO_REVISION, DINO_WEIGHTS_SHA256, STILL_PHOTO_POLICY, GEND_DINO_RESCUE_POLICY, GEND_REVIEW_POLICY,
+    GEND_DEEPGUARD_POLICY, FACE_SWAP_WEIGHTS_SHA256, deepguard_corroborated_score,
     aggregate_gend_views, combine_still_photo_scores, combine_video_scores, corroborated_gend_score, reviewed_gend_score,
     LEGACY_MODEL, LEGACY_REVISION, REFERENCE_MODEL, REFERENCE_REVISION,
     REFERENCE_SCENE_CHECK, REFERENCE_SCENE_CUTOFF,
@@ -46,7 +47,8 @@ active_colab_job = None
 
 class ExportJobRequest(BaseModel):
     scan_id: str
-    detector: Literal["general", "face_swap", "gend", "gend_grace", "still_photo", "gend_rescue", "gend_review", "reference"] = "general"
+    detector: Literal["general", "face_swap", "gend", "gend_grace", "still_photo", "gend_rescue", "gend_review",
+                      "gend_deepguard", "reference"] = "general"
     include_original: StrictBool = False
     authorize_processing: StrictBool = False
 
@@ -58,7 +60,7 @@ class AutomaticJobRequest(ExportJobRequest):
 
 @router.post("/export")
 def export_gpu_job(req: ExportJobRequest, current_user: dict = Depends(get_current_user)):
-    if req.detector in ("gend_rescue", "gend_review"):
+    if req.detector in ("gend_rescue", "gend_review", "gend_deepguard"):
         raise HTTPException(400, "Choose Run GPU Scan for corroborated GenD detection.")
     job_id, archive = build_gpu_job(req, current_user)
     return StreamingResponse(archive, media_type="application/zip", headers={
@@ -112,13 +114,16 @@ def build_gpu_job(req, current_user, *, remote=False, job_id=None):
         manifest.update(model_name=LEGACY_MODEL, model_revision=LEGACY_REVISION)
     elif req.detector == "face_swap":
         manifest.update(model_name=FACE_SWAP_MODEL, model_revision=FACE_SWAP_REVISION)
-    elif req.detector in ("gend", "gend_rescue", "gend_review"):
+    elif req.detector in ("gend", "gend_rescue", "gend_review", "gend_deepguard"):
         manifest.update(model_name=GEND_MODEL, model_revision=GEND_REVISION, threshold=GEND_MULTIVIEW_CUTOFF,
                         gend_policy=GEND_RECOVERY_POLICY)
         if req.detector == "gend_rescue":
             manifest.update(gend_policy=GEND_DINO_RESCUE_POLICY, dino_revision=DINO_REVISION)
         elif req.detector == "gend_review":
             manifest.update(gend_policy=GEND_REVIEW_POLICY, dino_revision=DINO_REVISION, grace_revision=GRACE_REVISION)
+        elif req.detector == "gend_deepguard":
+            manifest.update(gend_policy=GEND_DEEPGUARD_POLICY, dino_revision=DINO_REVISION, grace_revision=GRACE_REVISION,
+                            deepguard_revision=FACE_SWAP_REVISION)
     elif req.detector in ("gend_grace", "still_photo"):
         manifest.update(model_name=GEND_MODEL, model_revision=GEND_REVISION, threshold=GEND_GRACE_VIDEO_CUTOFF,
                         gend_policy=GEND_GRACE_VIDEO_POLICY, grace_revision=GRACE_REVISION)
@@ -426,14 +431,16 @@ def apply_gpu_results(job_id, raw, current_user, *, automatic=False):
         policy = manifest.get("gend_policy") if model == GEND_MODEL else None
         still_photo = policy == STILL_PHOTO_POLICY
         rescue = policy == GEND_DINO_RESCUE_POLICY
-        review = policy == GEND_REVIEW_POLICY
+        deepguard_review = policy == GEND_DEEPGUARD_POLICY
+        review = policy in (GEND_REVIEW_POLICY, GEND_DEEPGUARD_POLICY)
         uses_dino = still_photo or rescue or review
-        detector = "gend_review" if review else "gend_rescue"
+        detector = "gend_deepguard" if deepguard_review else "gend_review" if review else "gend_rescue"
         if (rescue or review) and (not automatic or manifest.get("requested_detector") != detector):
             raise HTTPException(400, "GenD corroboration requires an automatic GPU job.")
         combined = policy == GEND_GRACE_VIDEO_POLICY or still_photo
         uses_grace = combined or review
         model_label = model + {
+            GEND_DEEPGUARD_POLICY: " + GRACE + DINOv3 + DeepGuard corroboration",
             GEND_REVIEW_POLICY: " + GRACE + DINOv3 corroboration",
             GEND_DINO_RESCUE_POLICY: " + DINOv3 corroboration",
             STILL_PHOTO_POLICY: " + GRACE + DINOv3",
@@ -445,6 +452,9 @@ def apply_gpu_results(job_id, raw, current_user, *, automatic=False):
         if uses_dino and (result.get("dino_revision") != manifest.get("dino_revision")
                              or result.get("dino_weights_sha256") != DINO_WEIGHTS_SHA256):
             raise HTTPException(400, "Results used a different DINOv3 checkpoint than the job.")
+        if deepguard_review and (result.get("deepguard_revision") != manifest.get("deepguard_revision")
+                                or result.get("deepguard_weights_sha256") != FACE_SWAP_WEIGHTS_SHA256):
+            raise HTTPException(400, "Results used a different DeepGuard checkpoint than the job.")
         if reference_results:
             if (result.get("reference_sha256") != manifest["reference_sha256"]
                     or result.get("cosine_threshold") != manifest["cosine_threshold"]):
@@ -514,7 +524,13 @@ def apply_gpu_results(job_id, raw, current_user, *, automatic=False):
                           or not all(valid_score(view) for view in dino_views)
                           or not math.isclose(dino, aggregate_gend_views(dino_views), rel_tol=0, abs_tol=1e-6)):
                         raise HTTPException(400, "Invalid DINOv3 component score.")
-                    if review:
+                    if deepguard_review:
+                        deepguard_views = item.get("deepguard_views")
+                        if deepguard_views is not None and (clip is None or not isinstance(deepguard_views, list)
+                                or len(deepguard_views) != 2 or not all(valid_score(v) for v in deepguard_views)):
+                            raise HTTPException(400, "Invalid DeepGuard component scores.")
+                        expected_score = deepguard_corroborated_score(clip, views, dino_views, grace, deepguard_views)
+                    elif review:
                         expected_score = reviewed_gend_score(clip, views, dino_views, grace)
                     elif rescue:
                         expected_score = corroborated_gend_score(clip, views, dino_views)
@@ -555,12 +571,16 @@ def apply_gpu_results(job_id, raw, current_user, *, automatic=False):
             telemetry.update(grace_revision=GRACE_REVISION, grace_weights_sha256=GRACE_WEIGHTS_SHA256)
         if uses_dino:
             telemetry.update(dino_revision=DINO_REVISION, dino_weights_sha256=DINO_WEIGHTS_SHA256)
+        if deepguard_review:
+            telemetry.update(deepguard_revision=FACE_SWAP_REVISION, deepguard_weights_sha256=FACE_SWAP_WEIGHTS_SHA256)
         if uses_grace or rescue:
             component_keys = ["gend_score", "view_scores", "landmark_recovery"]
             if uses_grace:
                 component_keys.append("grace_logit")
             if uses_dino:
                 component_keys.extend(("dino_score", "dino_view_scores"))
+            if deepguard_review:
+                component_keys.append("deepguard_views")
             telemetry["classifier_components"] = {item["candidate_id"]: {
                 key: item[key] for key in component_keys if key in item
             } for item in items}

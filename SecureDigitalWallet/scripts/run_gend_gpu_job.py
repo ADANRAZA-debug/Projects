@@ -15,6 +15,7 @@ from forensic_engine.detector_spec import (
     GEND_MULTIVIEW_POLICIES, GEND_RECOVERY_POLICY, GRACE_REVISION, GRACE_WEIGHTS_SHA256, combine_video_scores,
     DINO_REVISION, DINO_WEIGHTS_SHA256, STILL_PHOTO_POLICY, combine_still_photo_scores,
     GEND_DINO_RESCUE_POLICY, GEND_REVIEW_POLICY, corroborated_gend_score, reviewed_gend_score,
+    GEND_DEEPGUARD_POLICY, FACE_SWAP_REVISION, FACE_SWAP_WEIGHTS_SHA256, deepguard_corroborated_score,
 )
 
 
@@ -27,7 +28,8 @@ def run(job, output, cache):
         policy = manifest.get("gend_policy")
         still_photo = policy == STILL_PHOTO_POLICY
         rescue = policy == GEND_DINO_RESCUE_POLICY
-        review = policy == GEND_REVIEW_POLICY
+        deepguard_review = policy == GEND_DEEPGUARD_POLICY
+        review = policy == GEND_REVIEW_POLICY or deepguard_review
         uses_dino = still_photo or rescue or review
         combined = policy == GEND_GRACE_VIDEO_POLICY or still_photo
         uses_grace = combined or review
@@ -50,6 +52,11 @@ def run(job, output, cache):
                 raise ValueError("Export a fresh still-photo review job from the wallet.")
             from forensic_engine.gend_dino import DinoFaceDetector
             dino = DinoFaceDetector(cache)
+        if deepguard_review:
+            if manifest.get("deepguard_revision") != FACE_SWAP_REVISION:
+                raise ValueError("Export a fresh DeepGuard corroboration job for this worker.")
+            from forensic_engine.face_swap import FaceSwapDetector
+            deepguard = FaceSwapDetector(cache / "deepguard", "cuda")
         detector = gend_face.GenDFaceDetector(cache)
         recovery = policy == GEND_RECOVERY_POLICY or uses_grace or rescue
         for item in manifest["candidates"]:
@@ -100,6 +107,19 @@ def run(job, output, cache):
                 if review:
                     row["deepfake_score"] = reviewed_gend_score(row["gend_score"], row.get("view_scores"),
                                                                row.get("dino_view_scores"), row["grace_logit"])
+                    if deepguard_review:
+                        views = None
+                        if row["deepfake_score"] is not None and row["deepfake_score"] < cutoff:
+                            try:
+                                pixels = deepguard.prepare(payload)
+                                if pixels is not None:
+                                    _, metrics = deepguard.score(pixels)
+                                    views = [100 * value for value in metrics["view_scores"]]
+                            except (UnidentifiedImageError, Image.DecompressionBombError, OSError, cv2.error):
+                                pass
+                        row["deepguard_views"] = views
+                        row["deepfake_score"] = deepguard_corroborated_score(
+                            row["gend_score"], row.get("view_scores"), row.get("dino_view_scores"), row["grace_logit"], views)
                 else:
                     row["deepfake_score"] = combine_video_scores(row["gend_score"], row["grace_logit"])
                     if still_photo:
@@ -116,6 +136,8 @@ def run(job, output, cache):
         report.update(grace_revision=GRACE_REVISION, grace_weights_sha256=GRACE_WEIGHTS_SHA256)
     if uses_dino:
         report.update(dino_revision=DINO_REVISION, dino_weights_sha256=DINO_WEIGHTS_SHA256)
+    if deepguard_review:
+        report.update(deepguard_revision=FACE_SWAP_REVISION, deepguard_weights_sha256=FACE_SWAP_WEIGHTS_SHA256)
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         archive.writestr("gpu_results/results.json", json.dumps(report, indent=2))
 

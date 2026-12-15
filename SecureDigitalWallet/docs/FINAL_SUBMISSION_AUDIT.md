@@ -37,6 +37,8 @@ Include the curated ZIP from the allowlist in [make_handoff_zip.py](../scripts/m
 
 ## Changelog
 
+- Verified the DeepGuard-assisted face-swap review on four Kaggle T4 batches without reference originals. It recovered G03 and G04 on the previous 36 images, increasing accuracy from 34/36 to 36/36. The fresh twelve stayed at 11/12 with one missed swap. All 48 candidates scored, and neither set gained a false alarm. [Before-and-after evidence](../artifacts/gpu-automation/kaggle-deepguard-comparison.json)
+
 - Verified the candidate-only GenD review option on three Kaggle T4 batches. It corrected one missed swap and one false alarm on the previous 24 images, improving accuracy from 22/24 to 24/24. The separate fresh set stayed at 10/12, with two misses and zero false alarms. All 36 images scored, and no classifications regressed in either cohort. [Before-and-after evidence](../artifacts/gpu-automation/kaggle-review-comparison.json)
 
 - Added a candidate-only GenD + DINOv3 mode using corroboration across face crops. Two live Kaggle T4 batches imported all 24 scores. The original set improved from 11/12 to 12/12 by recovering K02. The fresh set stayed at 10/12 with one existing missed swap and one existing false alarm. The change introduced zero false alarms across these sets. These datasets share an image source and swap generator. [Kaggle holdout and comparison](KAGGLE_GPU.md#gend-with-dinov3-corroboration)

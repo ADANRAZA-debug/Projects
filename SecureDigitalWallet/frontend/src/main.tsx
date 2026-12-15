@@ -75,7 +75,7 @@ function App() {
   const selectedImage = images.find(image => image.id === selected);
   const hasImportedCandidates = review?.candidates.some(candidate => !candidate.is_simulated);
   const usesKaggle = colab.provider === "Kaggle GPU";
-  const automaticDetector = detector === "gend_rescue" || detector === "gend_review";
+  const automaticDetector = ["gend_rescue", "gend_review", "gend_deepguard"].includes(detector);
 
   async function work(label: string, action: () => Promise<void>) {
     setError(""); setMessage(""); setBusy(label);
@@ -262,7 +262,7 @@ function App() {
         {!!review.candidates.length && <>
         <div className="actions"><label>Detector <select value={detector} onChange={event => {
           setDetector(event.target.value); setIncludeOriginal(false); setAuthorizeColab(false);
-        }}><option value="reference">Compare with original (SFace)</option><option value="gend_review">Face-swap review without original (GenD + GRACE + DINOv3)</option><option value="gend_rescue">Face swaps without original (GenD + DINOv3)</option><option value="gend">Face swaps without original (GenD)</option><option value="gend_grace">Portrait-video frames without original (GenD + GRACE)</option><option value="still_photo">Still photos without original (GenD + GRACE + DINOv3)</option><option value="face_swap">Face swaps (DeepGuard B4)</option><option value="general">General image classifier (ViT)</option></select></label>
+        }}><option value="reference">Compare with original (SFace)</option><option value="gend_deepguard">Face-swap review without original (with DeepGuard)</option><option value="gend_review">Face-swap review without original (GenD + GRACE + DINOv3)</option><option value="gend_rescue">Face swaps without original (GenD + DINOv3)</option><option value="gend">Face swaps without original (GenD)</option><option value="gend_grace">Portrait-video frames without original (GenD + GRACE)</option><option value="still_photo">Still photos without original (GenD + GRACE + DINOv3)</option><option value="face_swap">Face swaps (DeepGuard B4)</option><option value="general">General image classifier (ViT)</option></select></label>
         <button className="primary" disabled={!!busy || (!colab.authorization_required && colab.state !== "Connected") || !authorizeColab || (detector === "reference" && (!includeOriginal || usesKaggle))} onClick={() => void work(colab.authorization_required ? "Waiting for Google sign-in in Chrome" : "Running GPU scan", async () => {
           if (colab.authorization_required) {
             const status: ColabStatus = await request("/gpu-jobs/automatic/google-login", token, { method: "POST" }).then(r => r.json());
