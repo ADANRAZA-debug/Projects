@@ -1,0 +1,197 @@
+{
+  "job": {
+    "job_id": "711851e2-a4b4-45b0-b1b4-d778e9dbc003",
+    "status": "completed",
+    "imported_count": 2
+  },
+  "mpi_ranks": 2,
+  "telemetry": {
+    "benchmark": [
+      {
+        "candidate_id": "8bbe98e9-3628-4ca9-8d1a-a6e8f5992de4",
+        "decode_resize_ms": 63.3854,
+        "host_pin_ms": 7.7188,
+        "cpu": {
+          "preprocess_ms": 0.3893,
+          "inference_ms": 232.3346,
+          "total_ms": 232.7692
+        },
+        "gpu": {
+          "h2d_ms": 0.0745,
+          "kernel_ms": 0.4162,
+          "inference_ms": 23.1304,
+          "d2h_ms": 0.0309,
+          "total_ms": 23.6553
+        },
+        "cpu_trials_ms": [
+          {
+            "preprocess_ms": 0.36773400000811307,
+            "inference_ms": 229.74323299999355,
+            "total_ms": 230.1140160000159
+          },
+          {
+            "preprocess_ms": 0.38929000001530767,
+            "inference_ms": 235.81221000000596,
+            "total_ms": 236.20442300000377
+          },
+          {
+            "preprocess_ms": 0.4215840000085791,
+            "inference_ms": 232.33463799999754,
+            "total_ms": 232.76916500000766
+          }
+        ],
+        "gpu_trials_ms": [
+          {
+            "h2d_ms": 0.1548799999966377,
+            "kernel_ms": 0.48426600000084363,
+            "inference_ms": 23.159669000023086,
+            "d2h_ms": 0.04129200002012112,
+            "total_ms": 23.844692999972494
+          },
+          {
+            "h2d_ms": 0.07445599999300612,
+            "kernel_ms": 0.41618999998149775,
+            "inference_ms": 23.130441000006385,
+            "d2h_ms": 0.030928000001040346,
+            "total_ms": 23.65525099997967
+          },
+          {
+            "h2d_ms": 0.06721400001197253,
+            "kernel_ms": 0.404490999983409,
+            "inference_ms": 23.093133000003263,
+            "d2h_ms": 0.028571999990845143,
+            "total_ms": 23.596050000008972
+          }
+        ],
+        "cpu_gpu_score_delta": 1e-05
+      },
+      {
+        "candidate_id": "a4afaa71-0e43-4823-ba85-95d917ce2caa",
+        "decode_resize_ms": 1.1451,
+        "host_pin_ms": 2.7072,
+        "cpu": {
+          "preprocess_ms": 0.3539,
+          "inference_ms": 229.3744,
+          "total_ms": 229.7269
+        },
+        "gpu": {
+          "h2d_ms": 0.1007,
+          "kernel_ms": 0.4206,
+          "inference_ms": 23.1591,
+          "d2h_ms": 0.0384,
+          "total_ms": 23.7225
+        },
+        "cpu_trials_ms": [
+          {
+            "preprocess_ms": 0.3550449999920602,
+            "inference_ms": 226.76498599997785,
+            "total_ms": 227.12251100000458
+          },
+          {
+            "preprocess_ms": 0.3538629999866316,
+            "inference_ms": 231.25966800000697,
+            "total_ms": 231.61630499998864
+          },
+          {
+            "preprocess_ms": 0.3498719999868172,
+            "inference_ms": 229.37437800001703,
+            "total_ms": 229.7268899999949
+          }
+        ],
+        "gpu_trials_ms": [
+          {
+            "h2d_ms": 0.15003300001126263,
+            "kernel_ms": 0.47632199999725344,
+            "inference_ms": 23.170278000009148,
+            "d2h_ms": 0.043795999999929336,
+            "total_ms": 23.84502000001021
+          },
+          {
+            "h2d_ms": 0.10068099999216429,
+            "kernel_ms": 0.42064799998797753,
+            "inference_ms": 23.159120999991956,
+            "d2h_ms": 0.03840099998342339,
+            "total_ms": 23.722520999996277
+          },
+          {
+            "h2d_ms": 0.06716799998685019,
+            "kernel_ms": 0.3928229999985433,
+            "inference_ms": 23.117796000008184,
+            "d2h_ms": 0.03618100001290259,
+            "total_ms": 23.61744600000293
+          }
+        ],
+        "cpu_gpu_score_delta": 0.0
+      }
+    ],
+    "cuda": {
+      "grid": [
+        14,
+        14
+      ],
+      "block": [
+        16,
+        16
+      ],
+      "torch_version": "2.11.0+cu130",
+      "runtime": "13.0",
+      "compute_capability": [
+        7,
+        5
+      ],
+      "repeated_trials": 3
+    },
+    "threshold": 5.0,
+    "model_revision": "29e4cf9efc543845610045f6ba7e88e5cf9d9301",
+    "runtime_evidence": {
+      "device": "Tesla T4",
+      "cuda": "13.0",
+      "torch": "2.11.0+cu130",
+      "compute_capability": [
+        7,
+        5
+      ],
+      "nvidia_smi": "Tue Dec 15 14:56:04 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n| N/A   52C    P8             11W /   70W |       3MiB /  15360MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n| N/A   51C    P8             10W /   70W |       3MiB /  15360MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n"
+    },
+    "result_provenance": "kaggle_hmac_v1",
+    "result_sha256": "1821c4a5b6bad75459bcd976d82ef455109ba131657fbda5ab1d173af7ea602c",
+    "worker_threshold": 50.0
+  },
+  "rows": [
+    {
+      "id": "8bbe98e9-3628-4ca9-8d1a-a6e8f5992de4",
+      "scan_id": "0dc3ad32-8dc6-4ad0-9a16-b8ee4b3be4d8",
+      "source_category": "social_media",
+      "source_ref": "SM-CORPUS/item/0000",
+      "similarity_score": 90.62,
+      "is_exact_match": 0,
+      "mpi_rank": 1,
+      "processing_time_ms": 8.489499999996042,
+      "deepfake_score": 6.2,
+      "deepfake_label": "Likely manipulated",
+      "deepfake_model": "dima806/deepfake_vs_real_image_detection",
+      "metadata_json": "{\"candidate_id\": \"SM-CORPUS/item/0000\", \"source_category\": \"social_media\", \"source_name\": \"Simulated social media dataset\", \"source_id\": \"social_media\", \"source_url\": null, \"dataset_id\": \"SM-CORPUS/item/0000\", \"candidate_sha256\": \"123b73069a6a111260a1fc4779fe99fb844cfedbb82a30fa7a2f96fd2a087955\", \"candidate_phash\": \"d1e92fb50c9d6219\", \"extension\": \"jpg\", \"processing_time_ms\": 8.489499999996042, \"exact_sha256_match\": false, \"hamming_distance\": 6, \"similarity_score\": 90.62, \"qualification_reason\": \"pHash similarity 90.62% >= 60.0% threshold\", \"collected_at\": \"2026-12-15T14:45:07.364965+00:00\", \"mpi_rank\": 1, \"is_simulated\": true}",
+      "created_at": "2026-12-15T14:45:06.166374+00:00"
+    },
+    {
+      "id": "a4afaa71-0e43-4823-ba85-95d917ce2caa",
+      "scan_id": "0dc3ad32-8dc6-4ad0-9a16-b8ee4b3be4d8",
+      "source_category": "surface_web",
+      "source_ref": "SW-CORPUS/item/0000",
+      "similarity_score": 100.0,
+      "is_exact_match": 1,
+      "mpi_rank": 0,
+      "processing_time_ms": 1590.9250999993674,
+      "deepfake_score": 7.64,
+      "deepfake_label": "Likely manipulated",
+      "deepfake_model": "dima806/deepfake_vs_real_image_detection",
+      "metadata_json": "{\"candidate_id\": \"SW-CORPUS/item/0000\", \"source_category\": \"surface_web\", \"source_name\": \"Simulated public web archive\", \"source_id\": \"surface_web\", \"source_url\": null, \"dataset_id\": \"SW-CORPUS/item/0000\", \"candidate_sha256\": \"8e54cc64d25eeef5861b83020f5b74f36483fb02a67cd67535aa9984f2747a62\", \"candidate_phash\": \"d0ea3fb60c9d6219\", \"extension\": \"png\", \"processing_time_ms\": 1590.9250999993674, \"exact_sha256_match\": true, \"hamming_distance\": 0, \"similarity_score\": 100.0, \"qualification_reason\": \"Exact SHA-256 byte-level match\", \"collected_at\": \"2026-12-15T14:45:07.364965+00:00\", \"mpi_rank\": 0, \"is_simulated\": true}",
+      "created_at": "2026-12-15T14:45:06.166374+00:00"
+    }
+  ],
+  "handoff": {
+    "status": "simulated_handoff",
+    "official_portal": "https://complaint.nccia.gov.pk/"
+  },
+  "pdf_sha256": "def2ea4346ce2b957ff52f05746915321e356c40f209ffcd21c7648792e136dd"
+}

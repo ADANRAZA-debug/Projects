@@ -29,7 +29,7 @@ def build():
     intro = {"cell_type": "markdown", "metadata": {}, "source": [
         "# Secure Digital Wallet · Automated T4 demo\n",
         "Choose **Runtime → Run all**. This creates a disposable wallet with generated images, runs real MPI and CUDA, "
-        "imports the scores, verifies the PDF digest, and records a simulated handoff. "
+        "imports the scores and verifies the PDF preview digest. Use the wallet's automatic GPU scan for simulated handoff. "
         "The last cell downloads one archive containing the report and execution proof."
     ]}
     setup = code("""import base64

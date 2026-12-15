@@ -153,10 +153,12 @@ def test_automatic_gpu_scan_preserves_consent_and_import_validation(monkeypatch)
     assert all(row["deepfake_score"] is None for row in failed["results"])
     mutate_digest = False
     operation = "e0e71926-6c8d-4e50-acd1-d455d85fee5d"
-    request = {**req, "operation_id": operation}
+    request = {**req, "operation_id": operation, "decision_threshold": 25}
+    assert client.post(endpoint, json={**request, "decision_threshold": 101}, headers=owner).status_code == 422
     new = client.post(endpoint, json=request, headers=owner).raise_for_status().json()
     assert new == {"job_id": seen[-1], "status": "completed", "imported_count": 2}
     assert client.post(endpoint, json=request, headers=owner).json() == new
+    assert client.post(endpoint, json={**request, "decision_threshold": 30}, headers=owner).status_code == 409
     assert len(seen) == 2
     with db_session() as conn:
         conn.execute("UPDATE gpu_jobs SET status = 'running' WHERE id = ?", (seen[0],))
@@ -164,6 +166,24 @@ def test_automatic_gpu_scan_preserves_consent_and_import_validation(monkeypatch)
     assert client.get(f"/api/gpu-jobs/{seen[0]}", headers=owner).json()["job"]["status"] == "failed"
     evidence = client.get(f"/api/evidence/scans/{scan_id}/review", headers=owner).raise_for_status().json()
     assert all(row["score"] == 27.0 and row["verified"] for row in evidence["candidates"])
+    assert all(row["label"] == "Likely manipulated" for row in evidence["candidates"])
+    assert evidence["threshold"] == 25
+    report_endpoint = f"/api/evidence/scans/{scan_id}/reports"
+    previous = client.post(report_endpoint, headers=owner).raise_for_status().json()
+    assert previous["ready_for_review"]
+    client.post(endpoint, json=req, headers=owner).raise_for_status()
+    earlier = client.get(f"/api/gpu-jobs/{new['job_id']}", headers=owner).raise_for_status().json()
+    assert all(row["deepfake_label"] == "Likely manipulated" for row in earlier["results"])
+    current = client.get(f"/api/evidence/scans/{scan_id}/review", headers=owner).raise_for_status().json()
+    assert all(row["label"] == "Not flagged" for row in current["candidates"])
+    stale = client.post(previous["download_path"].replace("/pdf", "/consent"), headers=owner,
+                        json={"reviewed": True, "consent": True, "pdf_sha256": previous["pdf_sha256"]})
+    assert stale.status_code == 409 and "GPU evidence changed" in stale.json()["detail"]
+    report = client.post(report_endpoint, headers=owner).raise_for_status().json()
+    handoff = report["download_path"].replace("/pdf", "/consent")
+    consent = {"reviewed": True, "consent": False, "pdf_sha256": report["pdf_sha256"]}
+    assert client.post(handoff, headers=owner, json=consent).status_code == 400
+    assert client.post(handoff, headers=owner, json={**consent, "consent": True}).json()["status"] == "simulated_handoff"
 
 
 def test_gpu_export_import_and_security_checks():
@@ -230,15 +250,16 @@ def test_gpu_export_import_and_security_checks():
     classifications = {item["score"]: (item["label"], item["review_recommended"]) for item in review["candidates"]}
     assert classifications == {48.5: ("Not flagged", True), 88.5: ("Likely manipulated", False)}
     report = client.post(f"/api/evidence/scans/{scan_id}/reports", headers=h1).json()
+    assert report["status"] == "preview_unverified_gpu"
     pdf = client.get(report["download_path"], headers=h1)
     assert pdf.content.startswith(b"%PDF")
     assert hashlib.sha256(pdf.content).hexdigest() == report["pdf_sha256"]
     assert client.get(report["download_path"], headers=h2).status_code == 404
     handoff = f"/api/evidence/reports/{report['report_id']}/consent"
     consent = {"reviewed": True, "consent": False, "pdf_sha256": report["pdf_sha256"]}
-    assert client.post(handoff, headers=h1, json=consent).status_code == 400
+    assert client.post(handoff, headers=h1, json=consent).status_code == 409
     consent["consent"] = True
-    assert client.post(handoff, headers=h1, json=consent).json()["status"] == "simulated_handoff"
+    assert client.post(handoff, headers=h1, json=consent).status_code == 409
     damaged = client.post(f"/api/evidence/scans/{scan_id}/reports", headers=h1).raise_for_status().json()
     # A damaged report must fail consent even when its stored digest is unchanged.
     with db_session() as conn:

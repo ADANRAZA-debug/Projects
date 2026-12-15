@@ -59,6 +59,9 @@ def test_register_login_and_unauthorized_access():
     res = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert res.status_code == 200
     assert res.json()["email"] == "alice@example.com"
+    headers = {"Authorization": f"Bearer {token}"}
+    assert client.post("/api/auth/logout", headers=headers).status_code == 200
+    assert client.get("/api/auth/me", headers=headers).status_code == 401
 
 
 def test_vault_upload_list_delete_and_invalid_file():

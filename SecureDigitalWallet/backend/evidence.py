@@ -22,6 +22,16 @@ from mpi_engine.sources import resolve_candidate
 router = APIRouter(prefix="/api/evidence", tags=["evidence"])
 NCCIA_PORTAL = "https://complaint.nccia.gov.pk/"
 REVIEW_MARGIN_PERCENTAGE_POINTS = 5
+TRUSTED_CLASSIFIER_SOURCES = {"kaggle_hmac_v1", "automatic_provider"}
+
+
+def latest_classifier(conn, scan_id):
+    return conn.execute(
+        """SELECT g.gpu_device, d.telemetry_json FROM gpu_jobs g JOIN gpu_job_details d ON d.job_id = g.id
+           WHERE g.scan_id = ? AND g.status = 'completed'
+           AND json_extract(d.telemetry_json, '$.reference_check') IS NULL
+           ORDER BY g.completed_at DESC, g.id DESC LIMIT 1""", (scan_id,),
+    ).fetchone()
 
 
 def gather_evidence(scan_id, owner):
@@ -33,13 +43,7 @@ def gather_evidence(scan_id, owner):
         image_verification = check_original(image, conn)
         details = conn.execute("SELECT details_json FROM scan_details WHERE scan_id = ?", (scan_id,)).fetchone()
         rows = conn.execute("SELECT * FROM scan_matches WHERE scan_id = ? ORDER BY source_category, source_ref", (scan_id,)).fetchall()
-        gpu = conn.execute(
-            """SELECT g.gpu_device, d.telemetry_json FROM gpu_jobs g JOIN gpu_job_details d ON d.job_id = g.id
-               WHERE g.scan_id = ? AND g.status = 'completed'
-               AND json_extract(d.telemetry_json, '$.reference_check') IS NULL
-               ORDER BY g.completed_at DESC, g.id DESC LIMIT 1""",
-            (scan_id,),
-        ).fetchone()
+        gpu = latest_classifier(conn, scan_id)
         reference_job = conn.execute(
             """SELECT g.gpu_device, d.telemetry_json FROM gpu_jobs g JOIN gpu_job_details d ON d.job_id = g.id
                WHERE g.scan_id = ? AND g.status = 'completed'
@@ -123,6 +127,7 @@ def gather_evidence(scan_id, owner):
         "gpu_state": "Worker-reported GPU: " + (gpu or reference_job)["gpu_device"] if gpu or reference_job else (
             "Awaiting GPU results" if candidates else "No candidates for GPU analysis"),
         "threshold": threshold, "sources": sources, "candidates": candidates,
+        "classifier_provenance": gpu_telemetry.get("result_provenance", "legacy_unverified") if gpu else None,
         "audit_status": verify_audit_chain()["status"], "audit_events": [dict(row) for row in audit],
     }, thumbnails
 
@@ -141,6 +146,7 @@ def evidence_intact(snapshot):
 @router.post("/scans/{scan_id}/reports", status_code=201)
 def prepare_report(scan_id: str, current_user: dict = Depends(get_current_user)):
     owner = current_user["id"]
+    snapshot_started_at = datetime.now(timezone.utc).isoformat()
     snapshot, thumbnails = gather_evidence(scan_id, owner)
     report_id = str(uuid.uuid4())
     pdf = render_evidence(snapshot, thumbnails)
@@ -149,12 +155,16 @@ def prepare_report(scan_id: str, current_user: dict = Depends(get_current_user))
         status = "preview_integrity_failed"
     elif any(not candidate["model"] for candidate in snapshot["candidates"]):
         status = "preview_pending_gpu"
+    elif snapshot["candidates"] and snapshot["classifier_provenance"] not in TRUSTED_CLASSIFIER_SOURCES:
+        status = "preview_unverified_gpu"
+    elif snapshot["candidates"] and all(candidate["score"] is None for candidate in snapshot["candidates"]):
+        status = "preview_unscored_gpu"
     else:
         status = "ready_for_review"
     with db_session() as conn:
         conn.execute(
             "INSERT INTO nccia_reports VALUES (?, ?, ?, 0, ?, ?, ?)",
-            (report_id, scan_id, owner, f"database:{report_id}", status, datetime.now(timezone.utc).isoformat()),
+            (report_id, scan_id, owner, f"database:{report_id}", status, snapshot_started_at),
         )
         conn.execute("INSERT INTO report_documents VALUES (?, ?, ?)", (report_id, encrypt_original(report_id, pdf), digest))
         append_audit_record("EVIDENCE_PREPARED", {
@@ -203,23 +213,26 @@ def record_consent(report_id: str, request: Consent, current_user: dict = Depend
         ).fetchone()
         if not row:
             raise HTTPException(404, "Report not found.")
-        missing_classifier = conn.execute(
-            """SELECT
-                 EXISTS (SELECT 1 FROM scan_matches WHERE scan_id = ?)
-                 AND NOT EXISTS (
-                     SELECT 1 FROM gpu_jobs g JOIN gpu_job_details d ON d.job_id = g.id
-                     WHERE g.scan_id = ? AND g.status = 'completed' AND g.completed_at <= ?
-                       AND json_extract(d.telemetry_json, '$.reference_check') IS NULL
-                 )""",
-            (row["scan_id"], row["scan_id"], row["created_at"]),
-        ).fetchone()[0]
-        if row["status"] == "preview_pending_gpu" or missing_classifier:
-            raise HTTPException(409, "Import deepfake classifier results and prepare a new PDF before handoff.")
         if row["status"] == "preview_integrity_failed":
             raise HTTPException(409, "Evidence integrity must pass before handoff.")
+        if row["status"] not in {"ready_for_review", "simulated_handoff"}:
+            raise HTTPException(409, "Run automatic GPU classification and prepare a new PDF before handoff.")
         if not request.reviewed or not request.consent or request.pdf_sha256 != row["sha256"]:
             raise HTTPException(400, "Review the matching PDF and explicitly confirm simulated handoff.")
         if not row["consent_given"]:
+            newer_result = conn.execute(
+                "SELECT 1 FROM gpu_jobs WHERE scan_id = ? AND status = 'completed' AND completed_at > ? LIMIT 1",
+                (row["scan_id"], row["created_at"]),
+            ).fetchone()
+            if newer_result:
+                raise HTTPException(409, "GPU evidence changed. Prepare and review a new PDF before handoff.")
+            matches = conn.execute("SELECT deepfake_score FROM scan_matches WHERE scan_id = ?",
+                                   (row["scan_id"],)).fetchall()
+            if matches:
+                classifier = latest_classifier(conn, row["scan_id"])
+                provenance = json.loads(classifier["telemetry_json"] or "{}").get("result_provenance") if classifier else None
+                if provenance not in TRUSTED_CLASSIFIER_SOURCES or all(match["deepfake_score"] is None for match in matches):
+                    raise HTTPException(409, "Authenticated classifier scores are required for handoff.")
             try:
                 pdf = decrypt_envelope(report_id, row["encrypted_pdf"])
             except (ValueError, InvalidTag) as exc:

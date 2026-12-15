@@ -13,7 +13,7 @@ from cryptography.exceptions import InvalidTag
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, StrictBool
+from pydantic import BaseModel, Field, StrictBool
 
 from backend.audit import append_audit_record
 from backend.auth import get_current_user
@@ -52,6 +52,7 @@ class ExportJobRequest(BaseModel):
                       "gend_deepguard", "gend_context", "reference"] = "general"
     include_original: StrictBool = False
     authorize_processing: StrictBool = False
+    decision_threshold: float | None = Field(default=None, ge=0, le=100, strict=True, allow_inf_nan=False)
 
 
 class AutomaticJobRequest(ExportJobRequest):
@@ -71,6 +72,8 @@ def export_gpu_job(req: ExportJobRequest, current_user: dict = Depends(get_curre
 
 
 def build_gpu_job(req, current_user, *, remote=False, job_id=None):
+    if req.detector == "reference" and req.decision_threshold is not None:
+        raise HTTPException(400, "Face comparison uses its own fixed cosine cutoff.")
     reference = None
     with db_session() as conn:
         scan = conn.execute(
@@ -106,6 +109,8 @@ def build_gpu_job(req, current_user, *, remote=False, job_id=None):
     job_id = job_id or str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
     manifest = {"job_id": job_id, "exported_at": now, "candidates": []}
+    if req.decision_threshold is not None:
+        manifest["decision_threshold"] = req.decision_threshold
     if not remote:
         manifest["scan_id"] = req.scan_id
     else:
@@ -268,6 +273,8 @@ def existing_operation(job_id, req, owner):
         raise HTTPException(409, "This job ID is already in use.")
     if manifest.get("requested_detector") != req.detector:
         raise HTTPException(409, "This job ID already belongs to another detector.")
+    if manifest.get("decision_threshold") != req.decision_threshold:
+        raise HTTPException(409, "This job ID already belongs to a different classification cutoff.")
     if row["status"] == "completed":
         return {"job_id": job_id, "status": "completed", "imported_count": len(manifest["candidates"])}
     if row["status"] == "running":
@@ -304,7 +311,8 @@ def run_automatic_gpu(req: AutomaticJobRequest, current_user: dict = Depends(get
         job_id, archive = build_gpu_job(req, current_user, remote=True, job_id=operation)
         result = provider.run_job(archive.getvalue(), req.detector, MAX_RESULTS_BYTES, progress)
         progress("Verifying and importing results")
-        return apply_gpu_results(job_id, result, current_user, automatic=True)
+        return apply_gpu_results(job_id, result, current_user, automatic=True,
+                                 provenance="kaggle_hmac_v1" if provider is kaggle_gpu else "automatic_provider")
     except colab_gpu.ColabError as exc:
         connection_snapshot = (time.monotonic(), {
             "state": exc.status, "message": str(exc), "authorization_required": exc.authorization_required,
@@ -334,6 +342,13 @@ def mark_interrupted_colab_jobs():
         )
 
 
+def unique_result_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate GPU result field.")
+    return fields
+
+
 def read_results(raw: bytes) -> dict:
     if len(raw) > MAX_RESULTS_BYTES:
         raise HTTPException(413, "GPU result archive exceeds the size limit.")
@@ -343,11 +358,11 @@ def read_results(raw: bytes) -> dict:
                 relative = PurePosixPath(name)
                 if relative.is_absolute() or ".." in relative.parts or "\\" in name or ":" in name:
                     raise HTTPException(400, "Unsafe path in ZIP archive.")
-            if archive.namelist().count(RESULTS_MEMBER) != 1:
+            if archive.namelist() != [RESULTS_MEMBER]:
                 raise HTTPException(400, "Expected one results.json file in the GPU archive.")
             if archive.getinfo(RESULTS_MEMBER).file_size > MAX_RESULTS_BYTES:
                 raise HTTPException(413, "GPU result document exceeds the size limit.")
-            results = json.loads(archive.read(RESULTS_MEMBER))
+            results = json.loads(archive.read(RESULTS_MEMBER), object_pairs_hook=unique_result_fields)
     except (zipfile.BadZipFile, ValueError, RuntimeError, NotImplementedError) as exc:
         raise HTTPException(400, "Invalid GPU results ZIP or JSON.") from exc
     if not isinstance(results, dict):
@@ -397,7 +412,7 @@ async def import_gpu_results(job_id: str, file: UploadFile = File(...), current_
     return apply_gpu_results(job_id, await file.read(MAX_RESULTS_BYTES + 1), current_user)
 
 
-def apply_gpu_results(job_id, raw, current_user, *, automatic=False):
+def apply_gpu_results(job_id, raw, current_user, *, automatic=False, provenance="manual_unverified"):
     result = read_results(raw)
     if result.get("job_id") != job_id:
         raise HTTPException(400, "Job ID mismatch in results.json.")
@@ -423,6 +438,7 @@ def apply_gpu_results(job_id, raw, current_user, *, automatic=False):
         if not job["manifest_json"]:
             raise HTTPException(409, "Export a fresh job from a verified scan.")
         manifest = json.loads(job["manifest_json"])
+        decision_threshold = manifest.get("decision_threshold", threshold)
         model = manifest.get("model_name", LEGACY_MODEL)
         revision = manifest.get("model_revision")
         if revision is not None and result.get("model_revision") != revision:
@@ -472,6 +488,7 @@ def apply_gpu_results(job_id, raw, current_user, *, automatic=False):
                                       or result.get("gend_policy") != manifest.get("gend_policy")):
             raise HTTPException(400, "GenD policy or cutoff does not match the exported job.")
         expected = {candidate["candidate_id"]: candidate["sha256"] for candidate in manifest["candidates"]}
+        decisions = {}
         reference_scores = {}
         recovered_candidates = []
         if len(items) != len(expected):
@@ -557,22 +574,27 @@ def apply_gpu_results(job_id, raw, current_user, *, automatic=False):
                             or not all(valid_score(value) for value in views)
                             or not math.isclose(score, aggregate_gend_views(views), rel_tol=0, abs_tol=1e-6)):
                         raise HTTPException(400, "GenD likelihood must agree with the six exported view scores.")
-                label = "Likely manipulated" if score >= threshold else "Not flagged"
+                label = "Likely manipulated" if score >= decision_threshold else "Not flagged"
                 if model == FACE_SWAP_MODEL:
                     views = item.get("view_scores")
                     if (not isinstance(views, list) or len(views) != 2
                             or not all(valid_score(value) for value in views)
                             or score != min(views)):
                         raise HTTPException(400, "Face-swap result must include two scores agreeing with its likelihood.")
-                    if score < threshold <= max(views):
+                    if score < decision_threshold <= max(views):
                         label = "Uncertain / Face crop and full image disagree"
             conn.execute(
                 """UPDATE scan_matches SET deepfake_score = ?, deepfake_label = ?, deepfake_model = ?
                    WHERE id = ? AND scan_id = ?""",
                 (score, label, model_label, candidate_id, job["scan_id"]),
             )
+            decisions[candidate_id] = {"deepfake_score": score, "deepfake_label": label, "deepfake_model": model_label}
         telemetry = {key: result[key] for key in
                      ("benchmark", "cuda", "threshold", "model_revision", "runtime_evidence") if key in result}
+        telemetry["result_provenance"] = provenance
+        telemetry["result_sha256"] = compute_sha256(raw)
+        if not reference_results:
+            telemetry.update(worker_threshold=threshold, threshold=decision_threshold, candidate_decisions=decisions)
         if uses_grace:
             telemetry.update(grace_revision=GRACE_REVISION, grace_weights_sha256=GRACE_WEIGHTS_SHA256)
         if uses_dino:
@@ -603,6 +625,7 @@ def apply_gpu_results(job_id, raw, current_user, *, automatic=False):
         append_audit_record("GPU_RESULTS_IMPORTED", {
             "user_id": current_user["id"], "job_id": job_id, "scan_id": job["scan_id"],
             "gpu_device": device, "count": len(items), "model": model,
+            "provenance": provenance, "result_sha256": telemetry["result_sha256"],
             **({"reference_sha256": manifest["reference_sha256"]} if reference_results else {}),
         }, conn=conn)
     return {"job_id": job_id, "status": "completed", "imported_count": len(items)}
@@ -622,4 +645,11 @@ def get_gpu_job(job_id: str, current_user: dict = Depends(get_current_user)):
             "SELECT * FROM scan_matches WHERE scan_id = ? ORDER BY source_category, source_ref",
             (job["scan_id"],),
         ).fetchall()
-    return {"job": dict(job), "results": [dict(match) for match in matches]}
+    telemetry = json.loads(job["telemetry_json"] or "{}")
+    decisions = telemetry.get("candidate_decisions")
+    results = [dict(match) for match in matches]
+    if decisions is not None:
+        results = [{**row, **decisions[row["id"]]} for row in results if row["id"] in decisions]
+    elif job["status"] != "completed":
+        results = [{**row, "deepfake_score": None, "deepfake_label": None, "deepfake_model": None} for row in results]
+    return {"job": dict(job), "results": results}

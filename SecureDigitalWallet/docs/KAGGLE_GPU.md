@@ -1,5 +1,15 @@
 # Free Kaggle GPU for public research batches
 
+Set **Classification cutoff (%)** on the Evidence page before running the job. The default candidate-only GenD review uses 59%. The wallet binds an override to the issued job and applies it to the returned score. Checkpoint weights, model score aggregation and internal corroboration gates are unchanged. A new cutoff requires a new job ID.
+
+The authenticated release run used six new genuine controls and six new SimSwap images from the pinned Swappir data. At 59%, the wallet caught six swaps and falsely flagged four genuine controls. All 12 results were authenticated and automatically imported on a Tesla T4. [Frozen manifest](../artifacts/gpu-automation/kaggle-authenticated-fresh-manifest.json) · [Per-image results](../artifacts/gpu-automation/kaggle-authenticated-fresh-results.json)
+
+The wallet authenticates the exact Kaggle result bytes using HMAC-SHA256 and a fresh 256-bit secret shared only with the private batch. It then verifies the issued job, candidate digests, pinned models and CUDA result before import. This protects the result against alteration and replay across jobs. It relies on the private Kaggle execution environment and does not provide independent hardware attestation. The application preserves each job's decisions, provenance and result archive digest. Manual imports are marked as unverified previews and cannot authorize the simulated handoff for a matched scan.
+
+**Reconnect GPU** checks API reachability and reported GPU quota. Kaggle assigns the GPU when a batch starts. If the wallet process stops during a batch, restart it, check your Kaggle account for an orphaned private batch, and start a new scan if needed.
+
+For the assignment demonstration on the built-in synthetic corpus, choose **General image classifier (ViT)** to exercise the custom CUDA preprocessing kernel and GPU inference. Candidate-only face-swap modes use different pipelines. [Fresh Windows wallet T4 evidence](../artifacts/gpu-automation/fresh-kaggle-audit-t4.json)
+
 The wallet uses the official Kaggle CLI to submit a private GPU batch, poll its status, retrieve its JSON result and request deletion of the batch. This path starts directly from **Run GPU Scan** and needs no browser during normal scans. Kaggle account verification, GPU quota and availability apply. [Kaggle batch guidance](https://www.kaggle.com/docs/efficient-gpu-usage) · [CLI batch commands](https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md)
 
 1. Use an account that already has access to Kaggle GPU notebooks. Install `kaggle==2.2.5` and `six==1.17.0` in the CLI environment. Authorize the CLI once using Kaggle OAuth or its documented local API credential file. On a fresh installation where `kaggle auth login` exits before opening OAuth, use `python -c 'from kaggle import KaggleApi; KaggleApi().auth_login_cli()'` in that environment. [CLI authorization](https://github.com/Kaggle/kaggle-cli/blob/main/docs/README.md#authentication)

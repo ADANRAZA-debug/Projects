@@ -1,5 +1,19 @@
 # Final submission audit
 
+## Configurable cutoff and authenticated Kaggle update
+
+The Evidence screen now exposes a per-job classification cutoff. The default GenD review uses 59%. An override changes the reported classification while keeping the GPU scores, internal corroboration rules and model files unchanged. The wallet retains each job's decisions when a later job uses a different cutoff.
+
+Kaggle results now require a per-job HMAC before the wallet checks job identity, candidate digests, pinned model metadata and CUDA telemetry. Manual results and older imports without recorded provenance can produce an evidence preview. A matched scan requires automatic classifier results with at least one scored candidate before a fresh PDF can be used for simulated handoff. The HMAC authenticates the private batch's result within the Kaggle trust boundary. Independent hardware attestation is unavailable through this integration.
+
+The updated ZIP passed 42 tests from a clean Windows extraction, and the production frontend built. A localhost Chrome test verified the visible 59% default and sent a 72.5% override. The exported manifest retained the 59% worker policy and carried the override separately. A genuine Kaggle T4 ViT job also verified the custom CUDA kernel at a 14×14 grid of 16×16 threads. Two scores, 6.20% and 7.64%, crossed the requested 5% cutoff while the worker's baseline remained 50%. This was a synthetic configuration test. [T4 cutoff proof](../artifacts/gpu-automation/kaggle-authenticated-cutoff-demo.json)
+
+The fresh 12-image SimSwap evaluation used six genuine controls and six swaps, with no original supplied to the classifier. The samples were frozen before the job and screened against 72 prior Kaggle images. The official Kaggle API assigned a Tesla T4 with CUDA 13.0 and PyTorch 2.11.0+cu130. Two Windows MPI ranks confirmed all twelve candidate inputs. The wallet authenticated and imported every score, verified the PDF digest and completed the simulated handoff after consent. The 59% default detected six swaps, missed zero and falsely flagged four genuine photos. **Accuracy was 8/12 (66.7%), precision 60%, recall 100%, specificity 33.3%.** The earlier 12/12 cohort remains a separate measurement. The fresh result shows material variance even within one swap generator. [Frozen manifest](../artifacts/gpu-automation/kaggle-authenticated-fresh-manifest.json) · [Scores and CUDA evidence](../artifacts/gpu-automation/kaggle-authenticated-fresh-results.json)
+
+Both private batches were absent from the Kaggle CLI listing after cleanup. Scheduling still depends on the account's free quota and capacity. The grade below describes the historical audit. The instructor determines the final score.
+
+## Historical audit before this update
+
 **Verdict: READY WITH LIMITATIONS. Estimated 9.2/10.** This is an examiner-style estimate. Confidence is high for the local vault, MPI workflow and packaging, and lower for GPU repeatability on a new machine. The original submission was compared with sections 3–11 of the CS426 Assignment 3 rubric.
 
 | Category | Available | Estimated | Verified evidence and remaining weakness |

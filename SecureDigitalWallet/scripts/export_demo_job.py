@@ -48,7 +48,7 @@ def finish_demo(client, folder, results_path):
         manifest = json.loads(archive.read("gpu_job/manifest.json"))
     if not manifest["candidates"] or any(not candidate["source_ref"].startswith(("SW-CORPUS/", "SM-CORPUS/"))
                                          for candidate in manifest["candidates"]):
-        raise ValueError("This automated handoff is limited to the generated demonstration job.")
+        raise ValueError("This preview is limited to the generated demonstration job.")
     job_id, scan_id = reference["job_id"], reference["scan_id"]
     raw_results = results_path.read_bytes()
     with ZipFile(results_path) as archive:
@@ -69,20 +69,17 @@ def finish_demo(client, folder, results_path):
         raise ValueError("Wallet evidence does not agree with the result archive.")
     report = client.post(f"{review_base}/reports", headers=headers).raise_for_status().json()
     pdf = client.get(report["download_path"], headers=headers).raise_for_status().content
-    if not report["ready_for_review"] or hashlib.sha256(pdf).hexdigest() != report["pdf_sha256"]:
-        raise ValueError("The report is not ready or its digest did not match.")
-    handoff = client.post(f"/api/evidence/reports/{report['report_id']}/consent", headers=headers,
-                          json={"reviewed": True, "consent": True, "pdf_sha256": report["pdf_sha256"]},
-                          ).raise_for_status().json()
+    if report["status"] != "preview_unverified_gpu" or hashlib.sha256(pdf).hexdigest() != report["pdf_sha256"]:
+        raise ValueError("The manual preview status or PDF digest did not match.")
     audit = client.get("/api/audit/verify", headers=headers).raise_for_status().json()
     if not audit["valid"]:
         raise ValueError("The wallet audit chain did not verify.")
     proof = {"job_id": job_id, "scan_id": scan_id, "mpi": scan["details"],
              "results_zip_sha256": hashlib.sha256(raw_results).hexdigest(), "cuda_worker": results,
-             "review": review, "report": report, "handoff": handoff, "audit": audit}
+             "review": review, "report": report, "audit": audit}
     (folder / "evidence-final.pdf").write_bytes(pdf)
     (folder / "automated-demo-proof.json").write_text(json.dumps(proof, indent=2), encoding="utf-8")
-    print(f"Verified {len(score_by_id)} candidates, PDF {report['pdf_sha256']}, {handoff['status']}.")
+    print(f"Verified {len(score_by_id)} candidates and preview PDF {report['pdf_sha256']}.")
 
 
 def main():
@@ -90,7 +87,7 @@ def main():
     parser.add_argument("--url", help="Use an already running local wallet over HTTP.")
     parser.add_argument("--output", type=Path, default=Path("artifacts/demo"))
     parser.add_argument("--finish-synthetic-demo", type=Path, metavar="RESULT_ZIP",
-                        help="Import the CUDA ZIP and record a handoff for the synthetic demo.")
+                        help="Import the CUDA ZIP and prepare a PDF preview for the synthetic demo.")
     args = parser.parse_args()
     folder = args.output.resolve()
     def run(client):

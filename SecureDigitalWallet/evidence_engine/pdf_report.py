@@ -29,6 +29,10 @@ def render_evidence(snapshot: dict, thumbnails: dict[str, bytes]) -> bytes:
     line(f"Vault integrity {snapshot['image']['integrity']}")
     line(f"Search outcome {snapshot['outcome']}")
     line(f"GPU state {snapshot['gpu_state']}")
+    provenance = {"kaggle_hmac_v1": "Authenticated Kaggle batch", "automatic_provider": "Automatic GPU provider",
+                  "manual_unverified": "Unverified manual import", "legacy_unverified": "Unverified legacy import"}
+    if snapshot.get("classifier_provenance") in provenance:
+        line("Classifier result origin " + provenance[snapshot["classifier_provenance"]])
     if snapshot["threshold"] is not None:
         line(f"Classifier threshold {snapshot['threshold']}%")
     line("Source coverage", "Heading2")

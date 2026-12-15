@@ -1,10 +1,12 @@
 """Submit an approved public-data batch through the official Kaggle CLI."""
 import base64
+import hmac
 import io
 import json
 import logging
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import tempfile
@@ -22,6 +24,7 @@ RUN_SECONDS = 1200
 QUEUE_SECONDS = 3600
 ACCELERATORS = {"NvidiaTeslaT4": "T4", "NvidiaL4": "L4"}
 RESULT_NAME = "wallet-scores.json"
+RESULT_DOMAIN = b"SecureDigitalWallet Kaggle result v1\x00"
 log = logging.getLogger(__name__)
 
 
@@ -67,13 +70,21 @@ def connection_status(*, verify_cuda=False):
         return {"state": "Unavailable", "message": "Set SDW_KAGGLE_OWNER to your GPU-enabled Kaggle account."}
     try:
         device = ACCELERATORS[accelerator()]
-        cli("quota", timeout=15)
+        quotas = json.loads(cli("quota", "--format", "json", timeout=15))
     except ColabError as exc:
         return {"state": exc.status, "message": str(exc)}
+    except ValueError:
+        return {"state": "Disconnected", "message": "Kaggle returned an unreadable quota response."}
+    if not isinstance(quotas, list):
+        return {"state": "Disconnected", "message": "Kaggle returned an unreadable quota response."}
+    for quota in quotas:
+        if (isinstance(quota, dict) and quota.get("resource") == "GPU"
+                and re.fullmatch(r"0+(?:\.0+)?h", str(quota.get("remaining", "")))):
+            return {"state": "Unavailable", "message": "Kaggle reports no GPU quota remaining."}
     return {"state": "Connected", "message": f"Kaggle API reachable. The batch will verify {device} availability when scheduled."}
 
 
-def write_batch(folder, job, detector, slug, device="T4"):
+def write_batch(folder, job, detector, slug, device="T4", *, result_key=None):
     with ZipFile(io.BytesIO(job)) as archive:
         manifest = json.loads(archive.read("gpu_job/manifest.json"))
         candidates = {name: archive.read(name) for name in archive.namelist() if name.startswith("gpu_job/images/")}
@@ -84,6 +95,7 @@ def write_batch(folder, job, detector, slug, device="T4"):
     project = {path: base64.b64encode((BASE_DIR / path).read_bytes()).decode("ascii") for path in WORKER_FILES}
     images = {name: base64.b64encode(data).decode("ascii") for name, data in candidates.items()}
     header = f"DETECTOR = {detector!r}\nDEVICE = {device!r}\nSOURCE = {project!r}\nMANIFEST = {manifest!r}\nIMAGES = {images!r}\n"
+    header += f"RESULT_KEY = {(result_key or secrets.token_bytes(32)).hex()!r}\nRESULT_DOMAIN = {RESULT_DOMAIN!r}\n"
     runner = (BASE_DIR / "scripts/kaggle_wallet_entry.py").read_text(encoding="utf-8")
     (folder / "wallet_batch.py").write_text(header + runner, encoding="utf-8")
     (folder / "kernel-metadata.json").write_text(json.dumps({
@@ -112,13 +124,33 @@ def failed_batch_message(slug, device):
     return default
 
 
+def authenticated_result(path, key, limit):
+    try:
+        with path.open("rb") as handle:
+            envelope = handle.read(4 * ((limit + 2) // 3) + 257)
+        if len(envelope) > 4 * ((limit + 2) // 3) + 256:
+            raise ValueError("Oversized envelope")
+        document = json.loads(envelope)
+        if not isinstance(document, dict) or document.keys() != {"result", "hmac_sha256"}:
+            raise ValueError("Invalid result envelope")
+        result = base64.b64decode(document["result"], validate=True)
+        tag = document["hmac_sha256"]
+        if (len(result) > limit or not isinstance(tag, str) or not re.fullmatch(r"[0-9a-f]{64}", tag)
+                or not hmac.compare_digest(tag, hmac.digest(key, RESULT_DOMAIN + result, "sha256").hex())):
+            raise ValueError("Unauthenticated result")
+        return result
+    except (OSError, ValueError, TypeError, RecursionError):
+        raise ColabError("Kaggle result authentication failed. No results were imported.") from None
+
+
 def run_job(job, detector, max_result_bytes, progress):
     hardware = accelerator()
     device = ACCELERATORS[hardware]
     slug = f"{owner()}/sdw-batch-{uuid.uuid4().hex[:20]}"
+    result_key = secrets.token_bytes(32)
     with tempfile.TemporaryDirectory(prefix="kaggle-", dir=settings.PRIVATE_EVIDENCE_DIR) as directory:
         folder = Path(directory)
-        write_batch(folder, job, detector, slug, device)
+        write_batch(folder, job, detector, slug, device, result_key=result_key)
         try:
             progress(f"Submitting a private Kaggle {device} batch")
             cli("kernels", "push", "-p", directory, "--accelerator", hardware, "-t", str(RUN_SECONDS))
@@ -147,11 +179,10 @@ def run_job(job, detector, max_result_bytes, progress):
                 raise ColabError(f"The Kaggle {device} batch exceeded the {why}.", "Unavailable")
             progress("Downloading and verifying Kaggle results")
             cli("kernels", "output", slug, "-p", directory, "--file-pattern", r"^wallet-scores\.json$")
+            result = authenticated_result(folder / RESULT_NAME, result_key, max_result_bytes)
             try:
-                with (folder / RESULT_NAME).open("rb") as handle:
-                    result = handle.read(max_result_bytes + 1)
-                metrics = json.loads(result) if len(result) <= max_result_bytes else None
-            except (OSError, ValueError):
+                metrics = json.loads(result)
+            except (ValueError, RecursionError):
                 metrics = None
             if not isinstance(metrics, dict) or device not in str(metrics.get("gpu_device")).split():
                 raise ColabError(f"Kaggle returned no valid NVIDIA {device} result.")

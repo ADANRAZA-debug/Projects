@@ -3,6 +3,7 @@ import argparse
 import hashlib
 from io import BytesIO
 import json
+import logging
 from collections import Counter
 from pathlib import Path
 import re
@@ -132,6 +133,9 @@ def run(directory, output, *, preflight=False, detector="gend"):
                 print(f"Verified {len(matched_ids)} exact MPI matches and candidate-only batch packaging locally.", flush=True)
                 return
             device = ACCELERATORS[accelerator()]
+            report_path = f"/api/evidence/scans/{batch_scan}/reports"
+            previous = client.post(report_path).raise_for_status().json()
+            assert previous["status"] == "preview_pending_gpu"
             print(f"Submitting {len(matched_ids)} MPI-confirmed candidates in one {device} batch.", flush=True)
             response = client.post("/api/gpu-jobs/automatic/run", json={"scan_id": batch_scan, "detector": detector,
                                    "authorize_processing": True, "public_research_inputs": True})
@@ -144,6 +148,22 @@ def run(directory, output, *, preflight=False, detector="gend"):
             classifier_components = telemetry.pop("classifier_components", {})
             threshold = telemetry["threshold"]
             assert device in telemetry["runtime_evidence"]["device"].split()
+            assert telemetry["result_provenance"] == "kaggle_hmac_v1"
+            assert client.post(previous["download_path"].replace("/pdf", "/consent"), json={
+                "reviewed": True, "consent": True, "pdf_sha256": previous["pdf_sha256"],
+            }).status_code == 409
+            report = client.post(report_path).raise_for_status().json()
+            pdf = client.get(report["download_path"]).raise_for_status().content
+            assert hashlib.sha256(pdf).hexdigest() == report["pdf_sha256"]
+            handoff_path = report["download_path"].replace("/pdf", "/consent")
+            consent = {"reviewed": True, "consent": True, "pdf_sha256": report["pdf_sha256"]}
+            if report["ready_for_review"]:
+                assert client.post(handoff_path, json={**consent, "consent": False}).status_code == 400
+                handoff = client.post(handoff_path, json=consent).raise_for_status().json()["status"]
+            else:
+                assert report["status"] == "preview_unscored_gpu"
+                assert client.post(handoff_path, json=consent).status_code == 409
+                handoff = report["status"]
             rows = []
             for match in recorded["results"]:
                 item = candidates[matched_ids[match["id"]]]
@@ -158,13 +178,18 @@ def run(directory, output, *, preflight=False, detector="gend"):
                "threshold": threshold, "images": len(rows), "job_id": job["job_id"], "kaggle_gpu": device,
                "accuracy_percent": round(100 * (counts["TP"] + counts["TN"]) / len(rows), 2),
                "outcomes": {outcome: counts[outcome] for outcome in ("TP", "TN", "FP", "FN", "unscored")},
-               "telemetry": telemetry, "rows": rows}
+               "telemetry": telemetry, "rows": rows,
+               "workflow": {"mpi_exact_matches": len(matched_ids), "mpi_ranks": 2,
+                            "manifest_sha256": hashlib.sha256((directory / "manifest.json").read_bytes()).hexdigest(),
+                            "pdf_sha256": report["pdf_sha256"], "handoff": handoff}}
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(results["outcomes"]))
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--prepare-only", action="store_true")

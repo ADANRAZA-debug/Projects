@@ -27,7 +27,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def select(directory, previous):
+def select(directory, previous, *, seed=SEED, excluded_ids=()):
     directory.mkdir(parents=True, exist_ok=True)
     manifest_path = directory / "manifest.json"
     if manifest_path.exists():
@@ -35,14 +35,14 @@ def select(directory, previous):
     prior_bytes = [path.read_bytes() for folder in previous for path in folder.glob("*.jpg")]
     prior_hashes = {digest(payload) for payload in prior_bytes}
     fingerprints = [int(compute_phash(BytesIO(payload)), 16) for payload in prior_bytes]
-    entries, used_ids = [], set()
+    entries, used_ids = [], set(excluded_ids)
     base = f"https://huggingface.co/datasets/{DATASET}/resolve/{REVISION}/"
     with ThreadPoolExecutor(max_workers=2) as pool:
         pending = {label: pool.submit(ZipFile, RemoteZip(base + name)) for label, name in ARCHIVES.items()}
     for label, archive_name in ARCHIVES.items():
         count = 0
         with pending[label].result() as archive:
-            names = sorted(archive.namelist(), key=lambda name: digest(f"{SEED}:{label}:{name}".encode()))
+            names = sorted(archive.namelist(), key=lambda name: digest(f"{seed}:{label}:{name}".encode()))
             for name in names:
                 match = MEMBERS[label].fullmatch(name)
                 if not match:
@@ -79,7 +79,7 @@ def select(directory, previous):
     assert sum((directory / row["file"]).stat().st_size for row in entries) <= MAX_IMAGE_BYTES
     manifest = {"dataset": DATASET, "revision": REVISION, "generator": "SimSwap", "source_corpus": "CelebA-HQ",
                 "postprocessing": "Publisher GPEN restoration in both classes, then longest side at most 384 pixels and JPEG quality 85 for Kaggle transfer",
-                "license": "CC BY-NC 4.0 per Swappir dataset card", "images": len(entries), "seed": SEED,
+                "license": "CC BY-NC 4.0 per Swappir dataset card", "images": len(entries), "seed": seed,
                 "selection": "Six per class in seeded hash order; disjoint source IDs; SHA-256 and pHash distance > 6 against accepted images and supplied prior candidates",
                 "entries": entries}
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -90,5 +90,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--prior", type=Path, action="append", default=[])
+    parser.add_argument("--seed", default=SEED)
+    parser.add_argument("--exclude-sources-from", type=Path, help="Earlier Swappir manifest with source IDs to exclude.")
     arguments = parser.parse_args()
-    select(arguments.directory, arguments.prior)
+    excluded = ()
+    if arguments.exclude_sources_from:
+        earlier = json.loads(arguments.exclude_sources_from.read_text(encoding="utf-8"))
+        if earlier["dataset"] != DATASET:
+            parser.error("Source ID exclusions require a Swappir manifest.")
+        excluded = {source for row in earlier["entries"] for source in row["source_ids"]}
+    select(arguments.directory, arguments.prior, seed=arguments.seed, excluded_ids=excluded)

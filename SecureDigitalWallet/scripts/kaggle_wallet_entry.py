@@ -1,5 +1,6 @@
 # The wallet prepends the pinned worker source, candidate manifest and image bytes.
 import base64
+import hmac
 import json
 import os
 from pathlib import Path
@@ -33,4 +34,6 @@ with tempfile.TemporaryDirectory(prefix="sdw-kaggle-") as directory:
                    check=True, timeout=1100)
     with ZipFile(root / "result.zip") as archive:
         scores = archive.read("gpu_results/results.json")
-    Path("/kaggle/working/wallet-scores.json").write_bytes(scores)
+    authentication = hmac.digest(bytes.fromhex(RESULT_KEY), RESULT_DOMAIN + scores, "sha256").hex()
+    envelope = {"result": base64.b64encode(scores).decode("ascii"), "hmac_sha256": authentication}
+    Path("/kaggle/working/wallet-scores.json").write_text(json.dumps(envelope), encoding="utf-8")
