@@ -13,6 +13,7 @@ type Candidate = { id: string; source_category: string; source_ref: string; sour
 type Review = { outcome: string; gpu_state: string; threshold: number | null; image: { filename: string; integrity: string }; candidates: Candidate[] };
 type Report = { report_id: string; pdf_sha256: string; download_path: string; ready_for_review: boolean; status: string };
 type Audit = { id: number; event_type: string; created_at: string; curr_hash: string };
+type ColabStatus = { state: "Connected" | "Processing" | "Disconnected" | "Unavailable"; message: string; provider?: string; configured?: boolean; authorization_required?: boolean; job?: { id: string; status: string } | null };
 const sources: Record<string, string> = { surface_web: "Surface web (simulated)", social_media: "Social media (simulated)", deep_web: "Deep web (simulated)", dark_web: "Dark web (simulated)", instagram: "Authorized Instagram imports" };
 const tabs = ["Vault", "Distributed scans", "Evidence", "Audit trail"] as const;
 type Tab = typeof tabs[number];
@@ -63,6 +64,8 @@ function App() {
   const [detector, setDetector] = useState("general");
   const [includeOriginal, setIncludeOriginal] = useState(false);
   const [authorizeProcessing, setAuthorizeProcessing] = useState(false);
+  const [authorizeColab, setAuthorizeColab] = useState(false);
+  const [colab, setColab] = useState<ColabStatus>({ state: "Unavailable", message: "Checking the configured GPU." });
   const [report, setReport] = useState<Report>();
   const [downloaded, setDownloaded] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -71,6 +74,8 @@ function App() {
   const [chain, setChain] = useState<{ status: string; total_records: number }>();
   const selectedImage = images.find(image => image.id === selected);
   const hasImportedCandidates = review?.candidates.some(candidate => !candidate.is_simulated);
+  const usesKaggle = colab.provider === "Kaggle GPU";
+  const automaticDetector = detector === "gend_rescue" || detector === "gend_review";
 
   async function work(label: string, action: () => Promise<void>) {
     setError(""); setMessage(""); setBusy(label);
@@ -108,9 +113,35 @@ function App() {
       request("/evidence/scans/" + scanId + "/review", token).then(r => r.json()),
     ]);
     setScan(details); setReview(evidence); setReport(undefined); setConsent(false); setDownloaded(false); setPortal("");
-    setAuthorizeProcessing(false); setIncludeOriginal(false);
+    setAuthorizeProcessing(false); setIncludeOriginal(false); setAuthorizeColab(false);
     setJobId(sessionStorage.getItem("sdwJob-" + scanId) || "");
   }
+
+  const evidenceScan = scan?.scan.id;
+  useEffect(() => {
+    if (!token || tab !== "Evidence" || !evidenceScan) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    async function updateStatus() {
+      try {
+        const current: ColabStatus = await request("/gpu-jobs/automatic/status?scan_id=" + encodeURIComponent(evidenceScan!), token).then(r => r.json());
+        if (cancelled) return;
+        setColab(current);
+        const key = "sdwAutoJob-" + evidenceScan;
+        if (current.job?.id === sessionStorage.getItem(key) && current.job?.status === "completed") {
+          sessionStorage.removeItem(key);
+          await loadScan(evidenceScan!);
+          if (!cancelled) setMessage("Verified GPU results are available in candidate evidence.");
+        }
+      } catch {
+        if (!cancelled) setColab(current => ({ ...current, state: "Disconnected", message: "Cannot reach the wallet. Reconnecting does not resend this GPU job." }));
+      } finally {
+        if (!cancelled) timer = setTimeout(updateStatus, 4000);
+      }
+    }
+    void updateStatus();
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [token, tab, evidenceScan]);
 
   async function changeTab(next: Tab) {
     setTab(next); setError(""); setMessage("");
@@ -228,21 +259,57 @@ function App() {
       <Panel title="Candidate analysis" icon={<Cpu size={20}/>}><p><strong>{review.outcome}</strong> · {review.image.filename}</p>
         <div className="checks"><span className="tag">{review.gpu_state}</span>{review.threshold !== null && <span className="tag">Threshold {review.threshold}%</span>}<span className="tag">Integrity {review.image.integrity}</span></div>
         {review.threshold !== null && <p className="hint">Genuine photos can score high and face swaps can score low. Review the source and other evidence before drawing a conclusion.</p>}
-        {!!review.candidates.length && <><p className="hint">Export saves candidate files to your device. Upload only images you have permission to process in the GPU service.</p><div className="actions"><label>Detector <select value={detector} onChange={event => { setDetector(event.target.value); setIncludeOriginal(false); }}><option value="reference">Compare with original (SFace)</option><option value="gend">Face swaps without original (GenD)</option><option value="gend_grace">Portrait-video frames without original (GenD + GRACE)</option><option value="still_photo">Still photos without original (GenD + GRACE + DINOv3)</option><option value="face_swap">Face swaps (DeepGuard B4)</option><option value="general">General image classifier (ViT)</option></select></label><button disabled={!!busy || (detector === "reference" && !includeOriginal) || (hasImportedCandidates && !authorizeProcessing)} onClick={() => void work("Packaging authorized candidates", async () => {
+        {!!review.candidates.length && <>
+        <div className="actions"><label>Detector <select value={detector} onChange={event => {
+          setDetector(event.target.value); setIncludeOriginal(false); setAuthorizeColab(false);
+        }}><option value="reference">Compare with original (SFace)</option><option value="gend_review">Face-swap review without original (GenD + GRACE + DINOv3)</option><option value="gend_rescue">Face swaps without original (GenD + DINOv3)</option><option value="gend">Face swaps without original (GenD)</option><option value="gend_grace">Portrait-video frames without original (GenD + GRACE)</option><option value="still_photo">Still photos without original (GenD + GRACE + DINOv3)</option><option value="face_swap">Face swaps (DeepGuard B4)</option><option value="general">General image classifier (ViT)</option></select></label>
+        <button className="primary" disabled={!!busy || (!colab.authorization_required && colab.state !== "Connected") || !authorizeColab || (detector === "reference" && (!includeOriginal || usesKaggle))} onClick={() => void work(colab.authorization_required ? "Waiting for Google sign-in in Chrome" : "Running GPU scan", async () => {
+          if (colab.authorization_required) {
+            const status: ColabStatus = await request("/gpu-jobs/automatic/google-login", token, { method: "POST" }).then(r => r.json());
+            setColab(status);
+            if (status.state !== "Connected") throw new Error(status.message);
+            setBusy("Running GPU scan");
+          }
+          const key = "sdwAutoJob-" + scan.scan.id;
+          const previous = sessionStorage.getItem(key);
+          const terminal = colab.job?.id === previous && colab.job?.status !== "running";
+          const operation = (terminal ? null : previous) || crypto.randomUUID();
+          sessionStorage.setItem(key, operation);
+          const result = await request("/gpu-jobs/automatic/run", token, { method: "POST", body: JSON.stringify({
+            scan_id: scan.scan.id, detector, include_original: includeOriginal, authorize_processing: true, operation_id: operation,
+            public_research_inputs: usesKaggle,
+          }) }).then(r => r.json());
+          if (result.status === "completed") {
+            sessionStorage.removeItem(key);
+            await loadScan(scan.scan.id);
+            setMessage("Verified GPU results are available in candidate evidence.");
+          }
+        })}>Run GPU Scan</button>
+        <button disabled={!!busy || colab.state === "Processing"} onClick={() => void work("Checking the GPU connection", async () => {
+          const status = await request("/gpu-jobs/automatic/reconnect", token, { method: "POST" }).then(r => r.json());
+          setColab(current => ({ ...current, ...status }));
+        })}>Reconnect GPU</button></div>
+        <p className="hint" role="status"><strong>{busy === "Waiting for Google sign-in in Chrome" ? busy : colab.state}</strong> · {colab.message}</p>
+        {colab.authorization_required && <p className="hint">Run GPU Scan opens Google sign-in in Chrome. After you approve access, the wallet starts the scan automatically.</p>}
+        {colab.configured && <label className="consent"><input type="checkbox" checked={authorizeColab} onChange={event => setAuthorizeColab(event.target.checked)}/> {usesKaggle ? "These candidates are synthetic or publicly redistributable research images. I authorize sending them to a private Kaggle batch." : `I have permission to process these candidate images${detector === "reference" ? " and the original" : ""} on ${colab.provider || "the configured GPU"}.`}</label>}
+        {detector === "reference" && <label className="consent"><input type="checkbox" checked={includeOriginal} onChange={event => { setIncludeOriginal(event.target.checked); setAuthorizeColab(false); }}/> Include the decrypted original for the SFace comparison.</label>}
+        <details><summary>Manual GPU job</summary>
+        <p className="hint">Export a ZIP for a separate GPU session and import the result here.</p>
+        {automaticDetector && <p className="hint">Use Run GPU Scan for corroborated GenD detection.</p>}
+        <button disabled={!!busy || automaticDetector || (detector === "reference" && !includeOriginal) || (hasImportedCandidates && !authorizeProcessing)} onClick={() => void work("Packaging authorized candidates", async () => {
           const response = await request("/gpu-jobs/export", token, { method: "POST", body: JSON.stringify({scan_id: scan.scan.id, detector, include_original: includeOriginal, authorize_processing: authorizeProcessing}) });
           const id = response.headers.get("X-GPU-Job-Id") || "";
           setJobId(id); sessionStorage.setItem("sdwJob-" + scan.scan.id, id); download(await response.blob(), "gpu_job.zip");
           setIncludeOriginal(false); setAuthorizeProcessing(false);
-        })}>Export GPU job</button></div>
+        })}>Export GPU job</button>
         {hasImportedCandidates && <label className="consent"><input type="checkbox" checked={authorizeProcessing} onChange={event => setAuthorizeProcessing(event.target.checked)}/> Include readable copies of imported candidates. I have permission to process these images on the chosen GPU.</label>}
-        {detector === "reference" && <label className="consent"><input type="checkbox" checked={includeOriginal} onChange={event => setIncludeOriginal(event.target.checked)}/> Include the decrypted original in this local ZIP. I have permission to process the original and matching candidates on my chosen GPU.</label>}
         <form className="inline" onSubmit={event => {
           event.preventDefault(); const body = new FormData(event.currentTarget); body.delete("job_id");
           void work("Importing GPU results", async () => {
             await request("/gpu-jobs/import/" + encodeURIComponent(jobId.trim()), token, { method: "POST", body });
             await loadScan(scan.scan.id); setMessage("Results imported and available in candidate evidence.");
           });
-        }}><input aria-label="GPU job ID" required name="job_id" placeholder="GPU job ID" value={jobId} onChange={e => setJobId(e.target.value)}/><input aria-label="GPU result archive" required type="file" name="file" accept=".zip,application/zip"/><button disabled={!!busy}>Import results</button></form></>}
+        }}><input aria-label="GPU job ID" required name="job_id" placeholder="GPU job ID" value={jobId} onChange={e => setJobId(e.target.value)}/><input aria-label="GPU result archive" required type="file" name="file" accept=".zip,application/zip"/><button disabled={!!busy}>Import results</button></form></details></>}
         {review.candidates.map(candidate => <details key={candidate.id} className="candidate"><summary><strong>{candidate.source_ref}</strong><span>{candidate.similarity}% {candidate.exact ? "· exact" : "· pHash"} · {candidate.score === null ? (candidate.reference?.label || candidate.label || "GPU pending") : candidate.score.toFixed(2) + "% deepfake likelihood"}</span></summary>
           <dl className="facts"><dt>Source</dt><dd>{candidate.source_url || (candidate.is_simulated ? "Simulated collection" : "Authorized local import")}</dd><dt>Evidence SHA-256</dt><dd>{candidate.sha256 || "Unavailable"} · {candidate.verified ? "verified" : "unverified"}</dd><dt>Classification</dt><dd>{candidate.label || "Pending"}</dd><dt>Model</dt><dd>{candidate.model || "Pending"}</dd><dt>EXIF</dt><dd>{candidate.forensics.status}</dd><dt>GPS tags</dt><dd>{candidate.forensics.gps_tags_present == null ? "Unavailable" : candidate.forensics.gps_tags_present ? "Present" : "Absent"}</dd>{(["camera_model", "editing_software", "captured_at", "modified_at"] as const).map(field => candidate.forensics[field] && <div key={field}><dt>{field.replaceAll("_", " ")}</dt><dd>{candidate.forensics[field]}</dd></div>)}</dl>
           {candidate.review_recommended && <p className="hint">{candidate.recovered_alignment ? "Face aligned on a retry. Manual review recommended." : "The score is close to the cutoff. Manual review recommended."}</p>}
@@ -259,7 +326,7 @@ function App() {
           const response = await request(report.download_path.replace(/^\/api/, ""), token); download(await response.blob(), "wallet-evidence.pdf"); setDownloaded(true);
         })}>Download PDF for review</button>}</div>
         {report && <dl className="facts"><dt>PDF SHA-256</dt><dd>{report.pdf_sha256}</dd></dl>}
-        {report && !report.ready_for_review && <p className="hint">{report.status === "preview_integrity_failed" ? "Evidence integrity must pass before handoff." : "Import GPU results and prepare a fresh PDF to enable handoff."}</p>}
+        {report && !report.ready_for_review && <p className="hint">{report.status === "preview_integrity_failed" ? "Evidence integrity must pass before handoff." : "Import deepfake classifier results and prepare a fresh PDF to enable handoff."}</p>}
         {report?.ready_for_review && <><label className="consent"><input type="checkbox" disabled={!downloaded} checked={consent} onChange={e => setConsent(e.target.checked)}/> I reviewed the PDF and consent to a simulated NCCIA handoff.</label>
         <button disabled={!!busy || !consent} onClick={() => void work("Recording consent", async () => {
           const handoff = await request("/evidence/reports/" + report.report_id + "/consent", token,

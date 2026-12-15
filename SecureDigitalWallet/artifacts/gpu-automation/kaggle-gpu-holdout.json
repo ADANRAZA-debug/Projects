@@ -1,0 +1,134 @@
+{
+  "dataset": "OpenRL/DeepFakeFace",
+  "revision": "eb2a54fbf2567790bd3dc61d09fdaade6bb6c31c",
+  "detector": "GenD",
+  "references_supplied": false,
+  "threshold": 59.0,
+  "images": 12,
+  "job_id": "9c4ac949-3616-49cc-9f99-cb78004f30cb",
+  "kaggle_gpu": "T4",
+  "accuracy_percent": 91.67,
+  "outcomes": {
+    "TP": 5,
+    "TN": 6,
+    "FP": 0,
+    "FN": 1,
+    "unscored": 0
+  },
+  "telemetry": {
+    "cuda": {
+      "version": "13.0",
+      "weights_sha256": "d76f0bdfd74a29fe1b1c1b84a80ac92486993e426878e8c7a3944281fbb96833"
+    },
+    "threshold": 59.0,
+    "model_revision": "891ce014a0308386c4d7d25b3dcf436a22db5504",
+    "runtime_evidence": {
+      "device": "Tesla T4",
+      "cuda": "13.0",
+      "torch": "2.11.0+cu130",
+      "compute_capability": [
+        7,
+        5
+      ],
+      "nvidia_smi": "Tue Dec 15 08:00:50 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n| N/A   49C    P8             10W /   70W |       3MiB /  15360MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n| N/A   49C    P8             11W /   70W |       3MiB /  15360MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n"
+    }
+  },
+  "rows": [
+    {
+      "file": "K05-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/38/26461338_1987-03-10_2014.jpg",
+      "sha256": "3d8ae4980398ea20b1747b58f21e3af36a5d5cfeb4f7e8d15a70d916368eb5f6",
+      "score": 26.11919533281818,
+      "outcome": "TN"
+    },
+    {
+      "file": "K03-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/71/23465871_1988-07-29_2009.jpg",
+      "sha256": "31d4f79b0449189bfa36b1e9857c12800d55ecdcb2c8857f703d52ceac93c33a",
+      "score": 92.25921775707583,
+      "outcome": "TP"
+    },
+    {
+      "file": "K03-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/71/23465871_1988-07-29_2009.jpg",
+      "sha256": "9a025ca2c779a745aab6a07072e234c0c4b8d81b1a430668338976d12f9b81a5",
+      "score": 19.59155288732011,
+      "outcome": "TN"
+    },
+    {
+      "file": "K05-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/38/26461338_1987-03-10_2014.jpg",
+      "sha256": "6379b68e5fbbb9373db5f35d187a5b50a965b01f19e9603e677ab3f84df7be5c",
+      "score": 97.70421516619655,
+      "outcome": "TP"
+    },
+    {
+      "file": "K01-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/04/10772404_1985-12-05_2013.jpg",
+      "sha256": "a1b721a01ea7bf75a4db0eb9d74bd354e6cda7d138c660b5d3533524107bd02b",
+      "score": 65.99052664679331,
+      "outcome": "TP"
+    },
+    {
+      "file": "K02-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/78/3027978_1945-03-04_2011.jpg",
+      "sha256": "762f4df1b8d33656ad2dca4e649497f5dd31376ddd9bc1a4a918f9f42ef165da",
+      "score": 13.211318640746033,
+      "outcome": "TN"
+    },
+    {
+      "file": "K04-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/09/12480209_1975-12-25_2011.jpg",
+      "sha256": "2bcf803a276bbf20ad105e2dafbb9cf0c79947dd610ca7f0ef2a996626b99178",
+      "score": 21.024633584725414,
+      "outcome": "TN"
+    },
+    {
+      "file": "K06-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/22/265422_1966-02-20_2013.jpg",
+      "sha256": "affa2e0c7ddd1a6762c7c39c63ec52e4f62a1d0887b9e799a73cd2bb0a65ec71",
+      "score": 13.578296529695548,
+      "outcome": "TN"
+    },
+    {
+      "file": "K04-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/09/12480209_1975-12-25_2011.jpg",
+      "sha256": "ed6432c875bd515d52f533c093daadf50fb94a2da8865a5d16671017c6ed8523",
+      "score": 73.37789288905964,
+      "outcome": "TP"
+    },
+    {
+      "file": "K06-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/22/265422_1966-02-20_2013.jpg",
+      "sha256": "18160bdaf4fee1dd056475c52cda1d528e3d5f34eae7d372ea7416a277110d7d",
+      "score": 98.57037101145221,
+      "outcome": "TP"
+    },
+    {
+      "file": "K01-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/04/10772404_1985-12-05_2013.jpg",
+      "sha256": "bf332fbb1e8586efe3510f68135d6cdc3e265d63110e230b675a501bf6d13bf6",
+      "score": 16.820142816313115,
+      "outcome": "TN"
+    },
+    {
+      "file": "K02-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/78/3027978_1945-03-04_2011.jpg",
+      "sha256": "78205de08b91eb0c38b084e93cd0d30ac15feeb85d56eac324a1dfcdfb4f8eb6",
+      "score": 45.31881251163658,
+      "outcome": "FN"
+    }
+  ]
+}

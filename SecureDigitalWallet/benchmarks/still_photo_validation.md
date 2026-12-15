@@ -2,6 +2,8 @@
 
 The **Still photos without original** mode scored 110 of 120 fresh still photos on Google Colab's Tesla T4. It caught 54 of 60 swaps and correctly cleared 56 of 60 genuine photos. Each detector saw only the candidate image.
 
+The baseline for this still-photo test was the shipping **GenD CLIP + GRACE** mode. The raw still-photo proof files were generated in the recorded Colab session. Independent verification of their per-image results remains **UNVERIFIED** from the files in the submission ZIP.
+
 | Cohort and detector | Accuracy | True swaps flagged | Missed swaps | False alarms | Unscored |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Fresh still photos, shipping GenD + GRACE | 106/120 (88.33%) | 53/60 | 7 | 7 | 0 |

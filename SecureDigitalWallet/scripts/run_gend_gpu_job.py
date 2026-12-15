@@ -14,6 +14,7 @@ from forensic_engine.detector_spec import (
     GEND_GRACE_VIDEO_CUTOFF, GEND_GRACE_VIDEO_POLICY, GEND_MULTIVIEW_CUTOFF,
     GEND_MULTIVIEW_POLICIES, GEND_RECOVERY_POLICY, GRACE_REVISION, GRACE_WEIGHTS_SHA256, combine_video_scores,
     DINO_REVISION, DINO_WEIGHTS_SHA256, STILL_PHOTO_POLICY, combine_still_photo_scores,
+    GEND_DINO_RESCUE_POLICY, GEND_REVIEW_POLICY, corroborated_gend_score, reviewed_gend_score,
 )
 
 
@@ -25,12 +26,17 @@ def run(job, output, cache):
         manifest = json.loads(archive.read("gpu_job/manifest.json"))
         policy = manifest.get("gend_policy")
         still_photo = policy == STILL_PHOTO_POLICY
+        rescue = policy == GEND_DINO_RESCUE_POLICY
+        review = policy == GEND_REVIEW_POLICY
+        uses_dino = still_photo or rescue or review
         combined = policy == GEND_GRACE_VIDEO_POLICY or still_photo
-        if policy is not None and policy not in GEND_MULTIVIEW_POLICIES and not combined:
+        uses_grace = combined or review
+        if policy is not None and policy not in GEND_MULTIVIEW_POLICIES and not (uses_grace or rescue):
             raise ValueError("Export a fresh GenD job for this worker.")
         cutoff = GEND_MULTIVIEW_CUTOFF if policy else gend_face.CUTOFF
         if combined:
             cutoff = GEND_GRACE_VIDEO_CUTOFF
+        if uses_grace:
             if manifest.get("grace_revision") != GRACE_REVISION:
                 raise ValueError("Export a fresh GenD + GRACE job for this worker.")
             from forensic_engine.grace_review import GraceReview
@@ -39,13 +45,13 @@ def run(job, output, cache):
             gend_face.MODEL, gend_face.REVISION, cutoff,
         ):
             raise ValueError("Export a GenD face-swap job from the wallet.")
-        if still_photo:
+        if uses_dino:
             if manifest.get("dino_revision") != DINO_REVISION:
                 raise ValueError("Export a fresh still-photo review job from the wallet.")
             from forensic_engine.gend_dino import DinoFaceDetector
             dino = DinoFaceDetector(cache)
         detector = gend_face.GenDFaceDetector(cache)
-        recovery = policy == GEND_RECOVERY_POLICY or combined
+        recovery = policy == GEND_RECOVERY_POLICY or uses_grace or rescue
         for item in manifest["candidates"]:
             name = PurePosixPath(item["filename"])
             if name.name != str(name) or str(name) in {".", ".."} or "\\" in str(name):
@@ -58,7 +64,7 @@ def run(job, output, cache):
             contexts = gend_face.MULTIVIEW_CONTEXTS if policy else (1.3,)
             if recovery:
                 row["landmark_recovery"] = False
-            if still_photo:
+            if uses_dino:
                 row["dino_score"] = None
             try:
                 crops = detector.prepare_views(payload, contexts)
@@ -77,19 +83,27 @@ def run(job, output, cache):
                     else:
                         score, inference_ms = detector.score(crops[0])
                     row.update(status="scored", deepfake_score=score, cuda_inference_ms=inference_ms)
-                    if still_photo:
+                    if uses_dino:
                         row["dino_score"], row["dino_cuda_inference_ms"], row["dino_view_scores"] = (
                             dino.score_multiview(crops)
                         )
-            if combined:
+            if rescue:
+                row["gend_score"] = row["deepfake_score"]
+                row["deepfake_score"] = corroborated_gend_score(row["gend_score"], row.get("view_scores"),
+                                                                 row.get("dino_view_scores"))
+            if uses_grace:
                 row["gend_score"] = row["deepfake_score"]
                 try:
                     row["grace_logit"] = grace.logit(payload)
                 except (UnidentifiedImageError, Image.DecompressionBombError, OSError, cv2.error):
                     row["grace_logit"] = None
-                row["deepfake_score"] = combine_video_scores(row["gend_score"], row["grace_logit"])
-                if still_photo:
-                    row["deepfake_score"] = combine_still_photo_scores(row["deepfake_score"], row["dino_score"])
+                if review:
+                    row["deepfake_score"] = reviewed_gend_score(row["gend_score"], row.get("view_scores"),
+                                                               row.get("dino_view_scores"), row["grace_logit"])
+                else:
+                    row["deepfake_score"] = combine_video_scores(row["gend_score"], row["grace_logit"])
+                    if still_photo:
+                        row["deepfake_score"] = combine_still_photo_scores(row["deepfake_score"], row["dino_score"])
                 if row["deepfake_score"] is not None:
                     row["status"] = "scored"
             results.append(row)
@@ -98,9 +112,9 @@ def run(job, output, cache):
               "model_revision": gend_face.REVISION, "threshold": cutoff,
               **({"gend_policy": policy} if policy else {}),
               "cuda": {"version": torch.version.cuda, "weights_sha256": gend_face.WEIGHTS_SHA256}, "results": results}
-    if combined:
+    if uses_grace:
         report.update(grace_revision=GRACE_REVISION, grace_weights_sha256=GRACE_WEIGHTS_SHA256)
-    if still_photo:
+    if uses_dino:
         report.update(dino_revision=DINO_REVISION, dino_weights_sha256=DINO_WEIGHTS_SHA256)
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         archive.writestr("gpu_results/results.json", json.dumps(report, indent=2))

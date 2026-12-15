@@ -8,8 +8,10 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from backend import colab_gpu
 from backend.config import settings
 from backend.database import db_session, init_db
+from backend.gpu_jobs import mark_interrupted_colab_jobs
 from backend.main import app
 from mpi_engine.sources import demo_probe
 from forensic_engine.metadata import inspect_image
@@ -69,7 +71,7 @@ def _make_results_zip(payload: dict, arcname: str = "gpu_results/results.json") 
     return buf.getvalue()
 
 
-def test_reference_only_report_is_ready_for_review():
+def test_reference_only_report_stays_a_preview():
     client = TestClient(app)
     headers, scan_id = _setup_scan(client, "reference_only")
     report_endpoint = f"/api/evidence/scans/{scan_id}/reports"
@@ -90,8 +92,78 @@ def test_reference_only_report_is_ready_for_review():
     client.post(f"/api/gpu-jobs/import/{manifest['job_id']}", headers=headers,
                 files={"file": ("reference.zip", _make_results_zip(payload))}).raise_for_status()
     report = client.post(report_endpoint, headers=headers).raise_for_status().json()
-    assert report["status"] == "ready_for_review"
-    assert report["ready_for_review"]
+    assert report["status"] == "preview_pending_gpu"
+    assert not report["ready_for_review"]
+    assert client.get(report["download_path"], headers=headers).status_code == 200
+    consent = {"reviewed": True, "consent": True, "pdf_sha256": report["pdf_sha256"]}
+    endpoint = f"/api/evidence/reports/{report['report_id']}/consent"
+    assert client.post(endpoint, json=consent, headers=headers).status_code == 409
+    with db_session() as conn:
+        conn.execute("UPDATE nccia_reports SET status = 'ready_for_review' WHERE id = ?", (report["report_id"],))
+    assert client.post(endpoint, json=consent, headers=headers).status_code == 409
+
+
+def test_automatic_gpu_scan_preserves_consent_and_import_validation(monkeypatch):
+    client = TestClient(app)
+    owner, scan_id = _setup_scan(client, "automatic_gpu_owner")
+    other, _ = _setup_scan(client, "automatic_gpu_other")
+    endpoint = "/api/gpu-jobs/automatic/run"
+    req = {"scan_id": scan_id, "detector": "general", "authorize_processing": True}
+    monkeypatch.delenv("SDW_COLAB_RUNTIME", raising=False)
+    assert client.post(endpoint, json=req, headers=owner).status_code == 503
+    monkeypatch.setenv("SDW_COLAB_RUNTIME", "runtimes/wallet-test")
+    monkeypatch.setenv("SDW_COLAB_APPROVED_RUNTIME", "1")
+    seen = []
+    mutate_digest = False
+
+    def provider(job, detector, limit, progress):
+        assert detector == "general" and limit > 0
+        with zipfile.ZipFile(io.BytesIO(job)) as archive:
+            manifest = json.loads(archive.read("gpu_job/manifest.json"))
+            assert "scan_id" not in manifest and "gpu_job/reference/original" not in archive.namelist()
+            for item in manifest["candidates"]:
+                data = archive.read(f"gpu_job/images/{item['filename']}")
+                assert hashlib.sha256(data).hexdigest() == item["sha256"]
+                assert set(item) == {"candidate_id", "filename", "sha256"}
+        seen.append(manifest["job_id"])
+        rows = [{"candidate_id": item["candidate_id"],
+                 "sha256": "invalid" if mutate_digest else item["sha256"],
+                 "model_name": manifest["model_name"], "deepfake_score": 27.0, "status": "scored"}
+                for item in manifest["candidates"]]
+        device = "Protocol test device"
+        return _make_results_zip({
+            "job_id": manifest["job_id"], "gpu_device": device, "threshold": 50.0,
+            "model_revision": manifest["model_revision"], "results": rows,
+            "runtime_evidence": {"device": device, "cuda": "test", "torch": "test",
+                                 "nvidia_smi": device, "compute_capability": [0, 0]},
+            "cuda": {"grid": [14, 14], "block": [16, 16]},
+            "benchmark": [{"candidate_id": row["candidate_id"],
+                           "gpu": dict.fromkeys(("kernel_ms", "inference_ms", "h2d_ms", "d2h_ms"), 1)}
+                          for row in rows],
+        })
+
+    monkeypatch.setattr(colab_gpu, "run_job", provider)
+    assert client.post(endpoint, json=req, headers=other).status_code == 404
+    assert client.post(endpoint, json={**req, "authorize_processing": False}, headers=owner).status_code == 400
+    assert not seen
+    mutate_digest = True
+    assert client.post(endpoint, json=req, headers=owner).status_code == 400
+    failed = client.get(f"/api/gpu-jobs/{seen[-1]}", headers=owner).json()
+    assert failed["job"]["status"] == "failed"
+    assert all(row["deepfake_score"] is None for row in failed["results"])
+    mutate_digest = False
+    operation = "e0e71926-6c8d-4e50-acd1-d455d85fee5d"
+    request = {**req, "operation_id": operation}
+    new = client.post(endpoint, json=request, headers=owner).raise_for_status().json()
+    assert new == {"job_id": seen[-1], "status": "completed", "imported_count": 2}
+    assert client.post(endpoint, json=request, headers=owner).json() == new
+    assert len(seen) == 2
+    with db_session() as conn:
+        conn.execute("UPDATE gpu_jobs SET status = 'running' WHERE id = ?", (seen[0],))
+    mark_interrupted_colab_jobs()
+    assert client.get(f"/api/gpu-jobs/{seen[0]}", headers=owner).json()["job"]["status"] == "failed"
+    evidence = client.get(f"/api/evidence/scans/{scan_id}/review", headers=owner).raise_for_status().json()
+    assert all(row["score"] == 27.0 and row["verified"] for row in evidence["candidates"])
 
 
 def test_gpu_export_import_and_security_checks():

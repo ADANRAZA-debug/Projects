@@ -1,5 +1,9 @@
 # CS426 Assignment 3 technical report
 
+## Problem and objectives
+
+An image owner needs to find exact copies and visually similar versions of a private image in authorized collections, decide which results merit forensic review, and retain an evidence record. The system separates private registration and integrity, MPI source matching, CUDA classification, and user-controlled reporting. The goal is to demonstrate distributed search, CPU–GPU coordination and measured performance over a reproducible, limited corpus.
+
 ## Architecture and execution
 
 ```mermaid
@@ -9,7 +13,7 @@ flowchart LR
     Q --> R[Rank 0 selects authorized source scope]
     R -->|Broadcast and Scatterv| W[MPI workers fingerprint candidate images]
     W -->|Gather| M[Deduplicated qualifying candidates]
-    M -->|Verified candidates only| G[CUDA preprocessing and PyTorch inference]
+    M -->|Verified candidates only| G[CUDA classifier with mode-specific preprocessing]
     G --> X[EXIF and evidence review]
     X --> P[Downloadable PDF and recorded consent]
     P --> N[Simulated NCCIA handoff]
@@ -40,6 +44,8 @@ Three repetitions per rank count used the same 100 candidates with Intel MPI 202
 The wall clock uses MPI_Wtime from the first barrier through result collection. The per-rank work distribution is 100, 50/50, or 25 per rank. Communication is small relative to the pipeline's runtime. The first pHash call incurs scientific-library initialization on each rank, and multiple processes compete for host resources. Two ranks modestly reduced runtime, while four ranks increased it on this small workload. Distribution and return timings are measured separately from worker work and do not represent process startup time. Raw measurements and rank time samples are in [the benchmark JSON](../benchmarks/mpi_benchmark_results.json). [Benchmark chart](../benchmarks/mpi_scaling.png)
 
 ## CUDA and evaluation
+
+The automatic wallet path can use a locally controlled NVIDIA host. An approved Colab runtime uses the documented API and authenticated Jupyter transport. The remote path checks PyTorch CUDA before upload and stages image bytes under a one-job AES-GCM key. The same job identity and candidate digests bind either provider's results to the original scan. The wallet displays its connection state and processing stage, and can recover a completed job after losing the kernel socket. Uncertain executions need a fresh confirmation before another job. Automatic general-classifier results require consistent NVIDIA runtime data and measured custom-kernel and inference timings. [Transport, recovery and verification](COLAB_AUTOMATION.md)
 
 The worker pins the pretrained ViT revision, resizes RGB candidates to 224 × 224 using the model's bilinear setting, then runs a custom CUDA kernel with 14 × 14 blocks of 16 × 16 threads. The kernel normalizes and rearranges pixels to CHW. The device tensor stays on the same CUDA stream for inference. The benchmark separately measures host staging, host-to-device input transfer and allocation, normalization, model inference, small result transfer, and total GPU wall time. Warmups precede three repeated measurements for CPU and GPU on identical bytes. It records likelihood score and applies a configurable cutoff, initially 50%. Unreadable images get an explicit unsupported result. [Model card](https://huggingface.co/dima806/deepfake_vs_real_image_detection)
 
@@ -175,7 +181,37 @@ The updated worker scores three aligned crops of the same candidate and their ho
 
 On the replay, P10 and F07 remain missed swaps and F06 remains a false alarm. On the holdout, H01 remained a miss, H02 became a miss, and the false alarm on H14 was corrected. The held-out results show a tradeoff between false alarms and swap recall on this dataset.
 
+### Portrait-video validation
+
+The portrait-video mode combines the GenD CLIP six-view log-odds and GRACE aligned-face logit. It uses a fixed boundary fitted on an earlier 120 RTFS-10K frames and displays the transformed boundary as 50. GenD alone used its fixed 59% multiview cutoff. The raw comparison records both classifiers on the same 120 fresh frames. An earlier, less strict boundary increased false alarms and remains documented as an experiment.
+
+| RTFS-10K cohort | Mode | TP | TN | FP | FN | Unscored | Accuracy |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Development replay | GenD CLIP | 40 | 53 | 7 | 20 | 0 | 77.50% |
+| Development replay | GenD + GRACE | 44 | 54 | 6 | 16 | 0 | 81.67% |
+| Fresh frames | GenD CLIP | 40 | 56 | 4 | 20 | 0 | 80.00% |
+| Fresh frames | GenD + GRACE | 43 | 56 | 4 | 17 | 0 | 82.50% |
+
+On fresh frames, recall rose from 66.67% to 71.67%, and specificity was 93.33% for both. RTFS-10K labels and source metadata distinguish genuine footage, InSwapper and UniFace. The audit verified the confusion counts from individual predictions, the archived T4 execution log and ONNX CUDA profile, and the archived video worker's 120 replay decisions. The current release reproduces all 120 thresholds when fed those recorded component scores. The archived video worker predates the still-photo additions, so a T4 rerun of the exact current video executable remains unverified. [Dataset](https://huggingface.co/datasets/kontur-ai/rtfs-10k) · [Video results, manifests, and raw archives](../benchmarks/grace_video_validation.zip)
+
+### Still-photo validation
+
+The still-photo mode adds GenD DINOv3 to the existing GenD CLIP + GRACE score. Its rule combines the DINOv3 and existing scores with 25% and 75% weights in log-odds space, with the RTFS-derived boundary of 0.13342460924089128 displayed as 50. The evaluation baseline for this holdout is **GenD CLIP + GRACE**. Each detector receives each candidate alone.
+
+| Cohort | Mode | TP | TN | FP | FN | Unscored | Accuracy |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh LFW and Swappir stills | GenD + GRACE | 53 | 53 | 7 | 7 | 0 | 88.33% |
+| Fresh LFW and Swappir stills | GenD + GRACE + DINOv3 | 54 | 56 | 4 | 6 | 0 | 91.67% |
+| Earlier RTFS video-frame replay | GenD + GRACE | 43 | 56 | 4 | 17 | 0 | 82.50% |
+| Earlier RTFS video-frame replay | GenD + GRACE + DINOv3 | 40 | 56 | 4 | 20 | 0 | 80.00% |
+
+On the reported fresh stills, recall increased from 88.33% to 90.00%, and specificity increased from 88.33% to 93.33%. The manifest covers 60 genuine LFW images, 30 Roop swaps and 30 SimSwap swaps. Screening covers exact hashes, four perceptual fingerprints and 180 distinct donor and target identities within the still-photo sample. The academic evaluation uses published research sources and redistributes identifiers and digests. Pretraining overlap, cross-dataset identity overlap and performance on other generators are unverified. The raw still-photo T4 output is not in the submission ZIP, so the recorded execution and per-image still-photo results are **UNVERIFIED in this audit**. The reported increase from 17 to 20 misses on RTFS means the still-photo rule does not resolve the video errors. [Still-photo report](../benchmarks/still_photo_validation.md) · [Source and manifests](../benchmarks/still_photo_reproduction.zip) · [Swappir](https://huggingface.co/datasets/Sumsub/Swappir)
+
+The assignment's custom CUDA pixel normalization kernel is demonstrated by the general ViT worker. The portrait-video and still-photo workers use CPU image decode and face alignment, PyTorch CUDA for GenD and DINOv3, and ONNX Runtime's CUDA provider for GRACE. Model-specific tensor transfers and CUDA-event synchronization belong to those worker paths. The general ViT kernel launch and CPU/CUDA timings apply to the general classifier path. [CUDA notebook](../kaggle/phase5_gpu_worker.ipynb) · [Reference-free worker](../scripts/run_gend_gpu_job.py)
+
 ## Forensics and handoff
+
+An SFace reference check compares two faces and reports a cosine score. It can appear alongside classification in a PDF, or alone in a downloadable preview. For scans with qualifying candidates, the wallet requires a completed deepfake classifier and a new PDF before recording simulated handoff consent. The optional SFace comparison requires a trusted original. The GenD, portrait-video, still-photo and general classifier modes score candidates independently.
 
 Matched images are digest-checked before parsing EXIF after classifier results are imported. The report carries source IDs, collection timestamps, evidence SHA-256, pHash match and model results, missing or inconsistent metadata flags, GPS presence, image thumbnails and related audit links. Coordinates stay out of the report. The consent action is bound to a reviewed PDF digest and records a simulated handoff. It provides the official complaint-channel link. [NCCIA complaint portal](https://complaint.nccia.gov.pk/)
 

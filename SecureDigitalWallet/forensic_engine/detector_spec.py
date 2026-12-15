@@ -11,6 +11,8 @@ GEND_REVISION = "891ce014a0308386c4d7d25b3dcf436a22db5504"
 GEND_CUTOFF = 50.0
 GEND_MULTIVIEW_POLICY = "multiview-log-odds-v1"
 GEND_RECOVERY_POLICY = "multiview-recovery-v2"
+GEND_DINO_RESCUE_POLICY = "gend-dino-corroboration-v1"
+GEND_REVIEW_POLICY = "gend-grace-dino-corroboration-v2"
 GEND_MULTIVIEW_POLICIES = (GEND_MULTIVIEW_POLICY, GEND_RECOVERY_POLICY)
 GEND_MULTIVIEW_CUTOFF = 59.0
 GEND_MULTIVIEW_CONTEXTS = (1.30, 1.85, 2.15)
@@ -38,6 +40,30 @@ def aggregate_gend_views(scores):
     probabilities = [min(.9999, max(.0001, score / 100)) for score in scores]
     mean_log_odds = sum(math.log(value / (1 - value)) for value in probabilities) / len(probabilities)
     return 100 / (1 + math.exp(-mean_log_odds))
+
+
+def corroborated_gend_score(gend_score, gend_views, dino_views):
+    """Keep GenD alerts and promote a tight-crop alert only with DINOv3 corroboration."""
+    if gend_score is None or not dino_views or not 40 <= gend_score < GEND_MULTIVIEW_CUTOFF:
+        return gend_score
+    tight_crop = min(gend_views[:2])
+    corroboration = min(dino_views)
+    return min(tight_crop, corroboration) if tight_crop >= 75 and corroboration >= 85 else gend_score
+
+
+def reviewed_gend_score(gend_score, gend_views, dino_views, grace_logit):
+    """Review borderline CLIP scores using GRACE support or strong DINOv3 disagreement."""
+    score = corroborated_gend_score(gend_score, gend_views, dino_views)
+    if gend_score is None or not dino_views or score != gend_score:
+        return score
+    cutoff = GEND_MULTIVIEW_CUTOFF
+    if 40 <= score < cutoff and min(gend_views[:4]) >= 55 and grace_logit is not None:
+        grace = score_from_log_odds(grace_logit)
+        if grace >= 75:
+            return grace
+    if cutoff <= score < 80 and max(dino_views) < 25:
+        return min(score, *gend_views[-2:])
+    return score
 
 
 def log_odds(score):

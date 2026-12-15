@@ -1,0 +1,29 @@
+{
+  "source": "Observed output from the Google Colab notebook UI",
+  "observed_at_utc": "2026-12-14T19:46:02Z",
+  "job_id": "c0ff05e2-4153-4ef7-8fd4-1a4941f5f5bf",
+  "gpu": "Tesla T4",
+  "driver": "580.82.07",
+  "compute_capability": [7, 5],
+  "cuda": "13.0",
+  "pytorch": "2.14.1+cu130",
+  "kernel_grid": [14, 14],
+  "kernel_block": [16, 16],
+  "trials_per_candidate": 3,
+  "detector": "dima806/deepfake_vs_real_image_detection",
+  "model_revision": "29e4cf9efc543845610045f6ba7e88e5cf9d9301",
+  "candidate_inputs": "Two generated synthetic images",
+  "mpi": {"ranks": 2, "candidates": 100, "matches": 2},
+  "results": [
+    {"candidate_id": "80c6478a-d409-4cd8-8554-3a6e6907c9a9", "score_percent": 6.2, "median_kernel_ms": 0.6478, "median_gpu_inference_ms": 23.354, "median_gpu_total_ms": 25.4306, "median_cpu_total_ms": 711.1136},
+    {"candidate_id": "38f77754-e2b6-463f-8abc-fca2c2473016", "score_percent": 7.64, "median_kernel_ms": 0.6157, "median_gpu_inference_ms": 23.2565, "median_gpu_total_ms": 24.0402, "median_cpu_total_ms": 633.8837}
+  ],
+  "pixel_check": {"dimensions": [224, 224], "rgb_values": 150528, "absolute_tolerance": 0.000001, "mismatches": 0, "max_absolute_error": 5.9138983488082886e-08},
+  "wallet_import": "Completed inside the notebook, with Worker-reported GPU: Tesla T4 in the wallet review",
+  "report_status": "ready_for_review",
+  "handoff_status": "simulated_handoff",
+  "pdf_sha256": "af02515135698e3df45960624fa2538905ecd10da392b6454874a8da363f868d",
+  "results_zip_sha256": "af737185ff169a4dd1ee556ab0d9cab78f209243b7332c251191ee28a01659d9",
+  "proof_zip_sha256": "334e697a2e909ec1c61cb43fe0c427211650441d7af796cc37e153132a293db7",
+  "scope": "This record transcribes the notebook output. It verifies the synthetic T4 demo; the wallet-to-Colab API path was exercised separately with a local test service."
+}

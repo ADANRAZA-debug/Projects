@@ -1,0 +1,30 @@
+{
+  "live_http": true,
+  "live_websocket": true,
+  "mpi_ranks": 2,
+  "provider": "Loopback Jupyter protocol double",
+  "genuine_cuda": false,
+  "verified_results_imported": 2,
+  "remote_files_deleted": true,
+  "interrupted_websocket_recovered": true,
+  "events": [
+    "kernel-created",
+    "cuda-check-requested",
+    "created:sdw-5aa748c82f304dc982e77f21df53a96a",
+    "created:worker.zip",
+    "created:job.enc",
+    "worker-execution-requested",
+    "websocket-interrupted",
+    "completion-recovered",
+    "result-served",
+    "kernel-deleted",
+    "deleted:job.enc",
+    "deleted:worker.zip",
+    "deleted:result.zip",
+    "deleted:result.tmp",
+    "deleted:worker-result.zip",
+    "deleted:state.txt",
+    "deleted:state.tmp",
+    "deleted:sdw-5aa748c82f304dc982e77f21df53a96a"
+  ]
+}

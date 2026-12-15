@@ -4,6 +4,8 @@ CS426 Assignment 3 · Parallel and Distributed Computing · Air University, Isla
 
 A local web application for private image registration, scoped MPI matching, NVIDIA CUDA classifier jobs, and user-reviewed evidence reports.
 
+For automatic candidate-only GPU scoring, configure [Kaggle T4 batch processing](docs/KAGGLE_GPU.md) and use **Evidence → Run GPU Scan**. The wallet submits the batch and imports the verified results. This path is available for approved public research and synthetic inputs.
+
 ## Run locally
 
 Use Python 3.12, Node.js 22.12 or newer, and an MPI runtime. On Linux or WSL, install Open MPI with your package manager. On Windows, use a native virtual environment and install Intel MPI via PyPI.
@@ -38,6 +40,10 @@ Open [the local wallet](http://127.0.0.1:8000/). Use a new test account. Keep th
 
 ## Demonstration
 
+### Run GPU Scan from the wallet
+
+With a local NVIDIA CUDA worker or an approved Colab API runtime configured, open **Evidence**, choose the detector, approve processing, and click **Run GPU Scan**. Follow the progress on the page. Use **Reconnect GPU** to check a disconnected runtime. The wallet verifies and imports the result into the same scan. See the [GPU setup and free Colab limits](docs/COLAB_AUTOMATION.md). The local ZIP export and import controls remain under **Manual GPU job**.
+
 ### One-click Colab demo
 
 Open the [automated demo in Colab](https://colab.research.google.com/github/ADANRAZA-debug/Projects/blob/main/SecureDigitalWallet/kaggle/automated_wallet_demo.ipynb) and choose **Runtime → Run all**. The notebook requests a T4, creates a disposable wallet, runs the two-rank MPI scan, runs the CUDA classifier, imports the result into the same wallet job, and checks the evidence PDF's SHA-256. The final cell downloads one proof archive with the result ZIP, complete trial timings, pixel check, sensitivity plot, and PDF. The generated images and simulated handoff keep this workflow separate from real complaints. Real cases still require the owner to review the PDF and record consent in the wallet. [Notebook source](kaggle/automated_wallet_demo.ipynb) · [Verified T4 run](artifacts/demo/wallet-one-click-proof.zip)
@@ -49,8 +55,8 @@ Open the [automated demo in Colab](https://colab.research.google.com/github/ADAN
 3. Run General Scan with two ranks. The probe has one exact surface fixture and one near social fixture. Run Custom Scan with dark web selected to see the no-match case. Create an empty `datasets/dark_web.disabled` marker for a local unavailable-source demonstration, then remove that marker.
 4. Export the ZIP from the scan you intend to grade. Confirm permission if the ZIP contains imported photos. Open [the GPU notebook](kaggle/phase5_gpu_worker.ipynb) in Colab, choose an NVIDIA T4 runtime, and upload the ZIP as `/content/gpu_job.zip`. Run through the cell that writes the result archive and import that ZIP into the same wallet job. The notebook prints NVIDIA device details, launch dimensions, synchronized timings for each trial, CPU/GPU score agreement, and the result archive's SHA-256. The wallet checks the exported candidate digests and pinned model revision. Retain the live notebook output alongside the worker-reported hardware label.
 
-5. Inspect candidate scores and EXIF status. Prepare and download a private PDF, review it, then confirm the simulated NCCIA handoff. The official portal opens only through the displayed link. [NCCIA complaint portal](https://complaint.nccia.gov.pk/)
-6. Run `python -m scripts.demo_audit_tamper` to show record-edit detection. Run `python -m pytest -q` and `python -m benchmarks.benchmark_mpi` to repeat the integration checks and MPI benchmark.
+5. Inspect candidate scores and EXIF status. Prepare and download a private PDF, review it, then confirm the simulated NCCIA handoff. A reference-only SFace result supports a preview. Import classifier results and prepare a fresh PDF before recording handoff consent for a scan with matches. The official portal opens only through the displayed link. [NCCIA complaint portal](https://complaint.nccia.gov.pk/)
+6. Run `python -m scripts.demo_audit_tamper` to show record-edit detection. Run `python -m pytest -q tests` and `python -m benchmarks.benchmark_mpi` to repeat the integration checks and MPI benchmark.
 
 Save an audit checkpoint with `python -m backend.audit > audit-checkpoint.json`. Keep that file separately from the wallet database. After restarting or restoring the wallet, run `python -m backend.audit --verify audit-checkpoint.json` with the same wallet key and database settings. Verification checks that the current chain still contains the independently retained record count and head hash.
 
@@ -97,7 +103,7 @@ DeepGuard scores two RGB views of each image, the full image and a crop around i
 
 ### GRACE comparison
 
-The GRACE benchmark scores 48 still photos and 48 still frames from RTFS-10K. Each set has 24 genuine images and 24 face swaps. GRACE improved both recall and false alarms on RTFS compared with the wallet's two tested classifiers. On the still photos it falsely flagged 16 genuine images. GRACE is available in the evaluation notebook while the wallet retains its existing detector choices. The recorded comparison used CPU inference. [Accuracy, false alarms, and methods](docs/TECHNICAL_REPORT.md#grace-on-fresh-images) · [Per-image CPU results](benchmarks/grace_fresh_comparison_cpu.json) · [Colab CUDA notebook](kaggle/grace_cuda_comparison.ipynb)
+The standalone GRACE benchmark scores 48 still photos and 48 still frames from RTFS-10K. Each set has 24 genuine images and 24 face swaps. GRACE improved both recall and false alarms on RTFS compared with the wallet's two tested classifiers. On the still photos it falsely flagged 16 genuine images. This earlier standalone comparison used CPU inference. The wallet's current portrait-video and still-photo modes use GRACE together with GenD on CUDA. [Accuracy, false alarms, and methods](docs/TECHNICAL_REPORT.md#grace-on-fresh-images) · [Per-image CPU results](benchmarks/grace_fresh_comparison_cpu.json) · [Colab CUDA notebook](kaggle/grace_cuda_comparison.ipynb)
 
 The reference comparison checks a candidate face against a known original of the same image. It tests actual swaps and genuine crop-and-compression controls after the wallet's 60% pHash filter. A low face similarity score requests human review. This CPU benchmark is run separately with `python -m benchmarks.benchmark_reference_swaps` after installing OpenCV headless, PyTorch, and timm alongside the backend dependencies. [Reference comparison and limits](docs/TECHNICAL_REPORT.md#comparing-a-candidate-with-a-known-original)
 
@@ -107,6 +113,6 @@ In a 66-candidate Colab Tesla T4 comparison, the updated policy flagged 22 of 22
 
 The script-generated ZIP is bound to the isolated demo database. To import that exact ZIP's results via the UI, point `DATABASE_PATH` to `artifacts/demo/wallet.db` and `PRIVATE_EVIDENCE_DIR` to `artifacts/demo/private` before starting FastAPI, then use the disposable account stored locally in `artifacts/demo/demo_login.json`. Do not include that file, the demo database, or the private folder in a submission.
 
-[Technical report](docs/TECHNICAL_REPORT.md) · [Dataset](datasets/README.md) · [MPI measurements](benchmarks/mpi_benchmark_results.csv) · [CUDA measurements](benchmarks/cuda_benchmark_results.csv) · [Synthetic evidence PDF](artifacts/demo/evidence-final.pdf)
+[Technical report](docs/TECHNICAL_REPORT.md) · [Final audit and instructor demo](docs/FINAL_SUBMISSION_AUDIT.md) · [Dataset](datasets/README.md) · [MPI measurements](benchmarks/mpi_benchmark_results.csv) · [CUDA measurements](benchmarks/cuda_benchmark_results.csv) · [Synthetic evidence PDF](artifacts/demo/evidence-final.pdf)
 
 Run `python -m scripts.make_handoff_zip` to rebuild the source and evidence archive from the current files.

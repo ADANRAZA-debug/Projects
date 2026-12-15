@@ -147,7 +147,7 @@ def prepare_report(scan_id: str, current_user: dict = Depends(get_current_user))
     digest = compute_sha256(pdf)
     if not evidence_intact(snapshot):
         status = "preview_integrity_failed"
-    elif any(not (candidate["model"] or candidate["reference"]) for candidate in snapshot["candidates"]):
+    elif any(not candidate["model"] for candidate in snapshot["candidates"]):
         status = "preview_pending_gpu"
     else:
         status = "ready_for_review"
@@ -203,8 +203,18 @@ def record_consent(report_id: str, request: Consent, current_user: dict = Depend
         ).fetchone()
         if not row:
             raise HTTPException(404, "Report not found.")
-        if row["status"] == "preview_pending_gpu":
-            raise HTTPException(409, "Import GPU results and prepare a new PDF before handoff.")
+        missing_classifier = conn.execute(
+            """SELECT
+                 EXISTS (SELECT 1 FROM scan_matches WHERE scan_id = ?)
+                 AND NOT EXISTS (
+                     SELECT 1 FROM gpu_jobs g JOIN gpu_job_details d ON d.job_id = g.id
+                     WHERE g.scan_id = ? AND g.status = 'completed' AND g.completed_at <= ?
+                       AND json_extract(d.telemetry_json, '$.reference_check') IS NULL
+                 )""",
+            (row["scan_id"], row["scan_id"], row["created_at"]),
+        ).fetchone()[0]
+        if row["status"] == "preview_pending_gpu" or missing_classifier:
+            raise HTTPException(409, "Import deepfake classifier results and prepare a new PDF before handoff.")
         if row["status"] == "preview_integrity_failed":
             raise HTTPException(409, "Evidence integrity must pass before handoff.")
         if not request.reviewed or not request.consent or request.pdf_sha256 != row["sha256"]:

@@ -1,0 +1,80 @@
+{
+  "dataset": "OpenRL/DeepFakeFace",
+  "revision": "eb2a54fbf2567790bd3dc61d09fdaade6bb6c31c",
+  "images": 12,
+  "selection": "Preselected paired source files after excluding prior IDs and digests; pHash screening across pairs.",
+  "entries": [
+    {
+      "file": "F01-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/05/4625305_1977-12-06_2011.jpg",
+      "sha256": "67b982b923101d5686d3569a102f8b73e0c8b3e0e9e22261413f916e0ddc03f3"
+    },
+    {
+      "file": "F01-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/05/4625305_1977-12-06_2011.jpg",
+      "sha256": "85fed000f037e2f4d88495ddc1b6f6450d1308221e3a6a9ac22c04bb4fdf6e98"
+    },
+    {
+      "file": "F02-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/41/42972441_1994-02-21_2014.jpg",
+      "sha256": "b0868d45a58cac0a75ab0d1d5ca4742a6f4f8b4836b16bb8488e59b3ed23e9d2"
+    },
+    {
+      "file": "F02-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/41/42972441_1994-02-21_2014.jpg",
+      "sha256": "ba54f5bf4a0ac4c9f2aeba8e77f7b23402d54537be4ed7ad3ec7e779c62b30fd"
+    },
+    {
+      "file": "F03-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/66/12696666_1966-04-29_2007.jpg",
+      "sha256": "6548888732eff130e105debebf96cacbe37aa3bd2bc228f5875d98ea71aa97bd"
+    },
+    {
+      "file": "F03-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/66/12696666_1966-04-29_2007.jpg",
+      "sha256": "b5d02e0582ee9baf4cc3aea661e0bb764e3a238837ffe93ef2517e9e702c6603"
+    },
+    {
+      "file": "F04-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/00/41835500_1992-05-12_2014.jpg",
+      "sha256": "56c10acf66c53f1a19a5763eb3e69f90cf2030b3f5bea097c9d2bdab9866d6d5"
+    },
+    {
+      "file": "F04-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/00/41835500_1992-05-12_2014.jpg",
+      "sha256": "efe8564382b5c5ba949cbf0a19a4e4aa1420c9f29dceb2dc6a30f7bce1ddb16f"
+    },
+    {
+      "file": "F05-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/33/23248733_1920-10-25_1964.jpg",
+      "sha256": "b34721a27492872747893500f56fea697ff3f8c13980fb73fd2fd04ede226022"
+    },
+    {
+      "file": "F05-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/33/23248733_1920-10-25_1964.jpg",
+      "sha256": "1831b44c9a632838c12365e35f28af419cff7a2be604ea48cc0ed9587fb56de1"
+    },
+    {
+      "file": "F06-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/07/30502207_1953-11-09_1992.jpg",
+      "sha256": "d567c58126d608b8eb16947ede7fc74548e211062b00c85d0719c1445aeee6a8"
+    },
+    {
+      "file": "F06-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/07/30502207_1953-11-09_1992.jpg",
+      "sha256": "a975305bb4a9f3ca81a90b965a71e32812a46a2c94faeadcbacd11508d287598"
+    }
+  ]
+}

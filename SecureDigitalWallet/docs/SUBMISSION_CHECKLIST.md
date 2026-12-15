@@ -19,3 +19,5 @@ The assignment allocates 2 marks to the secure interface, hashing and integrity,
 | 10–11 | Source, setup, dataset, screenshots, measurements, report, and demonstration | [Setup and commands](../README.md) · [Dataset](../datasets/README.md) · [Instagram MPI screenshot](../artifacts/verification/instagram-scan.jpg) · [Photo evidence screenshot](../artifacts/verification/instagram-evidence.jpg) · [Technical report](TECHNICAL_REPORT.md) |
 
 The photo test imports a licensed archive of a photograph documented as cross-posted to Instagram. It verifies matching of these bytes and an edited copy. Platform-side discovery and current post availability are outside this local collection test.
+
+The [final audit](FINAL_SUBMISSION_AUDIT.md) distinguishes verified T4 evidence for the general and archived portrait-video paths from still-photo results with missing raw outputs. A reference-only SFace report can be downloaded for review. Simulated handoff for a matched case requires a separate deepfake classifier result and a fresh PDF.

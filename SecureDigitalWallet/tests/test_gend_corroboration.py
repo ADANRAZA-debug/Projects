@@ -1,0 +1,32 @@
+from forensic_engine.detector_spec import corroborated_gend_score, reviewed_gend_score
+
+
+def test_gen_d_promotion_requires_both_tight_views_and_all_dino_views():
+    clip = [78, 83, 42, 33, 28, 12]
+    dino = [95, 96, 86, 89, 95, 94]
+    assert corroborated_gend_score(45, clip, dino) == 78
+    assert corroborated_gend_score(45, [74, *clip[1:]], dino) == 45
+    assert corroborated_gend_score(45, clip, [84, *dino[1:]]) == 45
+    assert corroborated_gend_score(39, clip, dino) == 39
+
+
+def test_gen_d_preserves_existing_alerts_and_unscored_inputs():
+    assert corroborated_gend_score(66, [78, 83], [15] * 6) == 66
+    assert corroborated_gend_score(45, [78, 83], None) == 45
+    assert corroborated_gend_score(None, None, None) is None
+
+
+def test_grace_promotion_requires_four_supporting_clip_views():
+    clip = [58, 62, 56, 58, 19, 26]
+    assert reviewed_gend_score(45, clip, [17] * 6, 1.12) >= 75
+    assert reviewed_gend_score(45, [54, *clip[1:]], [17] * 6, 1.12) == 45
+    assert reviewed_gend_score(45, clip, [17] * 6, 1.0) == 45
+
+
+def test_dino_disagreement_only_clears_moderate_clip_alerts_with_a_low_wide_view():
+    clip = [77, 86, 75, 83, 55, 68]
+    assert reviewed_gend_score(75, clip, [24] * 6, 1.04) == 55
+    assert reviewed_gend_score(75, clip, [25] * 6, 1.04) == 75
+    assert reviewed_gend_score(80, clip, [24] * 6, 1.04) == 80
+    assert reviewed_gend_score(75, [*clip[:4], 67, 68], [24] * 6, 1.04) == 67
+    assert reviewed_gend_score(None, None, None, 1.12) is None

@@ -9,7 +9,7 @@ from backend.auth import router as auth_router
 from backend.config import BASE_DIR, settings
 from backend.database import init_db
 from backend.evidence import router as evidence_router
-from backend.gpu_jobs import router as gpu_jobs_router
+from backend.gpu_jobs import mark_interrupted_colab_jobs, router as gpu_jobs_router
 from backend.instagram import router as instagram_router
 from backend.scans import router as scans_router
 from backend.vault import retry_original_deletions, router as vault_router
@@ -18,6 +18,7 @@ from backend.vault import retry_original_deletions, router as vault_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    mark_interrupted_colab_jobs()
     retry_original_deletions()
     yield
 
