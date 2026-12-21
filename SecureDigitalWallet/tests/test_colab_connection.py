@@ -94,6 +94,7 @@ def test_google_login_opens_chrome_using_isolated_credentials(monkeypatch, tmp_p
 
 
 def test_google_login_requires_local_origin_and_approved_runtime(monkeypatch):
+    monkeypatch.delenv("SDW_KAGGLE_OWNER", raising=False)
     monkeypatch.delenv("SDW_LOCAL_CUDA", raising=False)
     monkeypatch.setenv("SDW_COLAB_RUNTIME", "runtimes/wallet-test")
     monkeypatch.delenv("SDW_COLAB_APPROVED_RUNTIME", raising=False)

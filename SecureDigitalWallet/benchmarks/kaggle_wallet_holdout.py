@@ -127,9 +127,9 @@ def run(directory, output, *, preflight=False, detector="gend"):
 
                 with db_session() as conn:
                     owner = conn.execute("SELECT id FROM users WHERE username = ?", (account["username"],)).fetchone()["id"]
-                _, archive = build_gpu_job(ExportJobRequest(scan_id=batch_scan, detector="gend", authorize_processing=True),
+                _, archive = build_gpu_job(ExportJobRequest(scan_id=batch_scan, detector=detector, authorize_processing=True),
                                            {"id": owner}, remote=True)
-                write_batch(Path(location), archive.getvalue(), "gend", "wallet-preflight/sdw-dry-run")
+                write_batch(Path(location), archive.getvalue(), detector, "wallet-preflight/sdw-dry-run")
                 print(f"Verified {len(matched_ids)} exact MPI matches and candidate-only batch packaging locally.", flush=True)
                 return
             device = ACCELERATORS[accelerator()]
@@ -195,7 +195,7 @@ if __name__ == "__main__":
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--preflight", action="store_true")
     parser.add_argument("--exclude-prior", type=Path, action="append", default=[])
-    parser.add_argument("--detector", choices=("face_swap", "gend", "gend_grace", "still_photo", "gend_rescue", "gend_review", "gend_deepguard", "gend_context", "gend_consensus"), default="gend")
+    parser.add_argument("--detector", choices=("face_swap", "gend", "gend_grace", "still_photo", "gend_rescue", "gend_review", "gend_deepguard", "gend_context", "gend_consensus", "gend_paired"), default="gend")
     parser.add_argument("--output", type=Path, default=Path("artifacts/gpu-automation/kaggle-gpu-holdout.json"))
     args = parser.parse_args()
     if args.prepare_only:

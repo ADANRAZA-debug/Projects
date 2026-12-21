@@ -1,5 +1,20 @@
 # CS426 Assignment 3 technical report
 
+## Experimental paired review
+
+The v6 gate applies to direct GenD alerts that survive the existing review. It accepts a tight DINOv3 crop and its reflection both at least 85, or any pair both at least 90. Alternatively a nonnegative GRACE logit and a tight GenD peak of 88 suffice, or GRACE at least 85 percent and a wider GenD peak of 90. Otherwise it limits the score to 59 times the largest eligible support ratio. Existing rescue paths remain available. These internal gates were fitted using all 96 historical labels. No filename, source identity, reference image or ground truth enters the scoring function. The UI label cutoff remains configurable.
+
+The new holdout used the pinned Swappir archives with six GPEN-restored controls and six GPEN-restored SimSwap images. The sampler excluded the three earlier Swappir cohorts' source IDs. All 108 candidate SHA-256 values were unique and the minimum pHash distance involving a new image was 12 bits. This does not establish independence from training identities. The frozen Windows manifest SHA-256 is 50fc47d4e549e3365dda3e85f8ed56e9c3466228dfa4e57af2bfe95f53e51aba. The shared scoring source SHA-256 at execution was ecfd4c39f2c2ab97ad945c9ac3d07a2fcc8e9c31482d3ea5d7b52fa6569fff13 (LF). See the [audit](FINAL_SUBMISSION_AUDIT.md) for interpretation.
+
+| Set | Rule | Correct | Swaps caught | Misses | False alarms | Unscored |
+|---|---|---:|---:|---:|---:|---:|
+| development | v4-default | 89/96 | 48 | 0 | 7 | 0 |
+| development | v5-agreement | 82/96 | 35 | 13 | 1 | 0 |
+| development | v6-paired | 96/96 | 48 | 0 | 0 | 0 |
+| holdout | v4-default | 9/12 | 5 | 1 | 2 | 0 |
+| holdout | v5-agreement | 9/12 | 5 | 1 | 2 | 0 |
+| holdout | v6-paired | 9/12 | 5 | 1 | 2 | 0 |
+
 ## Problem and objectives
 
 An image owner needs to find exact copies and visually similar versions of a private image in authorized collections, decide which results merit forensic review, and retain an evidence record. The system separates private registration and integrity, MPI source matching, CUDA classification, and user-controlled reporting. The goal is to demonstrate distributed search, CPU–GPU coordination and measured performance over a reproducible, limited corpus.

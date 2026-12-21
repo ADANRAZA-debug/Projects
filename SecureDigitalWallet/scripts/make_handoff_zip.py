@@ -7,6 +7,9 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "artifacts" / "SecureDigitalWallet_Assignment_3.zip"
 PATTERNS = (
+    "docs/T4_RESULTS.html", "Demo.ps1", "docs/PAIRED_DEMO.md", "benchmarks/compare_paired.py", "benchmarks/restore_paired.py",
+    "benchmarks/remote_zip.py", "artifacts/gpu-automation/kaggle-paired-[0-8].json",
+    "artifacts/gpu-automation/kaggle-paired-comparison.json", "artifacts/gpu-automation/kaggle-paired-manifest.json",
     "README.md", ".gitignore", ".gitattributes", "backend/*.py", "backend/requirements.txt",
     "backend/colab-requirements.txt", "scripts/colab_wallet_worker.py", "scripts/verify_colab_live.py",
     "docs/COLAB_AUTOMATION.md", "artifacts/gpu-automation/live-t4.json",

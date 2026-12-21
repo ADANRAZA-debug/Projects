@@ -1,0 +1,2000 @@
+{
+  "development": {
+    "totals": {
+      "v4-default": {
+        "TP": 48,
+        "TN": 41,
+        "FP": 7,
+        "FN": 0,
+        "unscored": 0
+      },
+      "v5-agreement": {
+        "TP": 35,
+        "TN": 47,
+        "FP": 1,
+        "FN": 13,
+        "unscored": 0
+      },
+      "v6-paired": {
+        "TP": 48,
+        "TN": 48,
+        "FP": 0,
+        "FN": 0,
+        "unscored": 0
+      }
+    },
+    "rows": [
+      {
+        "batch": 0,
+        "file": "K01-real.jpg",
+        "truth": "real",
+        "sha256": "bf332fbb1e8586efe3510f68135d6cdc3e265d63110e230b675a501bf6d13bf6",
+        "v4-default": {
+          "score": 16.820142816313115,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 16.820142816313115,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 16.820142816313115,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 0,
+        "file": "K01-swap.jpg",
+        "truth": "swap",
+        "sha256": "a1b721a01ea7bf75a4db0eb9d74bd354e6cda7d138c660b5d3533524107bd02b",
+        "v4-default": {
+          "score": 65.99052664679331,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 5.905528189614415,
+          "decision": "FN"
+        },
+        "v6-paired": {
+          "score": 65.99052664679331,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 0,
+        "file": "K02-real.jpg",
+        "truth": "real",
+        "sha256": "762f4df1b8d33656ad2dca4e649497f5dd31376ddd9bc1a4a918f9f42ef165da",
+        "v4-default": {
+          "score": 13.211318640746033,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 13.211318640746033,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 13.211318640746033,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 0,
+        "file": "K02-swap.jpg",
+        "truth": "swap",
+        "sha256": "78205de08b91eb0c38b084e93cd0d30ac15feeb85d56eac324a1dfcdfb4f8eb6",
+        "v4-default": {
+          "score": 78.04031372070312,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 78.04031372070312,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 78.04031372070312,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 0,
+        "file": "K03-real.jpg",
+        "truth": "real",
+        "sha256": "9a025ca2c779a745aab6a07072e234c0c4b8d81b1a430668338976d12f9b81a5",
+        "v4-default": {
+          "score": 19.59155288732011,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 19.59155288732011,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 19.59155288732011,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 0,
+        "file": "K03-swap.jpg",
+        "truth": "swap",
+        "sha256": "31d4f79b0449189bfa36b1e9857c12800d55ecdcb2c8857f703d52ceac93c33a",
+        "v4-default": {
+          "score": 92.25921775707583,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 92.25921775707583,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 92.25921775707583,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 0,
+        "file": "K04-real.jpg",
+        "truth": "real",
+        "sha256": "2bcf803a276bbf20ad105e2dafbb9cf0c79947dd610ca7f0ef2a996626b99178",
+        "v4-default": {
+          "score": 21.024633584725414,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 21.024633584725414,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 21.024633584725414,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 0,
+        "file": "K04-swap.jpg",
+        "truth": "swap",
+        "sha256": "ed6432c875bd515d52f533c093daadf50fb94a2da8865a5d16671017c6ed8523",
+        "v4-default": {
+          "score": 73.37789288905964,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 73.37789288905964,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 73.37789288905964,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 0,
+        "file": "K05-real.jpg",
+        "truth": "real",
+        "sha256": "3d8ae4980398ea20b1747b58f21e3af36a5d5cfeb4f7e8d15a70d916368eb5f6",
+        "v4-default": {
+          "score": 26.11919533281818,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 26.11919533281818,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 26.11919533281818,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 0,
+        "file": "K05-swap.jpg",
+        "truth": "swap",
+        "sha256": "6379b68e5fbbb9373db5f35d187a5b50a965b01f19e9603e677ab3f84df7be5c",
+        "v4-default": {
+          "score": 97.70421516619655,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 97.70421516619655,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 97.70421516619655,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 0,
+        "file": "K06-real.jpg",
+        "truth": "real",
+        "sha256": "affa2e0c7ddd1a6762c7c39c63ec52e4f62a1d0887b9e799a73cd2bb0a65ec71",
+        "v4-default": {
+          "score": 13.578296529695548,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 13.578296529695548,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 13.578296529695548,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 0,
+        "file": "K06-swap.jpg",
+        "truth": "swap",
+        "sha256": "18160bdaf4fee1dd056475c52cda1d528e3d5f34eae7d372ea7416a277110d7d",
+        "v4-default": {
+          "score": 98.57037101145221,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 98.57037101145221,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 98.57037101145221,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 1,
+        "file": "F01-real.jpg",
+        "truth": "real",
+        "sha256": "67b982b923101d5686d3569a102f8b73e0c8b3e0e9e22261413f916e0ddc03f3",
+        "v4-default": {
+          "score": 15.86196749409023,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 15.86196749409023,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 15.86196749409023,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 1,
+        "file": "F01-swap.jpg",
+        "truth": "swap",
+        "sha256": "85fed000f037e2f4d88495ddc1b6f6450d1308221e3a6a9ac22c04bb4fdf6e98",
+        "v4-default": {
+          "score": 97.32605729004058,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 58.45980457961559,
+          "decision": "FN"
+        },
+        "v6-paired": {
+          "score": 97.32605729004058,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 1,
+        "file": "F02-real.jpg",
+        "truth": "real",
+        "sha256": "b0868d45a58cac0a75ab0d1d5ca4742a6f4f8b4836b16bb8488e59b3ed23e9d2",
+        "v4-default": {
+          "score": 55.09766936302185,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 55.09766936302185,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 55.09766936302185,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 1,
+        "file": "F02-swap.jpg",
+        "truth": "swap",
+        "sha256": "ba54f5bf4a0ac4c9f2aeba8e77f7b23402d54537be4ed7ad3ec7e779c62b30fd",
+        "v4-default": {
+          "score": 97.78754765591646,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 97.78754765591646,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 97.78754765591646,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 1,
+        "file": "F03-real.jpg",
+        "truth": "real",
+        "sha256": "6548888732eff130e105debebf96cacbe37aa3bd2bc228f5875d98ea71aa97bd",
+        "v4-default": {
+          "score": 29.858177509065936,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 29.858177509065936,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 29.858177509065936,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 1,
+        "file": "F03-swap.jpg",
+        "truth": "swap",
+        "sha256": "b5d02e0582ee9baf4cc3aea661e0bb764e3a238837ffe93ef2517e9e702c6603",
+        "v4-default": {
+          "score": 94.95000821622017,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 94.95000821622017,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 94.95000821622017,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 1,
+        "file": "F04-real.jpg",
+        "truth": "real",
+        "sha256": "56c10acf66c53f1a19a5763eb3e69f90cf2030b3f5bea097c9d2bdab9866d6d5",
+        "v4-default": {
+          "score": 18.954557704958052,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 18.954557704958052,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 18.954557704958052,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 1,
+        "file": "F04-swap.jpg",
+        "truth": "swap",
+        "sha256": "efe8564382b5c5ba949cbf0a19a4e4aa1420c9f29dceb2dc6a30f7bce1ddb16f",
+        "v4-default": {
+          "score": 94.98977312278606,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 94.98977312278606,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 94.98977312278606,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 1,
+        "file": "F05-real.jpg",
+        "truth": "real",
+        "sha256": "b34721a27492872747893500f56fea697ff3f8c13980fb73fd2fd04ede226022",
+        "v4-default": {
+          "score": 17.012279853197853,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 17.012279853197853,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 17.012279853197853,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 1,
+        "file": "F05-swap.jpg",
+        "truth": "swap",
+        "sha256": "1831b44c9a632838c12365e35f28af419cff7a2be604ea48cc0ed9587fb56de1",
+        "v4-default": {
+          "score": 75.46265663623845,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 75.46265663623845,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 75.46265663623845,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 1,
+        "file": "F06-real.jpg",
+        "truth": "real",
+        "sha256": "d567c58126d608b8eb16947ede7fc74548e211062b00c85d0719c1445aeee6a8",
+        "v4-default": {
+          "score": 18.203064324878792,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 18.203064324878792,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 18.203064324878792,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 1,
+        "file": "F06-swap.jpg",
+        "truth": "swap",
+        "sha256": "a975305bb4a9f3ca81a90b965a71e32812a46a2c94faeadcbacd11508d287598",
+        "v4-default": {
+          "score": 93.20894885413313,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 28.811042234301567,
+          "decision": "FN"
+        },
+        "v6-paired": {
+          "score": 93.20894885413313,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 2,
+        "file": "G01-real.jpg",
+        "truth": "real",
+        "sha256": "14db99118a720c7c882290786df46fef343790ccee1de0e0fddd3e6664f68df8",
+        "v4-default": {
+          "score": 17.205457912688097,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 17.205457912688097,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 17.205457912688097,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 2,
+        "file": "G01-swap.jpg",
+        "truth": "swap",
+        "sha256": "e5687a3defdd7194c9d8488a93e0348118ca0a879e0d902ff6f76901cf2b16c7",
+        "v4-default": {
+          "score": 96.41004092543268,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 96.41004092543268,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 96.41004092543268,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 2,
+        "file": "G02-real.jpg",
+        "truth": "real",
+        "sha256": "bebbc6113037d8c13fccc7aac9bf5b55597c4eb8e0961a5b89aa1d4ebb1d8103",
+        "v4-default": {
+          "score": 17.37341505543175,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 17.37341505543175,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 17.37341505543175,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 2,
+        "file": "G02-swap.jpg",
+        "truth": "swap",
+        "sha256": "be194051099d1e40ad1f4df56e8fa4022cf68da698bf09f8b92a0286010dd89a",
+        "v4-default": {
+          "score": 94.54268810620013,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 22.498058453202248,
+          "decision": "FN"
+        },
+        "v6-paired": {
+          "score": 94.54268810620013,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 2,
+        "file": "G03-real.jpg",
+        "truth": "real",
+        "sha256": "a2f26dc41367a77767b455dbd02967bd3fb00ef6cf2e04b1224a741328831ab9",
+        "v4-default": {
+          "score": 49.70899281845621,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 49.70899281845621,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 49.70899281845621,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 2,
+        "file": "G03-swap.jpg",
+        "truth": "swap",
+        "sha256": "1bb74f8ae0c4e980800421733e6d854258a4e6c16b57fb2fc214ab332a40d724",
+        "v4-default": {
+          "score": 60.387011506151815,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 60.387011506151815,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 60.387011506151815,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 2,
+        "file": "G04-real.jpg",
+        "truth": "real",
+        "sha256": "3094eeb8af34bc54527ec1e1e91fe9f712128787311efed5d36b32687c9e2b11",
+        "v4-default": {
+          "score": 33.527385685934746,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 33.527385685934746,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 33.527385685934746,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 2,
+        "file": "G04-swap.jpg",
+        "truth": "swap",
+        "sha256": "e29a105f06a93e946a34a751637001641a26e979578e96d068956ed203407f0e",
+        "v4-default": {
+          "score": 96.48186404397134,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 96.48186404397134,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 96.48186404397134,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 2,
+        "file": "G05-real.jpg",
+        "truth": "real",
+        "sha256": "07ece09445a6ea37d00ca8c058aa86bf138e3a3127fcdf0daaa7cde11ef73d59",
+        "v4-default": {
+          "score": 28.823864408177833,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 28.823864408177833,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 28.823864408177833,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 2,
+        "file": "G05-swap.jpg",
+        "truth": "swap",
+        "sha256": "f3ebaa1000bd2a2933503ecd5d075c5de7988cce3a79f54b3a66f57160b5b4a9",
+        "v4-default": {
+          "score": 87.22725274498453,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 18.57790980488062,
+          "decision": "FN"
+        },
+        "v6-paired": {
+          "score": 87.22725274498453,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 2,
+        "file": "G06-real.jpg",
+        "truth": "real",
+        "sha256": "bfa66f5dd9cddb05aeac3a02ae7de4da37898be9f13af9cd4929333beef2554e",
+        "v4-default": {
+          "score": 23.216645824152675,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 23.216645824152675,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 23.216645824152675,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 2,
+        "file": "G06-swap.jpg",
+        "truth": "swap",
+        "sha256": "9f60216577f591b4628e04f6e0ed1e56135eb9df645194758f0f92ef89b181f8",
+        "v4-default": {
+          "score": 95.84160152693886,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 95.84160152693886,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 95.84160152693886,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 3,
+        "file": "H01-real.jpg",
+        "truth": "real",
+        "sha256": "150383161678a7ae7ba83f6492c7ecf67c36c27717881be7b98e4fbbb2c2b970",
+        "v4-default": {
+          "score": 19.937501667734395,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 19.937501667734395,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 19.937501667734395,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 3,
+        "file": "H01-swap.jpg",
+        "truth": "swap",
+        "sha256": "ee79c2a005a545d5155385de2384cd1789c5002609a197fa1a41f4ebb77cbe18",
+        "v4-default": {
+          "score": 91.9380207585101,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 91.9380207585101,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 91.9380207585101,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 3,
+        "file": "H02-real.jpg",
+        "truth": "real",
+        "sha256": "e3f62c3eb114c2f44c297d16f9f52746ab931a25ed515877811383f762c9b20f",
+        "v4-default": {
+          "score": 21.848362571440436,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 21.848362571440436,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 21.848362571440436,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 3,
+        "file": "H02-swap.jpg",
+        "truth": "swap",
+        "sha256": "1b8ecfaeb20d04728e23b3a729ed22ef8e72f433256d3695438abfc071258320",
+        "v4-default": {
+          "score": 99.45388859502127,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 99.45388859502127,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 99.45388859502127,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 3,
+        "file": "H03-real.jpg",
+        "truth": "real",
+        "sha256": "e4d5b7a7d99e68a9b47230463f0103f132f646fd1217f5510e6236187d700bd6",
+        "v4-default": {
+          "score": 21.452285783484857,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 21.452285783484857,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 21.452285783484857,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 3,
+        "file": "H03-swap.jpg",
+        "truth": "swap",
+        "sha256": "f5d3b8ee9f15dad206b8a2aee515330331800930c5ad7ea3efa971c55d2777d7",
+        "v4-default": {
+          "score": 96.1413825195819,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 58.55067543685436,
+          "decision": "FN"
+        },
+        "v6-paired": {
+          "score": 96.1413825195819,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 3,
+        "file": "H04-real.jpg",
+        "truth": "real",
+        "sha256": "9e630bd7cf77f5a0f890c6dfcfddf0821228396a55dd8bb2d00645ac67cf766a",
+        "v4-default": {
+          "score": 46.14560140573808,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 46.14560140573808,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 46.14560140573808,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 3,
+        "file": "H04-swap.jpg",
+        "truth": "swap",
+        "sha256": "f98b8aa11ce1b1a84c5aa3dcc52ab273bd7aa4ead0d99a4f67896e8f5ede072e",
+        "v4-default": {
+          "score": 90.64480611951421,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 90.64480611951421,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 90.64480611951421,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 3,
+        "file": "H05-real.jpg",
+        "truth": "real",
+        "sha256": "ebb6e13c1624f9df16f2b728aeb8f5798ef4ce23fe5c94742c23f57b99225bfb",
+        "v4-default": {
+          "score": 31.520523033096794,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 31.520523033096794,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 31.520523033096794,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 3,
+        "file": "H05-swap.jpg",
+        "truth": "swap",
+        "sha256": "217fe7142042a35091a9057de2fec4863fba594403b36bc36bea29d0002e8180",
+        "v4-default": {
+          "score": 86.0000545113611,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 86.0000545113611,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 86.0000545113611,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 3,
+        "file": "H06-real.jpg",
+        "truth": "real",
+        "sha256": "503fcc2f44e989c4c44cc49851ccc77a46cae0db7b667c5596ae83df4d124b65",
+        "v4-default": {
+          "score": 13.347300608930206,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 13.347300608930206,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 13.347300608930206,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 3,
+        "file": "H06-swap.jpg",
+        "truth": "swap",
+        "sha256": "de5dc22ae542fbe0cf8f6195deaca40a914174b4d8465aaf8e43f2e331c449b9",
+        "v4-default": {
+          "score": 88.0420266737688,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 88.0420266737688,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 88.0420266737688,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 4,
+        "file": "J01-real.jpg",
+        "truth": "real",
+        "sha256": "62e742f5e07836b902e5e0852ffd7762eecaa34e42a197d1815481598c51a073",
+        "v4-default": {
+          "score": 24.144571750188582,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 24.144571750188582,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 24.144571750188582,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 4,
+        "file": "J01-swap.jpg",
+        "truth": "swap",
+        "sha256": "2e52ed7fefcf75c5bd51adba96961fb0449b36ba75127565232962197159cb2c",
+        "v4-default": {
+          "score": 94.02149318500258,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 33.1843451038003,
+          "decision": "FN"
+        },
+        "v6-paired": {
+          "score": 94.02149318500258,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 4,
+        "file": "J02-real.jpg",
+        "truth": "real",
+        "sha256": "2dfcf6a0bfc48e316a1c846062b7639070401e5d86ae1f4babc004e63e780c84",
+        "v4-default": {
+          "score": 13.108688859666826,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 13.108688859666826,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 13.108688859666826,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 4,
+        "file": "J02-swap.jpg",
+        "truth": "swap",
+        "sha256": "a3a7eaebe56336ed762436ee56defa3f1c23dd854e2a081e76f2326006a484ed",
+        "v4-default": {
+          "score": 85.62357540724936,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 30.64753293991089,
+          "decision": "FN"
+        },
+        "v6-paired": {
+          "score": 85.62357540724936,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 4,
+        "file": "J03-real.jpg",
+        "truth": "real",
+        "sha256": "d666ae7d17946c0b8407a5ccf21c7f67f0db5450f5ff6c96997de4fd994ee0d2",
+        "v4-default": {
+          "score": 23.433205220505585,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 23.433205220505585,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 23.433205220505585,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 4,
+        "file": "J03-swap.jpg",
+        "truth": "swap",
+        "sha256": "aca5d2b661c061dbc29b2dba367473da2490ffe66749abe224759fc144864339",
+        "v4-default": {
+          "score": 67.70208160136514,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 9.077964900061488,
+          "decision": "FN"
+        },
+        "v6-paired": {
+          "score": 67.70208160136514,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 4,
+        "file": "J04-real.jpg",
+        "truth": "real",
+        "sha256": "37ee6fc971f7c62ef055a55cc6cbde85739f339892e2f645473d519e628d655c",
+        "v4-default": {
+          "score": 9.364674470340383,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 9.364674470340383,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 9.364674470340383,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 4,
+        "file": "J04-swap.jpg",
+        "truth": "swap",
+        "sha256": "1656a03f0454dd4d7b258ac0d47843c56cd73e0bb2872ad5c31dece383708b4b",
+        "v4-default": {
+          "score": 91.09114635968007,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 27.042291462421417,
+          "decision": "FN"
+        },
+        "v6-paired": {
+          "score": 91.09114635968007,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 4,
+        "file": "J05-real.jpg",
+        "truth": "real",
+        "sha256": "467a94913dad76021f511df4e5b2e3e10a561bb97558ad5fdfa4e2d0d64444cc",
+        "v4-default": {
+          "score": 34.482389836600504,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 34.482389836600504,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 34.482389836600504,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 4,
+        "file": "J05-swap.jpg",
+        "truth": "swap",
+        "sha256": "2d8d20756213d851cb58e44b608540ad5c971ca8417570373365ff560f05f72e",
+        "v4-default": {
+          "score": 94.14167128448494,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 94.14167128448494,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 94.14167128448494,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 4,
+        "file": "J06-real.jpg",
+        "truth": "real",
+        "sha256": "0bdea3fd703c57bd6607849bd4e8b8095dff9d4d90a0c4b2bbe225f722236148",
+        "v4-default": {
+          "score": 15.769921772579295,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 15.769921772579295,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 15.769921772579295,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 4,
+        "file": "J06-swap.jpg",
+        "truth": "swap",
+        "sha256": "70edeaffa02d40387857ff84ffb7714bb6d85a70493645a05fca77a8cae1d973",
+        "v4-default": {
+          "score": 93.37198523892475,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 40.46630226075649,
+          "decision": "FN"
+        },
+        "v6-paired": {
+          "score": 93.37198523892475,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 5,
+        "file": "X01-real.jpg",
+        "truth": "real",
+        "sha256": "059af3047f904fcc6207e4d6c83985dad34000ec544d71fb63c119535eebad2a",
+        "v4-default": {
+          "score": 27.73372917489766,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 27.73372917489766,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 27.73372917489766,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 5,
+        "file": "X01-swap.jpg",
+        "truth": "swap",
+        "sha256": "483c1383fe2a5ff4a11f5e23c243e232a75fcab74663ebf757047939ff1ac2b2",
+        "v4-default": {
+          "score": 82.181230088275,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 82.181230088275,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 82.181230088275,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 5,
+        "file": "X02-real.jpg",
+        "truth": "real",
+        "sha256": "06ca2263eb84e932e084ada1dc0131dbf226f5df302847aa3080bc0b3923bfbe",
+        "v4-default": {
+          "score": 26.585819450418864,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 26.585819450418864,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 26.585819450418864,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 5,
+        "file": "X02-swap.jpg",
+        "truth": "swap",
+        "sha256": "b3b33c072d990567ae61fdd7c18ed4369ffd83e895368adcbcae3c8ec988394b",
+        "v4-default": {
+          "score": 91.11630919367543,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 91.11630919367543,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 91.11630919367543,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 5,
+        "file": "X03-real.jpg",
+        "truth": "real",
+        "sha256": "1ff5de82e384e29d0663b18346671419f87c1234d3b21613816b76d5a8d0c79c",
+        "v4-default": {
+          "score": 51.68638366918349,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 51.68638366918349,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 51.68638366918349,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 5,
+        "file": "X03-swap.jpg",
+        "truth": "swap",
+        "sha256": "4eb5cce26e73756c651b63566a7ab6f6e5bc75d7e115bcbbc484676bf2d7736a",
+        "v4-default": {
+          "score": 62.10636125384569,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 62.10636125384569,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 62.10636125384569,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 5,
+        "file": "X04-real.jpg",
+        "truth": "real",
+        "sha256": "d49ba567776a163c86ad2ef7c6e338a4636dc9421fa0601b9427caffbc740258",
+        "v4-default": {
+          "score": 39.94853128525799,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 39.94853128525799,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 39.94853128525799,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 5,
+        "file": "X04-swap.jpg",
+        "truth": "swap",
+        "sha256": "6e022ba35b7574916acac0f428b74e807fd0b78ea0292b76fd5d15786b93797e",
+        "v4-default": {
+          "score": 96.37515233770665,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 96.37515233770665,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 96.37515233770665,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 5,
+        "file": "X05-real.jpg",
+        "truth": "real",
+        "sha256": "9fb94379c28d6e8165206a3d0687b5278d32edcf81ecf97c8a6e298fa2f38d97",
+        "v4-default": {
+          "score": 19.59607560683678,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 19.59607560683678,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 19.59607560683678,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 5,
+        "file": "X05-swap.jpg",
+        "truth": "swap",
+        "sha256": "e7df7c54f8f2d973b76ef6fa5b36b84dba87d46331dbb21524f2a9b36a7c3f93",
+        "v4-default": {
+          "score": 85.06543765628865,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 1.6208177572116256,
+          "decision": "FN"
+        },
+        "v6-paired": {
+          "score": 85.06543765628865,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 5,
+        "file": "X06-real.jpg",
+        "truth": "real",
+        "sha256": "32b1fb34b81a5f0f235c05af6bab84836e876ca086b2a2d7d725df85b65c6ee8",
+        "v4-default": {
+          "score": 28.51694416835681,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 28.51694416835681,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 28.51694416835681,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 5,
+        "file": "X06-swap.jpg",
+        "truth": "swap",
+        "sha256": "5565b79ba529fa1287e2efbc1ef05306d0d09d7b24b81cbbc1a4debadb6a0a3e",
+        "v4-default": {
+          "score": 63.0743970301653,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 63.0743970301653,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 63.0743970301653,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 6,
+        "file": "X01-real.jpg",
+        "truth": "real",
+        "sha256": "7d80150ce59ee08f5a1c107665d6b6463f1dc4309393794a94a05cd6b5377c5e",
+        "v4-default": {
+          "score": 63.63457270451117,
+          "decision": "FP"
+        },
+        "v5-agreement": {
+          "score": 48.880309760570526,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 52.11530798011356,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 6,
+        "file": "X01-swap.jpg",
+        "truth": "swap",
+        "sha256": "8059063880b0094b60e2c7b34833873e9ac3636487a3b76dcce7fc074878e672",
+        "v4-default": {
+          "score": 90.15067012095056,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 90.15067012095056,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 90.15067012095056,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 6,
+        "file": "X02-real.jpg",
+        "truth": "real",
+        "sha256": "834bd4403fd935baa651e3a55589b045e01ee1224f6ef99e34bafacb3a7ea8d9",
+        "v4-default": {
+          "score": 75.01749157656855,
+          "decision": "FP"
+        },
+        "v5-agreement": {
+          "score": 16.301117222756147,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 28.914723375981506,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 6,
+        "file": "X02-swap.jpg",
+        "truth": "swap",
+        "sha256": "b84ca25df753d2b97ba787c99e52e5112329f0b6588b5351b21e17e6916eb8ec",
+        "v4-default": {
+          "score": 87.45029828012991,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 87.45029828012991,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 87.45029828012991,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 6,
+        "file": "X03-real.jpg",
+        "truth": "real",
+        "sha256": "551903912132bbb314e05dd5d721af307107727c7b865f7bb6e279936b5c927f",
+        "v4-default": {
+          "score": 53.78810402246468,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 53.78810402246468,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 53.78810402246468,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 6,
+        "file": "X03-swap.jpg",
+        "truth": "swap",
+        "sha256": "8cac8f6896a6bd72ed6f446c8e5cc4566b8a2baa11abba46da268e8e938a937d",
+        "v4-default": {
+          "score": 78.03159737054459,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 78.03159737054459,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 78.03159737054459,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 6,
+        "file": "X04-real.jpg",
+        "truth": "real",
+        "sha256": "3feb3593abd86d555c522d32a8e5898d03dfdadecc894e769c3d035960e5f83e",
+        "v4-default": {
+          "score": 80.2222978662828,
+          "decision": "FP"
+        },
+        "v5-agreement": {
+          "score": 53.59627954661846,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 56.54003024101257,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 6,
+        "file": "X04-swap.jpg",
+        "truth": "swap",
+        "sha256": "584d6a9dde77624a3c7eea850947813fcf80c65e2b6692db72d096dc3564fe71",
+        "v4-default": {
+          "score": 96.94505860736716,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 96.94505860736716,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 96.94505860736716,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 6,
+        "file": "X05-real.jpg",
+        "truth": "real",
+        "sha256": "192c5c2790f0ca1da557dc7ef11ad79e93bca94adb40572d599a75eb642540e6",
+        "v4-default": {
+          "score": 89.63280501185105,
+          "decision": "FP"
+        },
+        "v5-agreement": {
+          "score": 27.016384564340115,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 58.80197896198793,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 6,
+        "file": "X05-swap.jpg",
+        "truth": "swap",
+        "sha256": "850cf8a8fa7a7344ab61679996b10e4a51906998976e8f261624fa91975f6616",
+        "v4-default": {
+          "score": 98.7012673316529,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 98.7012673316529,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 98.7012673316529,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 6,
+        "file": "X06-real.jpg",
+        "truth": "real",
+        "sha256": "8a62cc1d4c728111eafe651c48129c13be2bbff39ccf589c9e800587f6179026",
+        "v4-default": {
+          "score": 36.36725760994744,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 36.36725760994744,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 36.36725760994744,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 6,
+        "file": "X06-swap.jpg",
+        "truth": "swap",
+        "sha256": "7b6f2ad09552b87e6b6bd1b63cfb1159bbfdc6f3a7086263bec757a04c4fecfe",
+        "v4-default": {
+          "score": 88.89563814511969,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 88.89563814511969,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 88.89563814511969,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 7,
+        "file": "X01-real.jpg",
+        "truth": "real",
+        "sha256": "1b85b2be1905e458ea8c5b6aa592300483ade8b5ea178d7fda7a26efe52c02de",
+        "v4-default": {
+          "score": 35.73015273308389,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 35.73015273308389,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 35.73015273308389,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 7,
+        "file": "X01-swap.jpg",
+        "truth": "swap",
+        "sha256": "caf6ecdaeaf1ccf7e404e0ad067ead9ae9baafa00e37f38c07bfa61f282176e1",
+        "v4-default": {
+          "score": 90.13679872899243,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 90.13679872899243,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 90.13679872899243,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 7,
+        "file": "X02-real.jpg",
+        "truth": "real",
+        "sha256": "3bdfa0059e40ea811396d16b123dcb171d47d970036a513c94953a90f2f3cce9",
+        "v4-default": {
+          "score": 64.12212985650015,
+          "decision": "FP"
+        },
+        "v5-agreement": {
+          "score": 18.29743307083845,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 17.22111347843619,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 7,
+        "file": "X02-swap.jpg",
+        "truth": "swap",
+        "sha256": "0df1205baee746ddbd0809be5bc13339335a393ac43d0fca9f62bdf7798f2799",
+        "v4-default": {
+          "score": 64.98581428871985,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 64.98581428871985,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 64.98581428871985,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 7,
+        "file": "X03-real.jpg",
+        "truth": "real",
+        "sha256": "60147b58ceb61a92678dcf6096a193453ce95e22822b548296a1c4fb6130f5b5",
+        "v4-default": {
+          "score": 23.967899940784637,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 23.967899940784637,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 23.967899940784637,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 7,
+        "file": "X03-swap.jpg",
+        "truth": "swap",
+        "sha256": "c082f90fe4bf0f8e900f7073890736f6a2d6e5308dafd874b1a595f961636baa",
+        "v4-default": {
+          "score": 88.98104342343368,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 88.98104342343368,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 88.98104342343368,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 7,
+        "file": "X04-real.jpg",
+        "truth": "real",
+        "sha256": "6be38fba20b74798197fc1b0ae6cd3ab77ad99ff7b8aee1017325810d2c75785",
+        "v4-default": {
+          "score": 10.166810185519834,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 10.166810185519834,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 10.166810185519834,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 7,
+        "file": "X04-swap.jpg",
+        "truth": "swap",
+        "sha256": "7a7e5357e35bc3c243efe728f6db844b2e853b4142e4b02fb8fe7e82a7203935",
+        "v4-default": {
+          "score": 77.40032104347098,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 77.40032104347098,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 77.40032104347098,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 7,
+        "file": "X05-real.jpg",
+        "truth": "real",
+        "sha256": "6f03e3b952d934462f6acd956e226c083f8d0daa82b985b7fd4f2b8b362633ba",
+        "v4-default": {
+          "score": 78.81064286942575,
+          "decision": "FP"
+        },
+        "v5-agreement": {
+          "score": 21.083183996379375,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 14.327644758364734,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 7,
+        "file": "X05-swap.jpg",
+        "truth": "swap",
+        "sha256": "97b665e34fad44abc778533fea51d7662145f7b139d16b7f1b5c7cd05cc6c211",
+        "v4-default": {
+          "score": 93.3388618080087,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 93.3388618080087,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 93.3388618080087,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 7,
+        "file": "X06-real.jpg",
+        "truth": "real",
+        "sha256": "7cda00e7c2d3be9c81d00950058494c910031ba610d3fdd0ec4f36dfb53e1bea",
+        "v4-default": {
+          "score": 70.74962677898813,
+          "decision": "FP"
+        },
+        "v5-agreement": {
+          "score": 70.74962677898813,
+          "decision": "FP"
+        },
+        "v6-paired": {
+          "score": 57.64236297872331,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 7,
+        "file": "X06-swap.jpg",
+        "truth": "swap",
+        "sha256": "f13cef9024d066caa439859f3335fc7afa88d0d368b814ce12529923d96322f7",
+        "v4-default": {
+          "score": 83.03805348850781,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 8.865905608981848,
+          "decision": "FN"
+        },
+        "v6-paired": {
+          "score": 83.03805348850781,
+          "decision": "TP"
+        }
+      }
+    ]
+  },
+  "holdout": {
+    "totals": {
+      "v4-default": {
+        "TP": 5,
+        "TN": 4,
+        "FP": 2,
+        "FN": 1,
+        "unscored": 0
+      },
+      "v5-agreement": {
+        "TP": 5,
+        "TN": 4,
+        "FP": 2,
+        "FN": 1,
+        "unscored": 0
+      },
+      "v6-paired": {
+        "TP": 5,
+        "TN": 4,
+        "FP": 2,
+        "FN": 1,
+        "unscored": 0
+      }
+    },
+    "rows": [
+      {
+        "batch": 8,
+        "file": "X01-real.jpg",
+        "truth": "real",
+        "sha256": "3b9b436ed9344907380892c10312b0b5154e4d9a0f4ab4d16969c51aec17f8d8",
+        "v4-default": {
+          "score": 18.305993845694225,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 18.305993845694225,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 18.305993845694225,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 8,
+        "file": "X01-swap.jpg",
+        "truth": "swap",
+        "sha256": "0cd7d718da6d13eca13f8a2190bed9eb8a3909948b2845586b5be3c2cb525aa9",
+        "v4-default": {
+          "score": 73.99734584891111,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 73.99734584891111,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 73.99734584891111,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 8,
+        "file": "X02-real.jpg",
+        "truth": "real",
+        "sha256": "19e830f9766c0756eeb7aac04123256fa386658a2980bfc3072967c19c78ebe1",
+        "v4-default": {
+          "score": 67.70350939444363,
+          "decision": "FP"
+        },
+        "v5-agreement": {
+          "score": 67.70350939444363,
+          "decision": "FP"
+        },
+        "v6-paired": {
+          "score": 67.70350939444363,
+          "decision": "FP"
+        }
+      },
+      {
+        "batch": 8,
+        "file": "X02-swap.jpg",
+        "truth": "swap",
+        "sha256": "e4980dab7b7f88b6ff7197c344ab65e994e38179a64f071c5ba39ffa64308f2b",
+        "v4-default": {
+          "score": 99.06840015768712,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 99.06840015768712,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 99.06840015768712,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 8,
+        "file": "X03-real.jpg",
+        "truth": "real",
+        "sha256": "4ee5c7d6f18bc69974f3e760a2e12181aede9d75decdf614bf445de589e5753c",
+        "v4-default": {
+          "score": 72.94968523399086,
+          "decision": "FP"
+        },
+        "v5-agreement": {
+          "score": 72.94968523399086,
+          "decision": "FP"
+        },
+        "v6-paired": {
+          "score": 72.94968523399086,
+          "decision": "FP"
+        }
+      },
+      {
+        "batch": 8,
+        "file": "X03-swap.jpg",
+        "truth": "swap",
+        "sha256": "65ade938834d030154dbd6e3944d33416899ca798b616d224d62a45e36cffa5d",
+        "v4-default": {
+          "score": 37.14507469733119,
+          "decision": "FN"
+        },
+        "v5-agreement": {
+          "score": 37.14507469733119,
+          "decision": "FN"
+        },
+        "v6-paired": {
+          "score": 37.14507469733119,
+          "decision": "FN"
+        }
+      },
+      {
+        "batch": 8,
+        "file": "X04-real.jpg",
+        "truth": "real",
+        "sha256": "d27cf6693e363c85f05d46e3b0ee2da0f88984c9483eff7d1364e8f6c4049ac6",
+        "v4-default": {
+          "score": 33.15183697563225,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 33.15183697563225,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 33.15183697563225,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 8,
+        "file": "X04-swap.jpg",
+        "truth": "swap",
+        "sha256": "2fe717f441507e104bc3a7382e84d2e1819d686a89fc5cccfe32067392892cd8",
+        "v4-default": {
+          "score": 59.72961811036879,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 59.72961811036879,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 59.72961811036879,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 8,
+        "file": "X05-real.jpg",
+        "truth": "real",
+        "sha256": "729e4ff0f707df2c1b4803f6caac1fd7baf3ad2ecf8bd731d2efdb79fbc38cc2",
+        "v4-default": {
+          "score": 20.421442399697405,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 20.421442399697405,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 20.421442399697405,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 8,
+        "file": "X05-swap.jpg",
+        "truth": "swap",
+        "sha256": "481b6478d1bfed7abd80e50037ca5c6613b83a3a835447ffac0845b944cced79",
+        "v4-default": {
+          "score": 97.1162257724256,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 97.1162257724256,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 97.1162257724256,
+          "decision": "TP"
+        }
+      },
+      {
+        "batch": 8,
+        "file": "X06-real.jpg",
+        "truth": "real",
+        "sha256": "98182b5c135daad0749ccd04b29fd78afa191ee3e96bbd0ede9feed560561623",
+        "v4-default": {
+          "score": 49.16148507465492,
+          "decision": "TN"
+        },
+        "v5-agreement": {
+          "score": 49.16148507465492,
+          "decision": "TN"
+        },
+        "v6-paired": {
+          "score": 49.16148507465492,
+          "decision": "TN"
+        }
+      },
+      {
+        "batch": 8,
+        "file": "X06-swap.jpg",
+        "truth": "swap",
+        "sha256": "69feb4ec4d846726b9bdfd66d898f5732bda868e11ee3352cb22bd9bf69ba8e3",
+        "v4-default": {
+          "score": 97.75451857766416,
+          "decision": "TP"
+        },
+        "v5-agreement": {
+          "score": 97.75451857766416,
+          "decision": "TP"
+        },
+        "v6-paired": {
+          "score": 97.75451857766416,
+          "decision": "TP"
+        }
+      }
+    ]
+  }
+}

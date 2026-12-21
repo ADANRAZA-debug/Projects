@@ -143,6 +143,20 @@ def authenticated_result(path, key, limit):
         raise ColabError("Kaggle result authentication failed. No results were imported.") from None
 
 
+def read_batch(action, slug, *args):
+    """Retry only reads of the same private job. Never resubmit or retry invalid data."""
+    if action not in {"status", "output"}:
+        raise ValueError("Expected a read operation")
+    for attempt in range(3):
+        try:
+            return cli("kernels", action, slug, *args)
+        except ColabError as exc:
+            if exc.status != "Disconnected" or attempt == 2:
+                raise
+            log.warning("Kaggle %s interrupted. Retrying the same job.", action)
+            time.sleep(5 * (attempt + 1))
+
+
 def run_job(job, detector, max_result_bytes, progress):
     hardware = accelerator()
     device = ACCELERATORS[hardware]
@@ -158,7 +172,7 @@ def run_job(job, detector, max_result_bytes, progress):
             deadline = time.monotonic() + QUEUE_SECONDS
             started = False
             while time.monotonic() < deadline:
-                text = cli("kernels", "status", slug)
+                text = read_batch("status", slug)
                 state = re.search(r'has status "(?:KernelWorkerStatus\.)?(\w+)"', text, re.IGNORECASE)
                 if not state:
                     raise ColabError("Kaggle returned an unrecognized batch status.")
@@ -178,7 +192,7 @@ def run_job(job, detector, max_result_bytes, progress):
                 why = "running time limit" if started else "one-hour GPU queue limit"
                 raise ColabError(f"The Kaggle {device} batch exceeded the {why}.", "Unavailable")
             progress("Downloading and verifying Kaggle results")
-            cli("kernels", "output", slug, "-p", directory, "--file-pattern", r"^wallet-scores\.json$")
+            read_batch("output", slug, "-p", directory, "--file-pattern", r"^wallet-scores\.json$")
             result = authenticated_result(folder / RESULT_NAME, result_key, max_result_bytes)
             try:
                 metrics = json.loads(result)

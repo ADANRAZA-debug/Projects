@@ -63,3 +63,15 @@ def test_view_agreement_clears_direct_alerts_with_fewer_than_three_strong_views(
     assert deepguard_corroborated_score(75, clip, None, 1.1, None, require_view_consensus=True) == 75
     assert deepguard_corroborated_score(36.8, [21, 47, 39, 39, 27, 52], [9] * 6, 2.43, [25, 99.99],
                                         context_review=True, require_view_consensus=True) > 90
+
+
+def test_paired_local_support_and_disagreement():
+    def review(clip, dino, grace):
+        return deepguard_corroborated_score(75, clip, dino, grace, None, context_review=True, paired_review=True)
+    assert review([70]*6, [80, 80, 96, 88, 81, 60], -0.1) < 59
+    assert review([70]*6, [85, 85, 0, 0, 0, 0], -1) == 75
+    assert review([70]*6, [0, 0, 90, 90, 0, 0], None) == 75
+    assert review([90, 80, 70, 70, 70, 70], [10]*6, 0.1) == 70
+    assert review([70, 80, 90, 92, 80, 80], [30]*6, 2.5) == 75
+    assert deepguard_corroborated_score(None, None, None, None, None, paired_review=True) is None
+

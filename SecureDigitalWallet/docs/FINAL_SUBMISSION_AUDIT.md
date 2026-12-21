@@ -1,5 +1,26 @@
 # Final submission audit
 
+## Paired crops on Kaggle T4
+
+Nine completed private batches used candidate-only inference, two MPI ranks per scan, a 59% cutoff and authenticated automatic imports. Each batch recorded a report digest and simulated handoff. The test harness combined exact matches in disposable databases and called the wallet API. It measured classification conditional on a match. It did not measure search recall or browser interactions. Two additional interrupted attempts contributed no scores. One needed separate private batch deletion. The client now retries disconnected status and download requests twice on the same job. It never automatically pushes a second job.
+
+| Set | Rule | Correct | Swaps caught | Misses | False alarms | Unscored |
+|---|---|---:|---:|---:|---:|---:|
+| development | v4-default | 89/96 | 48 | 0 | 7 | 0 |
+| development | v5-agreement | 82/96 | 35 | 13 | 1 | 0 |
+| development | v6-paired | 96/96 | 48 | 0 | 0 | 0 |
+| holdout | v4-default | 9/12 | 5 | 1 | 2 | 0 |
+| holdout | v5-agreement | 9/12 | 5 | 1 | 2 | 0 |
+| holdout | v6-paired | 9/12 | 5 | 1 | 2 | 0 |
+
+The previous two rules were recalculated from the same live model components. Only the paired rule was imported in these runs. The new result does not establish a general improvement. Batch 7 X06-real moved from 70.75 to 57.64 and X06-swap from 8.87 to 83.04 versus v5. The old file names repeat in other batches.
+
+The fresh batch had 75% accuracy, 71.4% precision, 83.3% swap recall, 66.7% specificity and 76.9% F1. A Wilson 95% interval for accuracy is approximately 47% to 91% under independent sampling. All three rules falsely flagged X02-real (67.70) and X03-real (72.95), where both GenD and paired DINOv3 views supported the wrong label. X03-swap (37.15) received a weak GenD score and both DeepGuard views were below 1%. All three were scored without landmark recovery. The underlying visual causes are unknown.
+
+[Comparison JSON](../artifacts/gpu-automation/kaggle-paired-comparison.json) | [Holdout job](../artifacts/gpu-automation/kaggle-paired-8.json) | [Windows steps](PAIRED_DEMO.md)
+
+Clean source verification passed 48 tests with one Starlette deprecation warning. Frontend production build and localhost health and asset checks passed. Older audit sections below refer to earlier releases.
+
 ## DINOv3 view agreement and full-resolution evidence
 
 Two private Kaggle Tesla T4 jobs ran the candidate-only view-agreement policy at 59%. The wallet confirmed 12 exact MPI inputs per batch, authenticated all 24 predictions, verified both report hashes and completed both simulated handoffs. The candidate files came from public Swappir research archives and the classifier received no reference images. The second cohort was frozen before review of its scores. Source IDs were excluded from both previous Swappir sets. Exact and perceptual duplicate checks covered 84 previous Kaggle images, with a minimum pHash distance of 12.

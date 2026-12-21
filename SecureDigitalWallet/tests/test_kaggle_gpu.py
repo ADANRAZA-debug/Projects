@@ -165,3 +165,37 @@ def test_kaggle_queue_timeout_cleans_up_without_fetching_results(monkeypatch, tm
         kaggle_gpu.run_job(job_archive(), "gend", 4096, lambda _: None)
     assert calls == ["push", "status", "delete"]
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("action", ["status", "output"])
+def test_interrupted_reads_keep_same_batch(monkeypatch, action):
+    calls, waits = [], []
+
+    def interrupted(*args):
+        calls.append(args)
+        if len(calls) < 3:
+            raise ColabError("Disconnected")
+        return "completed"
+
+    monkeypatch.setattr(kaggle_gpu, "cli", interrupted)
+    monkeypatch.setattr(kaggle_gpu.time, "sleep", waits.append)
+    assert kaggle_gpu.read_batch(action, "test/private") == "completed"
+    assert calls == [("kernels", action, "test/private")] * 3
+    assert waits == [5, 10]
+    with pytest.raises(ValueError):
+        kaggle_gpu.read_batch("push", "test/private")
+
+
+@pytest.mark.parametrize("state,limit", [("Unavailable", 1), ("Disconnected", 3)])
+def test_read_retry_limit(monkeypatch, state, limit):
+    calls = []
+
+    def fail(*args):
+        calls.append(args)
+        raise ColabError("Stopped", state)
+
+    monkeypatch.setattr(kaggle_gpu, "cli", fail)
+    monkeypatch.setattr(kaggle_gpu.time, "sleep", lambda _: None)
+    with pytest.raises(ColabError, match="Stopped"):
+        kaggle_gpu.read_batch("status", "test/private")
+    assert len(calls) == limit

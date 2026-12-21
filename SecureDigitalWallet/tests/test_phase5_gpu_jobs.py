@@ -104,6 +104,7 @@ def test_reference_only_report_stays_a_preview():
 
 
 def test_automatic_gpu_scan_preserves_consent_and_import_validation(monkeypatch):
+    monkeypatch.delenv("SDW_KAGGLE_OWNER", raising=False)
     client = TestClient(app)
     owner, scan_id = _setup_scan(client, "automatic_gpu_owner")
     other, _ = _setup_scan(client, "automatic_gpu_other")

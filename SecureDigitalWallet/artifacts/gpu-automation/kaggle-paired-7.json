@@ -1,0 +1,647 @@
+{
+  "dataset": "Sumsub/Swappir",
+  "revision": "02bf824fdd87577979105718d066d30aae780dca",
+  "detector": "gend_paired",
+  "references_supplied": false,
+  "threshold": 59.0,
+  "images": 12,
+  "job_id": "a3791966-07c1-4a08-9a74-42db7760949f",
+  "kaggle_gpu": "T4",
+  "accuracy_percent": 100.0,
+  "outcomes": {
+    "TP": 6,
+    "TN": 6,
+    "FP": 0,
+    "FN": 0,
+    "unscored": 0
+  },
+  "telemetry": {
+    "cuda": {
+      "version": "13.0",
+      "weights_sha256": "d76f0bdfd74a29fe1b1c1b84a80ac92486993e426878e8c7a3944281fbb96833"
+    },
+    "threshold": 59.0,
+    "model_revision": "891ce014a0308386c4d7d25b3dcf436a22db5504",
+    "runtime_evidence": {
+      "device": "Tesla T4",
+      "cuda": "13.0",
+      "torch": "2.11.0+cu130",
+      "compute_capability": [
+        7,
+        5
+      ],
+      "nvidia_smi": "Mon Dec 21 18:48:04 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n| N/A   53C    P8             11W /   70W |       3MiB /  15360MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n| N/A   53C    P8             13W /   70W |       3MiB /  15360MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n"
+    },
+    "result_provenance": "kaggle_hmac_v1",
+    "result_sha256": "e5e123449957f4fcdd1ce781ff8269e855728c12891de1b3c11da3063aad3d53",
+    "worker_threshold": 59.0,
+    "candidate_decisions": {
+      "b626231e-e8f7-450d-b937-e324a1aecb7c": {
+        "deepfake_score": 17.22111347843619,
+        "deepfake_label": "Not flagged",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "9b6ac7bf-d19d-4f1b-9c6c-4682064925ce": {
+        "deepfake_score": 23.967899940784637,
+        "deepfake_label": "Not flagged",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "212090be-5d7d-440c-87bf-87a43ba990e1": {
+        "deepfake_score": 10.166810185519834,
+        "deepfake_label": "Not flagged",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "e49d308d-5c50-4a1d-98ff-17edf102a24c": {
+        "deepfake_score": 90.13679872899243,
+        "deepfake_label": "Likely manipulated",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "0ade14d2-156a-4424-84e7-e8ca6dd5b0e3": {
+        "deepfake_score": 57.64236297872331,
+        "deepfake_label": "Not flagged",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "40921b60-510e-4f4f-91ce-f43f86e6ddb5": {
+        "deepfake_score": 88.98104342343368,
+        "deepfake_label": "Likely manipulated",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "7d8fba6a-cb5f-4b58-92e0-6c234ddfa1d3": {
+        "deepfake_score": 83.03805348850781,
+        "deepfake_label": "Likely manipulated",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "629acd12-6c19-4dae-921d-fab1909da1a8": {
+        "deepfake_score": 64.98581428871985,
+        "deepfake_label": "Likely manipulated",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "dde465da-1ee5-4043-845d-8a8ad06ebe6c": {
+        "deepfake_score": 77.40032104347098,
+        "deepfake_label": "Likely manipulated",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "2f126970-6d49-4747-8ff7-93e04470edd9": {
+        "deepfake_score": 35.73015273308389,
+        "deepfake_label": "Not flagged",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "457fe147-b7c0-4f0f-a176-013672cb3015": {
+        "deepfake_score": 14.327644758364734,
+        "deepfake_label": "Not flagged",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "9d3a0fad-0a7c-4af5-ad5d-98ea2dda7382": {
+        "deepfake_score": 93.3388618080087,
+        "deepfake_label": "Likely manipulated",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      }
+    },
+    "grace_revision": "54d2f8c149915e9da6d800adb6ec961e290254f0",
+    "grace_weights_sha256": "f5b842d058de713f6ed97b21e9e98ce12751b0c3c5808a01dd31b01f7c5b5075",
+    "dino_revision": "7c6ce541b303c0a10d9a509fffc0eb772bfad9cb",
+    "dino_weights_sha256": "76d45aa5528a9f82520b8c251578248ea4569e32ea2bf5b4e7cd850bbe51f1aa",
+    "deepguard_revision": "d2527973ab262a4db398c6f1ff86a2a0f9b84747",
+    "deepguard_weights_sha256": "2ab7bf75ef6ca81ecf2ca6b8d9c4f9349fbe4b083d0829f3edfa243b916e59b3"
+  },
+  "rows": [
+    {
+      "file": "X02-real.jpg",
+      "truth": "real",
+      "archive": "GPEN_CelebA_HQ.zip",
+      "archive_member": "GPEN_real/9698_GPEN.jpg",
+      "source_ids": [
+        "9698"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "544b5c230a3c9fe88494c5cf94d63545c16b490213c09c5fe166b13466ed84cb",
+      "sha256": "3bdfa0059e40ea811396d16b123dcb171d47d970036a513c94953a90f2f3cce9",
+      "phash": "ea3a2733f0c19ac9",
+      "score": 17.22111347843619,
+      "outcome": "TN",
+      "gend_score": 64.12212985650015,
+      "view_scores": [
+        66.78231954574585,
+        58.48391652107239,
+        60.02424359321594,
+        62.887948751449585,
+        70.23927569389343,
+        65.70960879325867
+      ],
+      "landmark_recovery": false,
+      "grace_logit": -1.4404679930750564,
+      "dino_score": 19.380644613846304,
+      "dino_view_scores": [
+        38.22806775569916,
+        24.810078740119934,
+        28.536197543144226,
+        17.320479452610016,
+        3.6543622612953186,
+        22.9521244764328
+      ],
+      "deepguard_views": null
+    },
+    {
+      "file": "X03-real.jpg",
+      "truth": "real",
+      "archive": "GPEN_CelebA_HQ.zip",
+      "archive_member": "GPEN_real/20735_GPEN.jpg",
+      "source_ids": [
+        "20735"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "0b9db03a188174a86e176a5ab17323718e95bb80627dd8cfd7870f3897b53a82",
+      "sha256": "60147b58ceb61a92678dcf6096a193453ce95e22822b548296a1c4fb6130f5b5",
+      "phash": "e96a25a726b6929a",
+      "score": 23.967899940784637,
+      "outcome": "TN",
+      "gend_score": 23.967899940784637,
+      "view_scores": [
+        18.647094070911407,
+        22.380827367305756,
+        21.718956530094147,
+        20.714275538921356,
+        22.5283220410347,
+        41.32779240608215
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 1.6401705604442576,
+      "dino_score": 2.48470865335231,
+      "dino_view_scores": [
+        1.5888113528490067,
+        3.342972695827484,
+        2.4065064266324043,
+        2.070351131260395,
+        2.4078750982880592,
+        3.6705665290355682
+      ],
+      "deepguard_views": [
+        0.04122019745409489,
+        0.0913260446395725
+      ]
+    },
+    {
+      "file": "X04-real.jpg",
+      "truth": "real",
+      "archive": "GPEN_CelebA_HQ.zip",
+      "archive_member": "GPEN_real/14093_GPEN.jpg",
+      "source_ids": [
+        "14093"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "b52466f465752272778b5d02c44046cc527bf9d94f0474f2f29ba7eb10e4c7c7",
+      "sha256": "6be38fba20b74798197fc1b0ae6cd3ab77ad99ff7b8aee1017325810d2c75785",
+      "phash": "9e6c68b7339803cd",
+      "score": 10.166810185519834,
+      "outcome": "TN",
+      "gend_score": 10.166810185519834,
+      "view_scores": [
+        8.25776606798172,
+        7.149925082921982,
+        13.352055847644806,
+        11.141873896121979,
+        9.566963464021683,
+        12.9156693816185
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 0.33639211469540353,
+      "dino_score": 4.935069388825953,
+      "dino_view_scores": [
+        3.6809198558330536,
+        4.353847727179527,
+        3.609783947467804,
+        3.116949461400509,
+        12.378422915935516,
+        6.200193986296654
+      ],
+      "deepguard_views": [
+        0.00015534532167293946,
+        0.0005629419320030138
+      ]
+    },
+    {
+      "file": "X01-swap.jpg",
+      "truth": "swap",
+      "archive": "GPEN_CelebA_HQ_SimSwap.zip",
+      "archive_member": "GPEN_SimSwap/female_25805_TO_4907_GPEN.jpg",
+      "source_ids": [
+        "25805",
+        "4907"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "b50545dacf1b12f616d7655d6a080ec413abfda26caa462a9d4f517f38b2180c",
+      "sha256": "caf6ecdaeaf1ccf7e404e0ad067ead9ae9baafa00e37f38c07bfa61f282176e1",
+      "phash": "df70640264fc92db",
+      "score": 90.13679872899243,
+      "outcome": "TP",
+      "gend_score": 90.13679872899243,
+      "view_scores": [
+        80.26815056800842,
+        89.04816508293152,
+        89.7387146949768,
+        91.2762999534607,
+        86.99819445610046,
+        96.64024114608765
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 2.6361695692921434,
+      "dino_score": 96.8842789105136,
+      "dino_view_scores": [
+        98.90101552009583,
+        99.09350275993347,
+        97.68566489219666,
+        96.2128758430481,
+        95.66335678100586,
+        79.52802181243896
+      ],
+      "deepguard_views": null
+    },
+    {
+      "file": "X06-real.jpg",
+      "truth": "real",
+      "archive": "GPEN_CelebA_HQ.zip",
+      "archive_member": "GPEN_real/26649_GPEN.jpg",
+      "source_ids": [
+        "26649"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "4668e53dc8842dfc2b65f649e5c6eb006ea96fe62b470fc59a108b41ffbd6dfd",
+      "sha256": "7cda00e7c2d3be9c81d00950058494c910031ba610d3fdd0ec4f36dfb53e1bea",
+      "phash": "9f3860f662be429c",
+      "score": 57.64236297872331,
+      "outcome": "TN",
+      "gend_score": 70.74962677898813,
+      "view_scores": [
+        59.373921155929565,
+        73.51784110069275,
+        68.18445324897766,
+        65.0446891784668,
+        60.04631519317627,
+        89.17137384414673
+      ],
+      "landmark_recovery": false,
+      "grace_logit": -0.11748714672778515,
+      "dino_score": 82.95978553976718,
+      "dino_view_scores": [
+        75.55063366889954,
+        80.92401623725891,
+        94.76943016052246,
+        87.92902827262878,
+        82.50852823257446,
+        62.00024485588074
+      ],
+      "deepguard_views": null
+    },
+    {
+      "file": "X03-swap.jpg",
+      "truth": "swap",
+      "archive": "GPEN_CelebA_HQ_SimSwap.zip",
+      "archive_member": "GPEN_SimSwap/male_9548_TO_904_GPEN.jpg",
+      "source_ids": [
+        "9548",
+        "904"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "cb0776489235bc927520a00d166269bef972ef6f5b0ada8867667547cdb73ee0",
+      "sha256": "c082f90fe4bf0f8e900f7073890736f6a2d6e5308dafd874b1a595f961636baa",
+      "phash": "93466963b586da9a",
+      "score": 88.98104342343368,
+      "outcome": "TP",
+      "gend_score": 88.98104342343368,
+      "view_scores": [
+        82.13174343109131,
+        85.15352010726929,
+        89.93450999259949,
+        92.2014832496643,
+        92.79234409332275,
+        88.55036497116089
+      ],
+      "landmark_recovery": false,
+      "grace_logit": -0.217276745586585,
+      "dino_score": 94.20825283363561,
+      "dino_view_scores": [
+        97.8415846824646,
+        99.13608431816101,
+        92.3216164112091,
+        96.56758904457092,
+        54.43505644798279,
+        89.80711698532104
+      ],
+      "deepguard_views": null
+    },
+    {
+      "file": "X06-swap.jpg",
+      "truth": "swap",
+      "archive": "GPEN_CelebA_HQ_SimSwap.zip",
+      "archive_member": "GPEN_SimSwap/male_8022_TO_18317_GPEN.jpg",
+      "source_ids": [
+        "8022",
+        "18317"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "6b2763cfbe37477d4c906f487b9d991cf963bf6e165f931641c570a8b51921db",
+      "sha256": "f13cef9024d066caa439859f3335fc7afa88d0d368b814ce12529923d96322f7",
+      "phash": "eddf50b0b1b2c2c2",
+      "score": 83.03805348850781,
+      "outcome": "TP",
+      "gend_score": 83.03805348850781,
+      "view_scores": [
+        62.14751601219177,
+        83.92413854598999,
+        88.03722262382507,
+        92.43806004524231,
+        83.60038995742798,
+        77.78860330581665
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 2.5535160150408034,
+      "dino_score": 11.157941878127597,
+      "dino_view_scores": [
+        5.544482544064522,
+        3.101569041609764,
+        7.0167213678359985,
+        12.021566927433014,
+        45.65377235412598,
+        19.429047405719757
+      ],
+      "deepguard_views": null
+    },
+    {
+      "file": "X02-swap.jpg",
+      "truth": "swap",
+      "archive": "GPEN_CelebA_HQ_SimSwap.zip",
+      "archive_member": "GPEN_SimSwap/female_9925_TO_29470_GPEN.jpg",
+      "source_ids": [
+        "9925",
+        "29470"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "13cf57b5f12a8f13685e941bb3e2be5e00bd4d76d56d4f2da3610101a593f2fc",
+      "sha256": "0df1205baee746ddbd0809be5bc13339335a393ac43d0fca9f62bdf7798f2799",
+      "phash": "9b752046fa798a95",
+      "score": 64.98581428871985,
+      "outcome": "TP",
+      "gend_score": 64.98581428871985,
+      "view_scores": [
+        58.67857336997986,
+        45.517951250076294,
+        88.89485001564026,
+        82.15610980987549,
+        57.95961618423462,
+        40.40650129318237
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 2.3205135798499983,
+      "dino_score": 85.26599381819412,
+      "dino_view_scores": [
+        96.00070714950562,
+        92.66548752784729,
+        83.60583186149597,
+        67.08674430847168,
+        88.54892253875732,
+        60.64208745956421
+      ],
+      "deepguard_views": null
+    },
+    {
+      "file": "X04-swap.jpg",
+      "truth": "swap",
+      "archive": "GPEN_CelebA_HQ_SimSwap.zip",
+      "archive_member": "GPEN_SimSwap/female_16187_TO_7514_GPEN.jpg",
+      "source_ids": [
+        "16187",
+        "7514"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "927277e35e27e4ff1277bfb717642a0fddc4707c9d84f77d1e460b4ae473b2d0",
+      "sha256": "7a7e5357e35bc3c243efe728f6db844b2e853b4142e4b02fb8fe7e82a7203935",
+      "phash": "faa0e187a694979a",
+      "score": 77.40032104347098,
+      "outcome": "TP",
+      "gend_score": 77.40032104347098,
+      "view_scores": [
+        80.19579648971558,
+        84.61737036705017,
+        84.64718461036682,
+        78.98434400558472,
+        74.732106924057,
+        54.17286157608032
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 0.5295470091525891,
+      "dino_score": 97.11181145797688,
+      "dino_view_scores": [
+        98.04449081420898,
+        96.71010971069336,
+        98.44552278518677,
+        97.12513089179993,
+        95.62183618545532,
+        95.4507052898407
+      ],
+      "deepguard_views": null
+    },
+    {
+      "file": "X01-real.jpg",
+      "truth": "real",
+      "archive": "GPEN_CelebA_HQ.zip",
+      "archive_member": "GPEN_real/12326_GPEN.jpg",
+      "source_ids": [
+        "12326"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "7282cfb942c2fbfcf2d7c8592cbef0661bafc1116baeb7fa7a4ba883132f0891",
+      "sha256": "1b85b2be1905e458ea8c5b6aa592300483ade8b5ea178d7fda7a26efe52c02de",
+      "phash": "8f7024b763774287",
+      "score": 35.73015273308389,
+      "outcome": "TN",
+      "gend_score": 35.73015273308389,
+      "view_scores": [
+        28.516173362731934,
+        28.438857197761536,
+        40.75361490249634,
+        43.19697320461273,
+        40.04887342453003,
+        34.765347838401794
+      ],
+      "landmark_recovery": false,
+      "grace_logit": -0.07935525804843485,
+      "dino_score": 5.416773231811204,
+      "dino_view_scores": [
+        3.16549651324749,
+        4.038088023662567,
+        6.7883603274822235,
+        9.5644012093544,
+        4.520295187830925,
+        6.571734696626663
+      ],
+      "deepguard_views": [
+        0.00014498860991807305,
+        0.002085943560814485
+      ]
+    },
+    {
+      "file": "X05-real.jpg",
+      "truth": "real",
+      "archive": "GPEN_CelebA_HQ.zip",
+      "archive_member": "GPEN_real/10289_GPEN.jpg",
+      "source_ids": [
+        "10289"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "533cb7c9cea2a1ddbf72a8d944b2fa78c5655da191969ac209f2d9a6c4f598dd",
+      "sha256": "6f03e3b952d934462f6acd956e226c083f8d0daa82b985b7fd4f2b8b362633ba",
+      "phash": "8e7178a3709c979a",
+      "score": 14.327644758364734,
+      "outcome": "TN",
+      "gend_score": 78.81064286942575,
+      "view_scores": [
+        88.09952139854431,
+        78.70700359344482,
+        83.12540650367737,
+        70.21152377128601,
+        86.70508861541748,
+        56.09425902366638
+      ],
+      "landmark_recovery": false,
+      "grace_logit": -1.346616758126751,
+      "dino_score": 27.23343990326109,
+      "dino_view_scores": [
+        60.850971937179565,
+        20.641522109508514,
+        20.53658664226532,
+        28.5873681306839,
+        8.758552372455597,
+        40.632715821266174
+      ],
+      "deepguard_views": null
+    },
+    {
+      "file": "X05-swap.jpg",
+      "truth": "swap",
+      "archive": "GPEN_CelebA_HQ_SimSwap.zip",
+      "archive_member": "GPEN_SimSwap/female_13281_TO_18166_GPEN.jpg",
+      "source_ids": [
+        "13281",
+        "18166"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "83af28df907bee0f363bc27daecc8b842cda7ac6720701161662853ed37804b4",
+      "sha256": "97b665e34fad44abc778533fea51d7662145f7b139d16b7f1b5c7cd05cc6c211",
+      "phash": "dfec20b3752183c5",
+      "score": 93.3388618080087,
+      "outcome": "TP",
+      "gend_score": 93.3388618080087,
+      "view_scores": [
+        91.88140630722046,
+        87.46673464775085,
+        94.17308568954468,
+        91.90524220466614,
+        96.99209928512573,
+        94.18537020683289
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 3.8664477178781724,
+      "dino_score": 95.94891129371022,
+      "dino_view_scores": [
+        97.19958305358887,
+        96.10632658004761,
+        96.56779766082764,
+        96.53986096382141,
+        92.91662573814392,
+        95.24039030075073
+      ],
+      "deepguard_views": null
+    }
+  ],
+  "workflow": {
+    "mpi_exact_matches": 12,
+    "mpi_ranks": 2,
+    "manifest_sha256": "2847cf74f2342ce7d8dbb5247d04d148470feeaab59c3770207a83e2a30d2fab",
+    "pdf_sha256": "c73c02a570340ab465dbb8a60640092425675d3ee0947598f5db408fa4443763",
+    "handoff": "simulated_handoff"
+  }
+}

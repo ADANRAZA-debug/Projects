@@ -20,7 +20,7 @@ DEPENDENCIES["gend_rescue"] = DEPENDENCIES["gend"]
 DEPENDENCIES["gend_review"] = DEPENDENCIES["gend_grace"]
 DEPENDENCIES["gend_deepguard"] = DEPENDENCIES["gend_grace"] + ("timm==1.0.32", "numba")
 DEPENDENCIES["gend_context"] = DEPENDENCIES["gend_deepguard"]
-DEPENDENCIES["gend_consensus"] = DEPENDENCIES["gend_context"]
+DEPENDENCIES["gend_paired"] = DEPENDENCIES["gend_consensus"] = DEPENDENCIES["gend_context"]
 
 
 def prepare(detector):

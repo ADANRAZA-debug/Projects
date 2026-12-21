@@ -12,7 +12,7 @@ from PIL import Image, ImageOps
 
 from backend.fingerprint import compute_phash
 from backend.kaggle_gpu import MAX_IMAGE_BYTES
-from benchmarks.compare_face_swap_models import RemoteZip
+from benchmarks.remote_zip import RemoteZip
 
 
 DATASET = "Sumsub/Swappir"

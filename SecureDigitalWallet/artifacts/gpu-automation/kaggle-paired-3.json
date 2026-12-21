@@ -1,0 +1,485 @@
+{
+  "dataset": "OpenRL/DeepFakeFace",
+  "revision": "eb2a54fbf2567790bd3dc61d09fdaade6bb6c31c",
+  "detector": "gend_paired",
+  "references_supplied": false,
+  "threshold": 59.0,
+  "images": 12,
+  "job_id": "8fbf637b-2942-4041-870d-44a04c8362b0",
+  "kaggle_gpu": "T4",
+  "accuracy_percent": 100.0,
+  "outcomes": {
+    "TP": 6,
+    "TN": 6,
+    "FP": 0,
+    "FN": 0,
+    "unscored": 0
+  },
+  "telemetry": {
+    "cuda": {
+      "version": "13.0",
+      "weights_sha256": "d76f0bdfd74a29fe1b1c1b84a80ac92486993e426878e8c7a3944281fbb96833"
+    },
+    "threshold": 59.0,
+    "model_revision": "891ce014a0308386c4d7d25b3dcf436a22db5504",
+    "runtime_evidence": {
+      "device": "Tesla T4",
+      "cuda": "13.0",
+      "torch": "2.11.0+cu130",
+      "compute_capability": [
+        7,
+        5
+      ],
+      "nvidia_smi": "Mon Dec 21 19:00:34 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n| N/A   49C    P8             10W /   70W |       3MiB /  15360MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n| N/A   48C    P8              9W /   70W |       3MiB /  15360MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n"
+    },
+    "result_provenance": "kaggle_hmac_v1",
+    "result_sha256": "3c1a9e10dc3d2fd6e482264f09c5f37e214678b9be150e1fcb8bec32f1f080e5",
+    "worker_threshold": 59.0,
+    "candidate_decisions": {
+      "b98127ac-a7e8-4f1d-81ac-dd9991c3eea1": {
+        "deepfake_score": 91.9380207585101,
+        "deepfake_label": "Likely manipulated",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "fa8db562-fc4c-46d3-b09c-b8f7c4c66928": {
+        "deepfake_score": 19.937501667734395,
+        "deepfake_label": "Not flagged",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "1d1a4802-a4b5-4053-a46f-4faf188840f9": {
+        "deepfake_score": 21.452285783484857,
+        "deepfake_label": "Not flagged",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "3bd8c32c-4c3e-49d8-8ae4-4b5f021dab38": {
+        "deepfake_score": 96.1413825195819,
+        "deepfake_label": "Likely manipulated",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "659b513c-9a6b-419a-b98b-f46ab711a5f0": {
+        "deepfake_score": 90.64480611951421,
+        "deepfake_label": "Likely manipulated",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "1c5d020b-e72c-4fcd-a421-7d9c758619e5": {
+        "deepfake_score": 21.848362571440436,
+        "deepfake_label": "Not flagged",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "a91162c4-fd01-441a-b67c-06d65981b708": {
+        "deepfake_score": 13.347300608930206,
+        "deepfake_label": "Not flagged",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "59dcea7a-54cd-439e-a892-ea1fc46c1dd6": {
+        "deepfake_score": 99.45388859502127,
+        "deepfake_label": "Likely manipulated",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "e72f7838-821e-4098-b109-bc39acd3320c": {
+        "deepfake_score": 46.14560140573808,
+        "deepfake_label": "Not flagged",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "edd32e08-0f16-4b6a-9882-5b4f8848be37": {
+        "deepfake_score": 86.0000545113611,
+        "deepfake_label": "Likely manipulated",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "23c0b874-01fe-4a86-8293-fbf5820dbcce": {
+        "deepfake_score": 31.520523033096794,
+        "deepfake_label": "Not flagged",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      },
+      "a1b7b576-e1a7-482a-ac7b-62f34de90abc": {
+        "deepfake_score": 88.0420266737688,
+        "deepfake_label": "Likely manipulated",
+        "deepfake_model": "yermandy/GenD_CLIP_L_14 + GRACE + DINOv3 + DeepGuard (paired review)"
+      }
+    },
+    "grace_revision": "54d2f8c149915e9da6d800adb6ec961e290254f0",
+    "grace_weights_sha256": "f5b842d058de713f6ed97b21e9e98ce12751b0c3c5808a01dd31b01f7c5b5075",
+    "dino_revision": "7c6ce541b303c0a10d9a509fffc0eb772bfad9cb",
+    "dino_weights_sha256": "76d45aa5528a9f82520b8c251578248ea4569e32ea2bf5b4e7cd850bbe51f1aa",
+    "deepguard_revision": "d2527973ab262a4db398c6f1ff86a2a0f9b84747",
+    "deepguard_weights_sha256": "2ab7bf75ef6ca81ecf2ca6b8d9c4f9349fbe4b083d0829f3edfa243b916e59b3"
+  },
+  "rows": [
+    {
+      "file": "H01-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/57/71557_1974-01-28_2008.jpg",
+      "sha256": "ee79c2a005a545d5155385de2384cd1789c5002609a197fa1a41f4ebb77cbe18",
+      "score": 91.9380207585101,
+      "outcome": "TP",
+      "gend_score": 36.813363518419315,
+      "view_scores": [
+        21.034325659275055,
+        46.9153493642807,
+        39.04715180397034,
+        39.697763323783875,
+        26.95189118385315,
+        51.636385917663574
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 2.4339555727791584,
+      "dino_score": 9.466326703948514,
+      "dino_view_scores": [
+        8.24282020330429,
+        26.120269298553467,
+        9.3405582010746,
+        5.5201176553964615,
+        8.276162296533585,
+        7.042228430509567
+      ],
+      "deepguard_views": [
+        25.832736492156982,
+        99.99812841415405
+      ]
+    },
+    {
+      "file": "H01-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/57/71557_1974-01-28_2008.jpg",
+      "sha256": "150383161678a7ae7ba83f6492c7ecf67c36c27717881be7b98e4fbbb2c2b970",
+      "score": 19.937501667734395,
+      "outcome": "TN",
+      "gend_score": 19.937501667734395,
+      "view_scores": [
+        13.488389551639557,
+        19.35896873474121,
+        17.851044237613678,
+        19.933319091796875,
+        30.154642462730408,
+        21.43257111310959
+      ],
+      "landmark_recovery": false,
+      "grace_logit": -0.5680244613664777,
+      "dino_score": 1.47814191904309,
+      "dino_view_scores": [
+        1.6192812472581863,
+        1.7316056415438652,
+        1.1508431285619736,
+        1.9459586590528488,
+        1.2050963006913662,
+        1.3760609552264214
+      ],
+      "deepguard_views": [
+        0.9202297776937485,
+        95.04258632659912
+      ]
+    },
+    {
+      "file": "H03-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/48/193048_1936-12-17_1957.jpg",
+      "sha256": "e4d5b7a7d99e68a9b47230463f0103f132f646fd1217f5510e6236187d700bd6",
+      "score": 21.452285783484857,
+      "outcome": "TN",
+      "gend_score": 21.452285783484857,
+      "view_scores": [
+        19.229519367218018,
+        29.65039312839508,
+        14.802534878253937,
+        16.630421578884125,
+        25.482574105262756,
+        25.86835026741028
+      ],
+      "landmark_recovery": false,
+      "grace_logit": -0.4182537471588414,
+      "dino_score": 7.25880759981338,
+      "dino_view_scores": [
+        4.914620891213417,
+        14.370889961719513,
+        6.551779061555862,
+        7.271634042263031,
+        5.2947066724300385,
+        7.938188314437866
+      ],
+      "deepguard_views": [
+        0.4712470341473818,
+        99.97017979621887
+      ]
+    },
+    {
+      "file": "H03-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/48/193048_1936-12-17_1957.jpg",
+      "sha256": "f5d3b8ee9f15dad206b8a2aee515330331800930c5ad7ea3efa971c55d2777d7",
+      "score": 96.1413825195819,
+      "outcome": "TP",
+      "gend_score": 96.1413825195819,
+      "view_scores": [
+        95.87081670761108,
+        91.57891869544983,
+        98.53099584579468,
+        96.34016752243042,
+        93.91708970069885,
+        97.2036600112915
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 0.19220439126295386,
+      "dino_score": 82.27367497993603,
+      "dino_view_scores": [
+        94.92484331130981,
+        91.8783187866211,
+        79.39074635505676,
+        76.7293632030487,
+        68.36138367652893,
+        63.255250453948975
+      ],
+      "deepguard_views": null
+    },
+    {
+      "file": "H04-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/21/483321_1977-07-29_2010.jpg",
+      "sha256": "f98b8aa11ce1b1a84c5aa3dcc52ab273bd7aa4ead0d99a4f67896e8f5ede072e",
+      "score": 90.64480611951421,
+      "outcome": "TP",
+      "gend_score": 90.64480611951421,
+      "view_scores": [
+        91.81675910949707,
+        90.1407778263092,
+        91.56569242477417,
+        94.54351663589478,
+        84.02898907661438,
+        89.07123804092407
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 0.5145546407517606,
+      "dino_score": 97.44598155990128,
+      "dino_view_scores": [
+        98.6478328704834,
+        97.22752571105957,
+        97.23494052886963,
+        98.00189137458801,
+        97.46334552764893,
+        94.79025602340698
+      ],
+      "deepguard_views": null
+    },
+    {
+      "file": "H02-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/15/46602315_1992-01-17_2015.jpg",
+      "sha256": "e3f62c3eb114c2f44c297d16f9f52746ab931a25ed515877811383f762c9b20f",
+      "score": 21.848362571440436,
+      "outcome": "TN",
+      "gend_score": 21.848362571440436,
+      "view_scores": [
+        25.69025456905365,
+        24.722549319267273,
+        17.387275397777557,
+        28.264769911766052,
+        15.660980343818665,
+        21.448636054992676
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 0.6269184771666289,
+      "dino_score": 6.252004231450451,
+      "dino_view_scores": [
+        4.506338015198708,
+        4.935337603092194,
+        6.897202134132385,
+        13.045282661914825,
+        4.1566383093595505,
+        6.93330317735672
+      ],
+      "deepguard_views": [
+        0.9193728677928448,
+        99.92820620536804
+      ]
+    },
+    {
+      "file": "H06-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/59/3588659_1986-10-04_2013.jpg",
+      "sha256": "503fcc2f44e989c4c44cc49851ccc77a46cae0db7b667c5596ae83df4d124b65",
+      "score": 13.347300608930206,
+      "outcome": "TN",
+      "gend_score": 13.347300608930206,
+      "view_scores": [
+        13.628454506397247,
+        18.6842143535614,
+        12.636245787143707,
+        11.982062458992004,
+        12.298940122127533,
+        11.770525574684143
+      ],
+      "landmark_recovery": false,
+      "grace_logit": -0.27438207278525156,
+      "dino_score": 6.023218748865184,
+      "dino_view_scores": [
+        3.6566980183124542,
+        9.986193478107452,
+        7.923115789890289,
+        2.943597175180912,
+        5.943896248936653,
+        9.075814485549927
+      ],
+      "deepguard_views": [
+        1.0067721828818321,
+        3.279406577348709
+      ]
+    },
+    {
+      "file": "H02-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/15/46602315_1992-01-17_2015.jpg",
+      "sha256": "1b8ecfaeb20d04728e23b3a729ed22ef8e72f433256d3695438abfc071258320",
+      "score": 99.45388859502127,
+      "outcome": "TP",
+      "gend_score": 99.45388859502127,
+      "view_scores": [
+        99.0380048751831,
+        99.65272545814514,
+        99.56492781639099,
+        99.37334656715393,
+        99.49681162834167,
+        99.4222342967987
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 2.1267769632161637,
+      "dino_score": 92.35419749234188,
+      "dino_view_scores": [
+        97.65121936798096,
+        99.09797310829163,
+        83.61411690711975,
+        87.69027590751648,
+        87.83725500106812,
+        72.14767336845398
+      ],
+      "deepguard_views": null
+    },
+    {
+      "file": "H04-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/21/483321_1977-07-29_2010.jpg",
+      "sha256": "9e630bd7cf77f5a0f890c6dfcfddf0821228396a55dd8bb2d00645ac67cf766a",
+      "score": 46.14560140573808,
+      "outcome": "TN",
+      "gend_score": 46.14560140573808,
+      "view_scores": [
+        31.908586621284485,
+        48.725464940071106,
+        48.185837268829346,
+        59.41098928451538,
+        30.739670991897583,
+        59.53214764595032
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 0.4712799082313231,
+      "dino_score": 9.381148217577243,
+      "dino_view_scores": [
+        4.986323788762093,
+        7.439649850130081,
+        14.528924226760864,
+        12.06756979227066,
+        9.108350425958633,
+        11.097291857004166
+      ],
+      "deepguard_views": [
+        23.18073958158493,
+        64.57111835479736
+      ]
+    },
+    {
+      "file": "H05-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/81/18365781_1967-05-30_2010.jpg",
+      "sha256": "217fe7142042a35091a9057de2fec4863fba594403b36bc36bea29d0002e8180",
+      "score": 86.0000545113611,
+      "outcome": "TP",
+      "gend_score": 86.0000545113611,
+      "view_scores": [
+        97.91991114616394,
+        97.31053709983826,
+        45.359569787979126,
+        62.96752691268921,
+        75.59449076652527,
+        87.82772421836853
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 4.726774207965247,
+      "dino_score": 67.14496855064726,
+      "dino_view_scores": [
+        96.99035882949829,
+        98.20054769515991,
+        17.37978309392929,
+        91.37915372848511,
+        11.159050464630127,
+        12.885551154613495
+      ],
+      "deepguard_views": null
+    },
+    {
+      "file": "H05-real.jpg",
+      "truth": "real",
+      "archive_member": "wiki/81/18365781_1967-05-30_2010.jpg",
+      "sha256": "ebb6e13c1624f9df16f2b728aeb8f5798ef4ce23fe5c94742c23f57b99225bfb",
+      "score": 31.520523033096794,
+      "outcome": "TN",
+      "gend_score": 31.520523033096794,
+      "view_scores": [
+        53.65613102912903,
+        73.19562435150146,
+        22.280842065811157,
+        23.722055554389954,
+        16.410647332668304,
+        14.665141701698303
+      ],
+      "landmark_recovery": false,
+      "grace_logit": 0.009904441189377862,
+      "dino_score": 22.045448714884174,
+      "dino_view_scores": [
+        35.38414537906647,
+        16.29413366317749,
+        19.617486000061035,
+        27.425816655158997,
+        26.52595043182373,
+        12.59656548500061
+      ],
+      "deepguard_views": [
+        3.560759872198105,
+        65.95987677574158
+      ]
+    },
+    {
+      "file": "H06-swap.jpg",
+      "truth": "swap",
+      "archive_member": "insight/59/3588659_1986-10-04_2013.jpg",
+      "sha256": "de5dc22ae542fbe0cf8f6195deaca40a914174b4d8465aaf8e43f2e331c449b9",
+      "score": 88.0420266737688,
+      "outcome": "TP",
+      "gend_score": 88.0420266737688,
+      "view_scores": [
+        90.41585922241211,
+        87.66205906867981,
+        80.33092021942139,
+        90.27314186096191,
+        86.34887337684631,
+        90.83577990531921
+      ],
+      "landmark_recovery": false,
+      "grace_logit": -1.0255840793823752,
+      "dino_score": 81.48573236226986,
+      "dino_view_scores": [
+        91.91055297851562,
+        88.51658701896667,
+        79.22450304031372,
+        86.23127937316895,
+        66.5332555770874,
+        63.61010670661926
+      ],
+      "deepguard_views": null
+    }
+  ],
+  "workflow": {
+    "mpi_exact_matches": 12,
+    "mpi_ranks": 2,
+    "manifest_sha256": "5f9e901da749ab911470c389617f253a30a9fddb4b0fed351328df051fd8d71a",
+    "pdf_sha256": "ba4c3eb353a2260ea9870af056e35dc41c66b8883d8440090a6c5adbd5dc32d7",
+    "handoff": "simulated_handoff"
+  }
+}

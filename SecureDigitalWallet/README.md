@@ -1,5 +1,9 @@
 # SecureDigitalWallet
 
+[Windows demo with exact clicks](docs/PAIRED_DEMO.md) | [Saved results page, open locally](docs/T4_RESULTS.html)
+
+The experimental paired-crop option corrected the original X06 pair and the 12 older missed swaps. It scored 96/96 during development and 9/12 on a new Swappir batch, tying both earlier rules on the fresh images. The default remains DeepGuard + medium crops. The Windows launcher supports offline review with `.\Demo.ps1 -Mode Scores`, the web app with `.\Demo.ps1` and a live research rerun with `.\Demo.ps1 -Mode Live` after setup.
+
 CS426 Assignment 3 · Parallel and Distributed Computing · Air University, Islamabad
 
 A local web application for private image registration, scoped MPI matching, NVIDIA CUDA classifier jobs, and user-reviewed evidence reports.

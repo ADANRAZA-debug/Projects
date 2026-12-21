@@ -16,7 +16,7 @@ from forensic_engine.detector_spec import (
     DINO_REVISION, DINO_WEIGHTS_SHA256, STILL_PHOTO_POLICY, combine_still_photo_scores,
     GEND_DINO_RESCUE_POLICY, GEND_REVIEW_POLICY, corroborated_gend_score, reviewed_gend_score,
     GEND_DEEPGUARD_POLICY, FACE_SWAP_REVISION, FACE_SWAP_WEIGHTS_SHA256, deepguard_corroborated_score,
-    GEND_DEEPGUARD_CONTEXT_POLICY, GEND_CONSENSUS_POLICY,
+    GEND_DEEPGUARD_CONTEXT_POLICY, GEND_CONSENSUS_POLICY, GEND_PAIRED_POLICY,
 )
 
 
@@ -30,7 +30,8 @@ def run(job, output, cache):
         still_photo = policy == STILL_PHOTO_POLICY
         rescue = policy == GEND_DINO_RESCUE_POLICY
         view_consensus = policy == GEND_CONSENSUS_POLICY
-        context_review = policy == GEND_DEEPGUARD_CONTEXT_POLICY or view_consensus
+        paired_review = policy == GEND_PAIRED_POLICY
+        context_review = policy == GEND_DEEPGUARD_CONTEXT_POLICY or view_consensus or paired_review
         deepguard_review = policy == GEND_DEEPGUARD_POLICY or context_review
         review = policy == GEND_REVIEW_POLICY or deepguard_review
         uses_dino = still_photo or rescue or review
@@ -123,7 +124,7 @@ def run(job, output, cache):
                         row["deepguard_views"] = views
                         row["deepfake_score"] = deepguard_corroborated_score(
                             row["gend_score"], row.get("view_scores"), row.get("dino_view_scores"), row["grace_logit"], views,
-                            context_review=context_review, require_view_consensus=view_consensus)
+                            context_review=context_review, require_view_consensus=view_consensus, paired_review=paired_review)
                 else:
                     row["deepfake_score"] = combine_video_scores(row["gend_score"], row["grace_logit"])
                     if still_photo:
