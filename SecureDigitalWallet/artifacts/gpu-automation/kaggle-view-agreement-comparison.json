@@ -1,0 +1,269 @@
+{
+  "threshold": 59,
+  "baseline": "gend_context",
+  "evaluated": "gend_consensus",
+  "method": "Both policies replay the same T4 component outputs; the evaluated score was imported by the wallet. The development replay also checks baseline decisions against the earlier GPU run.",
+  "replay": {
+    "rows": [
+      {
+        "file": "X01-real.jpg",
+        "truth": "real",
+        "sha256": "7d80150ce59ee08f5a1c107665d6b6463f1dc4309393794a94a05cd6b5377c5e",
+        "before_score": 63.63457270451117,
+        "after_score": 48.880309760570526,
+        "before": "FP",
+        "after": "TN"
+      },
+      {
+        "file": "X01-swap.jpg",
+        "truth": "swap",
+        "sha256": "8059063880b0094b60e2c7b34833873e9ac3636487a3b76dcce7fc074878e672",
+        "before_score": 90.15067012095056,
+        "after_score": 90.15067012095056,
+        "before": "TP",
+        "after": "TP"
+      },
+      {
+        "file": "X02-real.jpg",
+        "truth": "real",
+        "sha256": "834bd4403fd935baa651e3a55589b045e01ee1224f6ef99e34bafacb3a7ea8d9",
+        "before_score": 75.01749157656855,
+        "after_score": 16.301117222756147,
+        "before": "FP",
+        "after": "TN"
+      },
+      {
+        "file": "X02-swap.jpg",
+        "truth": "swap",
+        "sha256": "b84ca25df753d2b97ba787c99e52e5112329f0b6588b5351b21e17e6916eb8ec",
+        "before_score": 87.45029828012991,
+        "after_score": 87.45029828012991,
+        "before": "TP",
+        "after": "TP"
+      },
+      {
+        "file": "X03-real.jpg",
+        "truth": "real",
+        "sha256": "551903912132bbb314e05dd5d721af307107727c7b865f7bb6e279936b5c927f",
+        "before_score": 53.78810402246468,
+        "after_score": 53.78810402246468,
+        "before": "TN",
+        "after": "TN"
+      },
+      {
+        "file": "X03-swap.jpg",
+        "truth": "swap",
+        "sha256": "8cac8f6896a6bd72ed6f446c8e5cc4566b8a2baa11abba46da268e8e938a937d",
+        "before_score": 78.03159737054459,
+        "after_score": 78.03159737054459,
+        "before": "TP",
+        "after": "TP"
+      },
+      {
+        "file": "X04-real.jpg",
+        "truth": "real",
+        "sha256": "3feb3593abd86d555c522d32a8e5898d03dfdadecc894e769c3d035960e5f83e",
+        "before_score": 80.2222978662828,
+        "after_score": 53.59627954661846,
+        "before": "FP",
+        "after": "TN"
+      },
+      {
+        "file": "X04-swap.jpg",
+        "truth": "swap",
+        "sha256": "584d6a9dde77624a3c7eea850947813fcf80c65e2b6692db72d096dc3564fe71",
+        "before_score": 96.94505860736716,
+        "after_score": 96.94505860736716,
+        "before": "TP",
+        "after": "TP"
+      },
+      {
+        "file": "X05-real.jpg",
+        "truth": "real",
+        "sha256": "192c5c2790f0ca1da557dc7ef11ad79e93bca94adb40572d599a75eb642540e6",
+        "before_score": 89.63280501185105,
+        "after_score": 27.016384564340115,
+        "before": "FP",
+        "after": "TN"
+      },
+      {
+        "file": "X05-swap.jpg",
+        "truth": "swap",
+        "sha256": "850cf8a8fa7a7344ab61679996b10e4a51906998976e8f261624fa91975f6616",
+        "before_score": 98.7012673316529,
+        "after_score": 98.7012673316529,
+        "before": "TP",
+        "after": "TP"
+      },
+      {
+        "file": "X06-real.jpg",
+        "truth": "real",
+        "sha256": "8a62cc1d4c728111eafe651c48129c13be2bbff39ccf589c9e800587f6179026",
+        "before_score": 36.36725760994744,
+        "after_score": 36.36725760994744,
+        "before": "TN",
+        "after": "TN"
+      },
+      {
+        "file": "X06-swap.jpg",
+        "truth": "swap",
+        "sha256": "7b6f2ad09552b87e6b6bd1b63cfb1159bbfdc6f3a7086263bec757a04c4fecfe",
+        "before_score": 88.89563814511969,
+        "after_score": 88.89563814511969,
+        "before": "TP",
+        "after": "TP"
+      }
+    ],
+    "before": {
+      "TP": 6,
+      "TN": 2,
+      "FP": 4,
+      "FN": 0,
+      "unscored": 0
+    },
+    "after": {
+      "TP": 6,
+      "TN": 6,
+      "FP": 0,
+      "FN": 0,
+      "unscored": 0
+    }
+  },
+  "fresh": {
+    "rows": [
+      {
+        "file": "X01-real.jpg",
+        "truth": "real",
+        "sha256": "1b85b2be1905e458ea8c5b6aa592300483ade8b5ea178d7fda7a26efe52c02de",
+        "before_score": 35.73015273308389,
+        "after_score": 35.73015273308389,
+        "before": "TN",
+        "after": "TN"
+      },
+      {
+        "file": "X01-swap.jpg",
+        "truth": "swap",
+        "sha256": "caf6ecdaeaf1ccf7e404e0ad067ead9ae9baafa00e37f38c07bfa61f282176e1",
+        "before_score": 90.13679872899243,
+        "after_score": 90.13679872899243,
+        "before": "TP",
+        "after": "TP"
+      },
+      {
+        "file": "X02-real.jpg",
+        "truth": "real",
+        "sha256": "3bdfa0059e40ea811396d16b123dcb171d47d970036a513c94953a90f2f3cce9",
+        "before_score": 64.12212985650015,
+        "after_score": 18.29743307083845,
+        "before": "FP",
+        "after": "TN"
+      },
+      {
+        "file": "X02-swap.jpg",
+        "truth": "swap",
+        "sha256": "0df1205baee746ddbd0809be5bc13339335a393ac43d0fca9f62bdf7798f2799",
+        "before_score": 64.98581428871985,
+        "after_score": 64.98581428871985,
+        "before": "TP",
+        "after": "TP"
+      },
+      {
+        "file": "X03-real.jpg",
+        "truth": "real",
+        "sha256": "60147b58ceb61a92678dcf6096a193453ce95e22822b548296a1c4fb6130f5b5",
+        "before_score": 23.967899940784637,
+        "after_score": 23.967899940784637,
+        "before": "TN",
+        "after": "TN"
+      },
+      {
+        "file": "X03-swap.jpg",
+        "truth": "swap",
+        "sha256": "c082f90fe4bf0f8e900f7073890736f6a2d6e5308dafd874b1a595f961636baa",
+        "before_score": 88.98104342343368,
+        "after_score": 88.98104342343368,
+        "before": "TP",
+        "after": "TP"
+      },
+      {
+        "file": "X04-real.jpg",
+        "truth": "real",
+        "sha256": "6be38fba20b74798197fc1b0ae6cd3ab77ad99ff7b8aee1017325810d2c75785",
+        "before_score": 10.166810185519834,
+        "after_score": 10.166810185519834,
+        "before": "TN",
+        "after": "TN"
+      },
+      {
+        "file": "X04-swap.jpg",
+        "truth": "swap",
+        "sha256": "7a7e5357e35bc3c243efe728f6db844b2e853b4142e4b02fb8fe7e82a7203935",
+        "before_score": 77.40032104347098,
+        "after_score": 77.40032104347098,
+        "before": "TP",
+        "after": "TP"
+      },
+      {
+        "file": "X05-real.jpg",
+        "truth": "real",
+        "sha256": "6f03e3b952d934462f6acd956e226c083f8d0daa82b985b7fd4f2b8b362633ba",
+        "before_score": 78.81064286942575,
+        "after_score": 21.083183996379375,
+        "before": "FP",
+        "after": "TN"
+      },
+      {
+        "file": "X05-swap.jpg",
+        "truth": "swap",
+        "sha256": "97b665e34fad44abc778533fea51d7662145f7b139d16b7f1b5c7cd05cc6c211",
+        "before_score": 93.3388618080087,
+        "after_score": 93.3388618080087,
+        "before": "TP",
+        "after": "TP"
+      },
+      {
+        "file": "X06-real.jpg",
+        "truth": "real",
+        "sha256": "7cda00e7c2d3be9c81d00950058494c910031ba610d3fdd0ec4f36dfb53e1bea",
+        "before_score": 70.74962677898813,
+        "after_score": 70.74962677898813,
+        "before": "FP",
+        "after": "FP"
+      },
+      {
+        "file": "X06-swap.jpg",
+        "truth": "swap",
+        "sha256": "f13cef9024d066caa439859f3335fc7afa88d0d368b814ce12529923d96322f7",
+        "before_score": 83.03805348850781,
+        "after_score": 8.865905608981848,
+        "before": "TP",
+        "after": "FN"
+      }
+    ],
+    "before": {
+      "TP": 6,
+      "TN": 3,
+      "FP": 3,
+      "FN": 0,
+      "unscored": 0
+    },
+    "after": {
+      "TP": 5,
+      "TN": 5,
+      "FP": 1,
+      "FN": 1,
+      "unscored": 0
+    }
+  },
+  "archived_72": {
+    "before": {
+      "TN": 36,
+      "TP": 36
+    },
+    "after": {
+      "TN": 36,
+      "FN": 12,
+      "TP": 24
+    }
+  }
+}

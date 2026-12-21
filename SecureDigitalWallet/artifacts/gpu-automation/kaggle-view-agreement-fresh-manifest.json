@@ -1,0 +1,259 @@
+{
+  "dataset": "Sumsub/Swappir",
+  "revision": "02bf824fdd87577979105718d066d30aae780dca",
+  "generator": "SimSwap",
+  "source_corpus": "CelebA-HQ",
+  "postprocessing": "Publisher GPEN restoration in both classes, then longest side at most 384 pixels and JPEG quality 85 for Kaggle transfer",
+  "license": "CC BY-NC 4.0 per Swappir dataset card",
+  "images": 12,
+  "seed": "cs426-simswap-corroboration-independent-v1",
+  "selection": "Six per class in seeded hash order; disjoint source IDs; SHA-256 and pHash distance > 6 against accepted images and supplied prior candidates",
+  "entries": [
+    {
+      "file": "X01-swap.jpg",
+      "truth": "swap",
+      "archive": "GPEN_CelebA_HQ_SimSwap.zip",
+      "archive_member": "GPEN_SimSwap/female_25805_TO_4907_GPEN.jpg",
+      "source_ids": [
+        "25805",
+        "4907"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "b50545dacf1b12f616d7655d6a080ec413abfda26caa462a9d4f517f38b2180c",
+      "sha256": "caf6ecdaeaf1ccf7e404e0ad067ead9ae9baafa00e37f38c07bfa61f282176e1",
+      "phash": "df70640264fc92db"
+    },
+    {
+      "file": "X02-swap.jpg",
+      "truth": "swap",
+      "archive": "GPEN_CelebA_HQ_SimSwap.zip",
+      "archive_member": "GPEN_SimSwap/female_9925_TO_29470_GPEN.jpg",
+      "source_ids": [
+        "9925",
+        "29470"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "13cf57b5f12a8f13685e941bb3e2be5e00bd4d76d56d4f2da3610101a593f2fc",
+      "sha256": "0df1205baee746ddbd0809be5bc13339335a393ac43d0fca9f62bdf7798f2799",
+      "phash": "9b752046fa798a95"
+    },
+    {
+      "file": "X03-swap.jpg",
+      "truth": "swap",
+      "archive": "GPEN_CelebA_HQ_SimSwap.zip",
+      "archive_member": "GPEN_SimSwap/male_9548_TO_904_GPEN.jpg",
+      "source_ids": [
+        "9548",
+        "904"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "cb0776489235bc927520a00d166269bef972ef6f5b0ada8867667547cdb73ee0",
+      "sha256": "c082f90fe4bf0f8e900f7073890736f6a2d6e5308dafd874b1a595f961636baa",
+      "phash": "93466963b586da9a"
+    },
+    {
+      "file": "X04-swap.jpg",
+      "truth": "swap",
+      "archive": "GPEN_CelebA_HQ_SimSwap.zip",
+      "archive_member": "GPEN_SimSwap/female_16187_TO_7514_GPEN.jpg",
+      "source_ids": [
+        "16187",
+        "7514"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "927277e35e27e4ff1277bfb717642a0fddc4707c9d84f77d1e460b4ae473b2d0",
+      "sha256": "7a7e5357e35bc3c243efe728f6db844b2e853b4142e4b02fb8fe7e82a7203935",
+      "phash": "faa0e187a694979a"
+    },
+    {
+      "file": "X05-swap.jpg",
+      "truth": "swap",
+      "archive": "GPEN_CelebA_HQ_SimSwap.zip",
+      "archive_member": "GPEN_SimSwap/female_13281_TO_18166_GPEN.jpg",
+      "source_ids": [
+        "13281",
+        "18166"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "83af28df907bee0f363bc27daecc8b842cda7ac6720701161662853ed37804b4",
+      "sha256": "97b665e34fad44abc778533fea51d7662145f7b139d16b7f1b5c7cd05cc6c211",
+      "phash": "dfec20b3752183c5"
+    },
+    {
+      "file": "X06-swap.jpg",
+      "truth": "swap",
+      "archive": "GPEN_CelebA_HQ_SimSwap.zip",
+      "archive_member": "GPEN_SimSwap/male_8022_TO_18317_GPEN.jpg",
+      "source_ids": [
+        "8022",
+        "18317"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "6b2763cfbe37477d4c906f487b9d991cf963bf6e165f931641c570a8b51921db",
+      "sha256": "f13cef9024d066caa439859f3335fc7afa88d0d368b814ce12529923d96322f7",
+      "phash": "eddf50b0b1b2c2c2"
+    },
+    {
+      "file": "X01-real.jpg",
+      "truth": "real",
+      "archive": "GPEN_CelebA_HQ.zip",
+      "archive_member": "GPEN_real/12326_GPEN.jpg",
+      "source_ids": [
+        "12326"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "7282cfb942c2fbfcf2d7c8592cbef0661bafc1116baeb7fa7a4ba883132f0891",
+      "sha256": "1b85b2be1905e458ea8c5b6aa592300483ade8b5ea178d7fda7a26efe52c02de",
+      "phash": "8f7024b763774287"
+    },
+    {
+      "file": "X02-real.jpg",
+      "truth": "real",
+      "archive": "GPEN_CelebA_HQ.zip",
+      "archive_member": "GPEN_real/9698_GPEN.jpg",
+      "source_ids": [
+        "9698"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "544b5c230a3c9fe88494c5cf94d63545c16b490213c09c5fe166b13466ed84cb",
+      "sha256": "3bdfa0059e40ea811396d16b123dcb171d47d970036a513c94953a90f2f3cce9",
+      "phash": "ea3a2733f0c19ac9"
+    },
+    {
+      "file": "X03-real.jpg",
+      "truth": "real",
+      "archive": "GPEN_CelebA_HQ.zip",
+      "archive_member": "GPEN_real/20735_GPEN.jpg",
+      "source_ids": [
+        "20735"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "0b9db03a188174a86e176a5ab17323718e95bb80627dd8cfd7870f3897b53a82",
+      "sha256": "60147b58ceb61a92678dcf6096a193453ce95e22822b548296a1c4fb6130f5b5",
+      "phash": "e96a25a726b6929a"
+    },
+    {
+      "file": "X04-real.jpg",
+      "truth": "real",
+      "archive": "GPEN_CelebA_HQ.zip",
+      "archive_member": "GPEN_real/14093_GPEN.jpg",
+      "source_ids": [
+        "14093"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "b52466f465752272778b5d02c44046cc527bf9d94f0474f2f29ba7eb10e4c7c7",
+      "sha256": "6be38fba20b74798197fc1b0ae6cd3ab77ad99ff7b8aee1017325810d2c75785",
+      "phash": "9e6c68b7339803cd"
+    },
+    {
+      "file": "X05-real.jpg",
+      "truth": "real",
+      "archive": "GPEN_CelebA_HQ.zip",
+      "archive_member": "GPEN_real/10289_GPEN.jpg",
+      "source_ids": [
+        "10289"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "533cb7c9cea2a1ddbf72a8d944b2fa78c5655da191969ac209f2d9a6c4f598dd",
+      "sha256": "6f03e3b952d934462f6acd956e226c083f8d0daa82b985b7fd4f2b8b362633ba",
+      "phash": "8e7178a3709c979a"
+    },
+    {
+      "file": "X06-real.jpg",
+      "truth": "real",
+      "archive": "GPEN_CelebA_HQ.zip",
+      "archive_member": "GPEN_real/26649_GPEN.jpg",
+      "source_ids": [
+        "26649"
+      ],
+      "source_dimensions": [
+        2048,
+        2048
+      ],
+      "scored_dimensions": [
+        384,
+        384
+      ],
+      "source_sha256": "4668e53dc8842dfc2b65f649e5c6eb006ea96fe62b470fc59a108b41ffbd6dfd",
+      "sha256": "7cda00e7c2d3be9c81d00950058494c910031ba610d3fdd0ec4f36dfb53e1bea",
+      "phash": "9f3860f662be429c"
+    }
+  ]
+}

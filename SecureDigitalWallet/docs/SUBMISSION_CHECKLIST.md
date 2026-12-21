@@ -20,4 +20,6 @@ The assignment allocates 2 marks to the secure interface, hashing and integrity,
 
 The photo test imports a licensed archive of a photograph documented as cross-posted to Instagram. It verifies matching of these bytes and an edited copy. Platform-side discovery and current post availability are outside this local collection test.
 
+For section 7, download the full-resolution evidence ZIP from the report panel after automatic GPU classification. It includes the reviewed PDF, matched candidate image files and a SHA-256 manifest. The package is owner-scoped and rejects an outdated report. It is saved locally for review with the embedded candidate metadata intact.
+
 The [final audit](FINAL_SUBMISSION_AUDIT.md) distinguishes verified T4 evidence for the general and archived portrait-video paths from still-photo results with missing raw outputs. A reference-only SFace report can be downloaded for review. Simulated handoff for a matched case requires a separate deepfake classifier result and a fresh PDF.

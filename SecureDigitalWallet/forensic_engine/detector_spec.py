@@ -16,6 +16,7 @@ GEND_DINO_RESCUE_POLICY = "gend-dino-corroboration-v1"
 GEND_REVIEW_POLICY = "gend-grace-dino-corroboration-v2"
 GEND_DEEPGUARD_POLICY = "gend-grace-dino-deepguard-corroboration-v3"
 GEND_DEEPGUARD_CONTEXT_POLICY = "gend-grace-dino-deepguard-context-v4"
+GEND_CONSENSUS_POLICY = "gend-dino-view-consensus-v5"
 GEND_MULTIVIEW_POLICIES = (GEND_MULTIVIEW_POLICY, GEND_RECOVERY_POLICY)
 GEND_MULTIVIEW_CUTOFF = 59.0
 GEND_MULTIVIEW_CONTEXTS = (1.30, 1.85, 2.15)
@@ -69,9 +70,16 @@ def reviewed_gend_score(gend_score, gend_views, dino_views, grace_logit):
     return score
 
 
-def deepguard_corroborated_score(gend_score, gend_views, dino_views, grace_logit, deepguard_views, *, context_review=False):
+def deepguard_corroborated_score(gend_score, gend_views, dino_views, grace_logit, deepguard_views, *,
+                                context_review=False, require_view_consensus=False):
     """Promote only strong localized DeepGuard evidence supported by two other detectors."""
     score = reviewed_gend_score(gend_score, gend_views, dino_views, grace_logit)
+    if (require_view_consensus and score is not None and gend_score >= GEND_MULTIVIEW_CUTOFF
+            and score >= GEND_MULTIVIEW_CUTOFF and dino_views):
+        # Require agreement in at least half of the six DINOv3 views for a direct GenD alert.
+        support = sorted(dino_views, reverse=True)[2]
+        if support < 80:
+            return min(score, GEND_MULTIVIEW_CUTOFF * support / 80)
     if score is None or score >= GEND_MULTIVIEW_CUTOFF or not deepguard_views or grace_logit is None:
         return score
     full, crop = deepguard_views

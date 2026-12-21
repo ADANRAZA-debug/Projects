@@ -1,5 +1,19 @@
 # Final submission audit
 
+## DINOv3 view agreement and full-resolution evidence
+
+Two private Kaggle Tesla T4 jobs ran the candidate-only view-agreement policy at 59%. The wallet confirmed 12 exact MPI inputs per batch, authenticated all 24 predictions, verified both report hashes and completed both simulated handoffs. The candidate files came from public Swappir research archives and the classifier received no reference images. The second cohort was frozen before review of its scores. Source IDs were excluded from both previous Swappir sets. Exact and perceptual duplicate checks covered 84 previous Kaggle images, with a minimum pHash distance of 12.
+
+| Cohort | Default → view agreement accuracy | False alarms | Missed swaps |
+|---|---:|---:|---:|
+| 12-image development replay | 8/12 → 12/12 | 4 → 0 | 0 → 0 |
+| Fresh 12-image holdout | 9/12 → 10/12 | 3 → 1 | 0 → 1 |
+| Archived 72-image policy replay | 72/72 → 60/72 | 0 → 0 | 0 → 12 |
+
+Both live cohorts scored every image. The before and after calculations use the same GPU component outputs. Fresh X06-swap changed from 83.04% to 8.87% and X06-real remained a false alarm at 70.75%. The stricter detector is available in Evidence as **DINOv3 view agreement**. The existing **DeepGuard + medium crops** mode remains the default for mixed inputs. [Per-image comparison](../artifacts/gpu-automation/kaggle-view-agreement-comparison.json) · [Replay GPU proof](../artifacts/gpu-automation/kaggle-view-agreement-replay-results.json) · [Fresh GPU proof](../artifacts/gpu-automation/kaggle-view-agreement-fresh-results.json)
+
+The section 7 evidence download now includes full-resolution verified candidate files, the PDF and their SHA-256 manifest. It requires the report owner's session and checks report freshness and candidate integrity. ZIP bytes stay within the local wallet download workflow. The earlier audit's thumbnail-only finding is resolved. The deployment depends on host protection for local keys and SQLite. Searches use the PDF's permitted simulated and authorized local sources. Kaggle verifies batch provenance within the provider trust boundary. The instructor decides cloud approval and the final mark. The clean Windows suite passed 43 tests and the frontend built.
+
 ## Configurable cutoff and authenticated Kaggle update
 
 The Evidence screen now exposes a per-job classification cutoff. The default GenD review uses 59%. An override changes the reported classification while keeping the GPU scores, internal corroboration rules and model files unchanged. The wallet retains each job's decisions when a later job uses a different cutoff.

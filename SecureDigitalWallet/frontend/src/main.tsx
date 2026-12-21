@@ -11,7 +11,7 @@ type Scan = { id: string; image_id: string; mode: string; mpi_ranks: number; wal
 type ScanDetail = { scan: Scan; details: { source_statuses: Source[]; rank_stats: Rank[]; total_candidates: number } | null };
 type Candidate = { id: string; source_category: string; source_ref: string; source_url: string | null; is_simulated: boolean; verified: boolean; similarity: number; exact: boolean; score: number | null; label: string | null; model: string | null; sha256: string; review_recommended: boolean; recovered_alignment: boolean; reference?: { cosine: number | null; label: string; threshold: number; model: string; device: string } | null; forensics: { status: string; gps_tags_present?: boolean; camera_model?: string; editing_software?: string; captured_at?: string; modified_at?: string; flags: string[] } };
 type Review = { outcome: string; gpu_state: string; threshold: number | null; image: { filename: string; integrity: string }; candidates: Candidate[] };
-type Report = { report_id: string; pdf_sha256: string; download_path: string; ready_for_review: boolean; status: string };
+type Report = { report_id: string; pdf_sha256: string; download_path: string; package_path: string; ready_for_review: boolean; status: string };
 type Audit = { id: number; event_type: string; created_at: string; curr_hash: string };
 type ColabStatus = { state: "Connected" | "Processing" | "Disconnected" | "Unavailable"; message: string; provider?: string; configured?: boolean; authorization_required?: boolean; job?: { id: string; status: string } | null };
 const sources: Record<string, string> = { surface_web: "Surface web (simulated)", social_media: "Social media (simulated)", deep_web: "Deep web (simulated)", dark_web: "Dark web (simulated)", instagram: "Authorized Instagram imports" };
@@ -79,7 +79,7 @@ function App() {
   const selectedImage = images.find(image => image.id === selected);
   const hasImportedCandidates = review?.candidates.some(candidate => !candidate.is_simulated);
   const usesKaggle = colab.provider === "Kaggle GPU";
-  const automaticDetector = ["gend_rescue", "gend_review", "gend_deepguard", "gend_context"].includes(detector);
+  const automaticDetector = ["gend_rescue", "gend_review", "gend_deepguard", "gend_context", "gend_consensus"].includes(detector);
 
   async function work(label: string, action: () => Promise<void>) {
     setError(""); setMessage(""); setBusy(label);
@@ -266,7 +266,7 @@ function App() {
         {!!review.candidates.length && <>
         <div className="actions"><label>Detector <select aria-label="Detector" value={detector} onChange={event => {
           setDetector(event.target.value); setCutoffInput(""); setIncludeOriginal(false); setAuthorizeColab(false);
-        }}><option value="reference">Compare with original (SFace)</option><option value="gend_context">Face-swap review without original (DeepGuard + medium crops)</option><option value="gend_deepguard">Face-swap review without original (with DeepGuard)</option><option value="gend_review">Face-swap review without original (GenD + GRACE + DINOv3)</option><option value="gend_rescue">Face swaps without original (GenD + DINOv3)</option><option value="gend">Face swaps without original (GenD)</option><option value="gend_grace">Portrait-video frames without original (GenD + GRACE)</option><option value="still_photo">Still photos without original (GenD + GRACE + DINOv3)</option><option value="face_swap">Face swaps (DeepGuard B4)</option><option value="general">General image classifier (ViT)</option></select></label>
+        }}><option value="reference">Compare with original (SFace)</option><option value="gend_consensus">Face-swap review without original (DINOv3 view agreement)</option><option value="gend_context">Face-swap review without original (DeepGuard + medium crops)</option><option value="gend_deepguard">Face-swap review without original (with DeepGuard)</option><option value="gend_review">Face-swap review without original (GenD + GRACE + DINOv3)</option><option value="gend_rescue">Face swaps without original (GenD + DINOv3)</option><option value="gend">Face swaps without original (GenD)</option><option value="gend_grace">Portrait-video frames without original (GenD + GRACE)</option><option value="still_photo">Still photos without original (GenD + GRACE + DINOv3)</option><option value="face_swap">Face swaps (DeepGuard B4)</option><option value="general">General image classifier (ViT)</option></select></label>
         {detector !== "reference" && <label>Classification cutoff (%) <input type="number" min="0" max="100" step="any" value={cutoffInput} placeholder={String(defaultCutoff)} disabled={!!busy || colab.state === "Processing"} onChange={event => setCutoffInput(event.target.value)}/></label>}
         <button className="primary" disabled={!validCutoff || !!busy || (!colab.authorization_required && colab.state !== "Connected") || !authorizeColab || (detector === "reference" && (!includeOriginal || usesKaggle))} onClick={() => void work(colab.authorization_required ? "Waiting for Google sign-in in Chrome" : "Running GPU scan", async () => {
           if (colab.authorization_required) {
@@ -329,7 +329,11 @@ function App() {
         })}>Prepare PDF</button>
         {report && <button disabled={!!busy} onClick={() => void work("Downloading evidence PDF", async () => {
           const response = await request(report.download_path.replace(/^\/api/, ""), token); download(await response.blob(), "wallet-evidence.pdf"); setDownloaded(true);
-        })}>Download PDF for review</button>}</div>
+        })}>Download PDF for review</button>}
+        {report?.ready_for_review && <button disabled={!!busy} onClick={() => void work("Downloading full-resolution evidence", async () => {
+          const response = await request(report.package_path.replace(/^\/api/, ""), token);
+          download(await response.blob(), "wallet-evidence.zip");
+        })}>Download evidence ZIP with images</button>}</div>
         {report && <dl className="facts"><dt>PDF SHA-256</dt><dd>{report.pdf_sha256}</dd></dl>}
         {report && !report.ready_for_review && <p className="hint">{report.status === "preview_integrity_failed" ? "Evidence integrity must pass before handoff." : report.status === "preview_unscored_gpu" ? "The classifier could not score any candidate. Review the evidence before proceeding." : "Run automatic GPU classification and prepare a fresh PDF to enable handoff."}</p>}
         {report?.ready_for_review && <><label className="consent"><input type="checkbox" disabled={!downloaded} checked={consent} onChange={e => setConsent(e.target.checked)}/> I reviewed the PDF and consent to a simulated NCCIA handoff.</label>

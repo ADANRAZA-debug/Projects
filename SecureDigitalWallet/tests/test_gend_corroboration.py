@@ -52,3 +52,14 @@ def test_medium_crops_need_stronger_grace_support_in_the_new_policy():
     assert deepguard_corroborated_score(36.8, clip, dino, 2.1, deepguard, context_review=True) == 36.8
     assert deepguard_corroborated_score(36.8, [21, 47, 39, 34, 27, 52], dino, 2.43, deepguard,
                                         context_review=True) == 36.8
+
+
+def test_view_agreement_clears_direct_alerts_with_fewer_than_three_strong_views():
+    clip = [75] * 6
+    assert deepguard_corroborated_score(75, clip, [91, 85, 79, 20, 30, 40], 1.1, None,
+                                        require_view_consensus=True) < 59
+    assert deepguard_corroborated_score(75, clip, [91, 85, 80, 20, 30, 40], 1.1, None,
+                                        require_view_consensus=True) == 75
+    assert deepguard_corroborated_score(75, clip, None, 1.1, None, require_view_consensus=True) == 75
+    assert deepguard_corroborated_score(36.8, [21, 47, 39, 39, 27, 52], [9] * 6, 2.43, [25, 99.99],
+                                        context_review=True, require_view_consensus=True) > 90

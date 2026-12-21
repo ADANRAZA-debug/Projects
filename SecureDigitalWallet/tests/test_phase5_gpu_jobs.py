@@ -180,6 +180,15 @@ def test_automatic_gpu_scan_preserves_consent_and_import_validation(monkeypatch)
                         json={"reviewed": True, "consent": True, "pdf_sha256": previous["pdf_sha256"]})
     assert stale.status_code == 409 and "GPU evidence changed" in stale.json()["detail"]
     report = client.post(report_endpoint, headers=owner).raise_for_status().json()
+    package = client.get(report["package_path"], headers=owner).raise_for_status()
+    assert client.get(report["package_path"], headers=other).status_code == 404
+    assert client.get(previous["package_path"], headers=owner).status_code == 409
+    with zipfile.ZipFile(io.BytesIO(package.content)) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        assert hashlib.sha256(archive.read("evidence.pdf")).hexdigest() == report["pdf_sha256"]
+        assert len(manifest["candidates"]) == 2
+        assert all(hashlib.sha256(archive.read(row["file"])).hexdigest() == row["sha256"]
+                   for row in manifest["candidates"])
     handoff = report["download_path"].replace("/pdf", "/consent")
     consent = {"reviewed": True, "consent": False, "pdf_sha256": report["pdf_sha256"]}
     assert client.post(handoff, headers=owner, json=consent).status_code == 400

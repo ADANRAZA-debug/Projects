@@ -195,7 +195,7 @@ if __name__ == "__main__":
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--preflight", action="store_true")
     parser.add_argument("--exclude-prior", type=Path, action="append", default=[])
-    parser.add_argument("--detector", choices=("face_swap", "gend", "gend_grace", "still_photo", "gend_rescue", "gend_review", "gend_deepguard", "gend_context"), default="gend")
+    parser.add_argument("--detector", choices=("face_swap", "gend", "gend_grace", "still_photo", "gend_rescue", "gend_review", "gend_deepguard", "gend_context", "gend_consensus"), default="gend")
     parser.add_argument("--output", type=Path, default=Path("artifacts/gpu-automation/kaggle-gpu-holdout.json"))
     args = parser.parse_args()
     if args.prepare_only:

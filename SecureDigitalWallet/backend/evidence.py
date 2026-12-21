@@ -2,14 +2,17 @@
 import json
 import uuid
 from datetime import datetime, timezone
+from tempfile import SpooledTemporaryFile
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from cryptography.exceptions import InvalidTag
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import Response
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, StrictBool
 
 from backend.audit import append_audit_record, verify_audit_chain
 from backend.auth import get_current_user
+from backend.config import settings
 from backend.database import db_session
 from backend.fingerprint import compute_sha256
 from backend.integrity import check_original
@@ -22,6 +25,7 @@ from mpi_engine.sources import resolve_candidate
 router = APIRouter(prefix="/api/evidence", tags=["evidence"])
 NCCIA_PORTAL = "https://complaint.nccia.gov.pk/"
 REVIEW_MARGIN_PERCENTAGE_POINTS = 5
+MAX_PACKAGE_IMAGE_BYTES = 32 * 1024 * 1024
 TRUSTED_CLASSIFIER_SOURCES = {"kaggle_hmac_v1", "automatic_provider"}
 
 
@@ -171,7 +175,7 @@ def prepare_report(scan_id: str, current_user: dict = Depends(get_current_user))
             "user_id": owner, "scan_id": scan_id, "report_id": report_id, "pdf_sha256": digest,
         }, conn=conn)
     return {"report_id": report_id, "pdf_sha256": digest, "ready_for_review": status == "ready_for_review",
-            "status": status,
+            "status": status, "package_path": f"/api/evidence/reports/{report_id}/package",
             "download_path": f"/api/evidence/reports/{report_id}/pdf"}
 
 
@@ -193,6 +197,61 @@ def download_pdf(report_id: str, current_user: dict = Depends(get_current_user))
     return Response(pdf, media_type="application/pdf", headers={
         "Content-Disposition": f'attachment; filename="evidence-{report_id}.pdf"',
         "Cache-Control": "no-store",
+    })
+
+
+@router.get("/reports/{report_id}/package")
+def download_package(report_id: str, current_user: dict = Depends(get_current_user)):
+    owner = current_user["id"]
+    pdf = download_pdf(report_id, current_user).body
+    with db_session() as conn:
+        report = conn.execute("SELECT scan_id, created_at FROM nccia_reports WHERE id = ? AND user_id = ?",
+                              (report_id, owner)).fetchone()
+        if report is None:
+            raise HTTPException(404, "Report not found.")
+        if conn.execute("SELECT 1 FROM gpu_jobs WHERE scan_id = ? AND status = 'completed' AND completed_at > ?",
+                        (report["scan_id"], report["created_at"])).fetchone():
+            raise HTTPException(409, "GPU evidence changed. Prepare a fresh PDF before downloading the package.")
+    snapshot, candidates = gather_evidence(report["scan_id"], owner)
+    if not evidence_intact(snapshot):
+        raise HTTPException(409, "Evidence integrity must pass before downloading the package.")
+    buffer = SpooledTemporaryFile(max_size=1024 * 1024, dir=settings.PRIVATE_EVIDENCE_DIR)
+    try:
+        with ZipFile(buffer, "w", ZIP_DEFLATED) as archive:
+            archive.writestr("evidence.pdf", pdf)
+            entries = []
+            total_image_bytes = 0
+            for index, candidate in enumerate(snapshot["candidates"], start=1):
+                if candidate["id"] not in candidates:
+                    continue
+                kind, payload = resolve_candidate(candidate["source_category"], candidate["source_ref"], owner)
+                if compute_sha256(payload) != candidate["sha256"]:
+                    raise HTTPException(409, "A candidate changed while preparing the package.")
+                total_image_bytes += len(payload)
+                if total_image_bytes > MAX_PACKAGE_IMAGE_BYTES:
+                    raise HTTPException(413, "Full-resolution evidence exceeds 32 MiB. Download the PDF or narrow the scan.")
+                path = f"candidates/{index}.{kind}"
+                archive.writestr(path, payload)
+                entries.append({"file": path, "sha256": candidate["sha256"], "source_ref": candidate["source_ref"]})
+            archive.writestr("manifest.json", json.dumps({"pdf_sha256": compute_sha256(pdf), "candidates": entries}, indent=2))
+        with db_session() as conn:
+            if conn.execute("SELECT 1 FROM gpu_jobs WHERE scan_id = ? AND status = 'completed' AND completed_at > ?",
+                            (report["scan_id"], report["created_at"])).fetchone():
+                raise HTTPException(409, "GPU evidence changed. Prepare a fresh PDF before downloading the package.")
+        buffer.seek(0)
+    except (OSError, ValueError, InvalidTag) as exc:
+        buffer.close()
+        raise HTTPException(409, "A candidate is unavailable. Review the current evidence.") from exc
+    except BaseException:
+        buffer.close()
+        raise
+
+    def chunks():
+        with buffer:
+            yield from iter(lambda: buffer.read(64 * 1024), b"")
+
+    return StreamingResponse(chunks(), media_type="application/zip", headers={
+        "Content-Disposition": f'attachment; filename="evidence-{report_id}.zip"', "Cache-Control": "no-store",
     })
 
 
