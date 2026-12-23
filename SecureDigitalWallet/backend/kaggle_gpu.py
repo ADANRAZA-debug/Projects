@@ -62,6 +62,10 @@ def cli(*args, timeout=60):
         if any(word in diagnostic for word in ("authentication required", "401", "403", "phone verif")):
             raise ColabError("Authorize the official Kaggle CLI for a GPU-enabled account.", "Unavailable")
         raise ColabError("Kaggle could not complete the requested batch operation.")
+    # Kaggle 2.2.5 can prepend an upgrade notice even in JSON mode.
+    first, newline, rest = response.stdout.partition("\n")
+    if newline and first.startswith("Warning: Looks like you're using an outdated `kaggle` version"):
+        return rest
     return response.stdout
 
 

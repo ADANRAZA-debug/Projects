@@ -39,6 +39,12 @@ function download(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function noFaceScores(review: Review) {
+  return review.candidates.length > 0 && review.candidates.every(
+    c => c.score === null && c.label === "Uncertain / No supported face detected"
+  );
+}
+
 function Panel({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
   return <section className="panel"><h2>{icon}{title}</h2>{children}</section>;
 }
@@ -88,16 +94,22 @@ function App() {
     finally { setBusy(""); }
   }
 
-  async function refresh() {
+  async function refresh(openLink = false) {
     const [newImages, newScans, newInstagram] = await Promise.all([
       request("/vault/images", token).then(r => r.json() as Promise<ImageEntry[]>),
       request("/scans", token).then(r => r.json() as Promise<Scan[]>),
       request("/sources/instagram", token).then(r => r.json() as Promise<InstagramItem[]>),
     ]);
     setImages(newImages); setScans(newScans); setInstagram(newInstagram);
+    const linked = openLink && newScans.find(s => s.id === new URLSearchParams(location.search).get("scan"));
+    if (linked) {
+      await loadScan(linked.id);
+      setTab("Evidence");
+      return;
+    }
     setSelected(current => newImages.some(image => image.id === current) ? current : newImages[0]?.id || "");
   }
-  useEffect(() => { if (token) void work("Loading wallet", refresh); }, [token]);
+  useEffect(() => { if (token) void work("Loading wallet", () => refresh(true)); }, [token]);
 
   async function authenticate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -116,6 +128,18 @@ function App() {
       request("/scans/" + scanId, token).then(r => r.json()),
       request("/evidence/scans/" + scanId + "/review", token).then(r => r.json()),
     ]);
+    const synthetic = evidence.candidates.length > 0 &&
+      evidence.candidates.every((c: Candidate) => c.is_simulated);
+    if (scan?.scan.id !== scanId || noFaceScores(evidence)) {
+      const importsOnly = evidence.candidates.length > 0 && evidence.candidates.every((c: Candidate) => c.source_ref.startsWith("IG-LOCAL/"));
+      setSelected(details.scan.image_id);
+      setVerify(undefined);
+      if (importsOnly && details.scan.mode.toLowerCase() === "custom") {
+        setMode("custom"); setScope(["instagram"]); setRanks(details.scan.mpi_ranks);
+      }
+      setDetector(synthetic || noFaceScores(evidence) ? "general" : importsOnly ? "gend_paired" : "gend_context");
+      setCutoffInput("");
+    }
     setScan(details); setReview(evidence); setReport(undefined); setConsent(false); setDownloaded(false); setPortal("");
     setAuthorizeProcessing(false); setIncludeOriginal(false); setAuthorizeColab(false);
     setJobId(sessionStorage.getItem("sdwJob-" + scanId) || "");
@@ -135,7 +159,7 @@ function App() {
         if (current.job?.id === sessionStorage.getItem(key) && current.job?.status === "completed") {
           sessionStorage.removeItem(key);
           await loadScan(evidenceScan!);
-          if (!cancelled) setMessage("Verified GPU results are available in candidate evidence.");
+          if (!cancelled) setMessage("GPU job completed and verified. Check the outcome for each candidate.");
         }
       } catch {
         if (!cancelled) setColab(current => ({ ...current, state: "Disconnected", message: "Cannot reach the wallet. Reconnecting does not resend this GPU job." }));
@@ -186,7 +210,7 @@ function App() {
         });
       }}><input aria-label="Image file" required type="file" name="file" accept="image/jpeg,image/png,image/webp"/><button className="primary" disabled={!!busy}>Register image</button></form><p className="hint">JPEG, PNG or WebP · up to 10 MB</p></Panel>
       <Panel title="Registered images" icon={<Database size={20}/>}>
-        {images.length ? <><label>Select an image<select value={selected} onChange={e => { setSelected(e.target.value); setVerify(undefined); }}>{images.map(image => <option key={image.id} value={image.id}>{image.filename}</option>)}</select></label>
+        {images.length ? <><label>Select an image<select value={selected} onChange={e => { setSelected(e.target.value); setVerify(undefined); }}>{images.map(image => <option key={image.id} value={image.id}>{image.filename}{instagram.some(i => i.image_id === image.id) ? " (authorized import)" : ""}</option>)}</select></label>
           {selectedImage && <dl className="facts"><dt>SHA-256</dt><dd>{selectedImage.sha256}</dd><dt>64-bit pHash</dt><dd>{selectedImage.phash}</dd><dt>Uploaded</dt><dd>{new Date(selectedImage.uploaded_at).toLocaleString()}</dd></dl>}
           <div className="actions"><button disabled={!!busy || !selected} onClick={() => void work("Verifying original", async () => {
             setVerify(await request("/vault/images/" + selected + "/verify", token).then(r => r.json()));
@@ -200,7 +224,7 @@ function App() {
 
     {tab === "Distributed scans" && <>
       <Panel title="Scan setup" icon={<ScanSearch size={20}/>}>
-        <div className="fields"><label>Registered image<select value={selected} onChange={e => setSelected(e.target.value)}>{!images.length && <option value="">Register an image first</option>}{images.map(image => <option key={image.id} value={image.id}>{image.filename}</option>)}</select></label>
+        <div className="fields"><label>Registered image<select value={selected} onChange={e => setSelected(e.target.value)}>{!images.length && <option value="">Register an image first</option>}{images.map(image => <option key={image.id} value={image.id}>{image.filename}{instagram.some(i => i.image_id === image.id) ? " (authorized import)" : ""}</option>)}</select></label>
         <label>MPI ranks<select value={ranks} onChange={e => setRanks(Number(e.target.value))}>{[1,2,4].map(rank => <option key={rank}>{rank}</option>)}</select></label></div>
         <div className="actions segment"><button className={mode === "general" ? "chosen" : ""} onClick={() => setMode("general")}>General Scan</button><button className={mode === "custom" ? "chosen" : ""} onClick={() => setMode("custom")}>Custom Scan</button></div>
         <fieldset><legend>Source scope</legend><div className="checks">{Object.entries(sources).map(([key, label]) => <label key={key}><input type="checkbox" checked={mode === "general" ? key !== "instagram" || instagram.length > 0 : scope.includes(key)} disabled={mode === "general" || !!busy} onChange={e => setScope(e.target.checked ? [...scope, key] : scope.filter(item => item !== key))}/>{label}</label>)}</div></fieldset>
@@ -239,7 +263,7 @@ function App() {
             setMessage("Image added to the authorized Instagram collection.");
           });
         }}>
-          <div className="fields"><label>Imported image<select name="image_id" required defaultValue=""><option value="" disabled>Select a registered copy</option>{images.filter(image => !instagram.some(item => item.image_id === image.id)).map(image => <option key={image.id} value={image.id}>{image.filename}</option>)}</select></label>
+          <div className="fields"><label>Imported image<select name="image_id" required defaultValue=""><option value="" disabled>Select a registered copy</option>{images.filter(image => !instagram.some(item => item.image_id === image.id)).map(image => <option key={image.id} value={image.id}>{image.filename}{instagram.some(i => i.image_id === image.id) ? " (authorized import)" : ""}</option>)}</select></label>
           <label>Instagram permalink (optional)<input name="post_url" type="url" maxLength={512} placeholder="https://www.instagram.com/p/…/"/></label></div>
           <label className="consent"><input type="checkbox" name="authorized" required/> I have permission to use this copy in my local search collection.</label>
           <button disabled={!!busy || images.length === instagram.length}>Add authorized copy</button>
@@ -263,12 +287,15 @@ function App() {
       <Panel title="Candidate analysis" icon={<Cpu size={20}/>}><p><strong>{review.outcome}</strong> · {review.image.filename}</p>
         <div className="checks"><span className="tag">{review.gpu_state}</span>{review.threshold !== null && <span className="tag">Threshold {review.threshold}%</span>}<span className="tag">Integrity {review.image.integrity}</span></div>
         {review.threshold !== null && <p className="hint">Genuine photos can score high and face swaps can score low. Review the source and other evidence before drawing a conclusion.</p>}
+        {noFaceScores(review) && colab.state !== "Processing" &&
+          <p className="alert" role="status">The GPU finished. The face detector found no supported faces, so no scores were produced. For graphics, select General image classifier (ViT), confirm permission and click Run GPU Scan. The cutoff above belongs to the previous job. A new scan uses the cutoff below.</p>}
         {!!review.candidates.length && <>
+        {review.candidates.some(c => !c.verified) && <p role="alert" className="alert">A match is unavailable or failed verification. Open Distributed scans and run a fresh scan with the current authorized sources.</p>}
         <div className="actions"><label>Detector <select aria-label="Detector" value={detector} onChange={event => {
           setDetector(event.target.value); setCutoffInput(""); setIncludeOriginal(false); setAuthorizeColab(false);
         }}><option value="reference">Compare with original (SFace)</option><option value="gend_paired">Face-swap review without original (paired crops, experimental)</option><option value="gend_consensus">Face-swap review without original (DINOv3 view agreement)</option><option value="gend_context">Face-swap review without original (DeepGuard + medium crops)</option><option value="gend_deepguard">Face-swap review without original (with DeepGuard)</option><option value="gend_review">Face-swap review without original (GenD + GRACE + DINOv3)</option><option value="gend_rescue">Face swaps without original (GenD + DINOv3)</option><option value="gend">Face swaps without original (GenD)</option><option value="gend_grace">Portrait-video frames without original (GenD + GRACE)</option><option value="still_photo">Still photos without original (GenD + GRACE + DINOv3)</option><option value="face_swap">Face swaps (DeepGuard B4)</option><option value="general">General image classifier (ViT)</option></select></label>
         {detector !== "reference" && <label>Classification cutoff (%) <input type="number" min="0" max="100" step="any" value={cutoffInput} placeholder={String(defaultCutoff)} disabled={!!busy || colab.state === "Processing"} onChange={event => setCutoffInput(event.target.value)}/></label>}
-        <button className="primary" disabled={!validCutoff || !!busy || (!colab.authorization_required && colab.state !== "Connected") || !authorizeColab || (detector === "reference" && (!includeOriginal || usesKaggle))} onClick={() => void work(colab.authorization_required ? "Waiting for Google sign-in in Chrome" : "Running GPU scan", async () => {
+        <button className="primary" disabled={review.candidates.some(c => !c.verified) || !validCutoff || !!busy || (!colab.authorization_required && colab.state !== "Connected") || !authorizeColab || (detector === "reference" && (!includeOriginal || usesKaggle))} onClick={() => void work(colab.authorization_required ? "Waiting for Google sign-in in Chrome" : "Running GPU scan", async () => {
           if (colab.authorization_required) {
             const status: ColabStatus = await request("/gpu-jobs/automatic/google-login", token, { method: "POST" }).then(r => r.json());
             setColab(status);
@@ -287,7 +314,7 @@ function App() {
           if (result.status === "completed") {
             sessionStorage.removeItem(key);
             await loadScan(scan.scan.id);
-            setMessage("Verified GPU results are available in candidate evidence.");
+            setMessage("GPU job completed and verified. Check the outcome for each candidate.");
           }
         })}>Run GPU Scan</button>
         <button disabled={!!busy || colab.state === "Processing"} onClick={() => void work("Checking the GPU connection", async () => {
