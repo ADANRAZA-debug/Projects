@@ -1,5 +1,14 @@
 # Projects
-🎓 Academic Projects: A curated collection of source code, lab assignments, and academic projects developed during my university studies. Covers implementations across Revrese-Engineering, Network-Security, and core Cyber-Security  curriculam
+University projects in parallel computing, software security, networking and reverse engineering.
+
+## Featured project · [SecureDigitalWallet](SecureDigitalWallet/)
+
+![Stack](https://img.shields.io/badge/MPI%20%2B%20CUDA-Tesla%20T4-006F68?style=flat-square)
+
+Search encrypted image collections with MPI and review matches on a Tesla T4. The [X06 face-swap demo](SecureDigitalWallet/README.md#face-swap-demo-on-a-tesla-t4) scored **97.75%** on one known swap. The detector classified 9 of 12 held-out images correctly.
+
+[Architecture](SecureDigitalWallet/README.md#architecture) · [Screenshots](SecureDigitalWallet/README.md#screenshots) · [Run locally](SecureDigitalWallet/README.md#windows-setup)
+
 
 ## Academic projects in this repository
 

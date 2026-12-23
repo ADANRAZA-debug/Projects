@@ -1,20 +1,124 @@
 # SecureDigitalWallet
 
-[Windows demo with exact clicks](docs/PAIRED_DEMO.md) | [Saved results page, open locally](docs/T4_RESULTS.html)
+![Stack](https://img.shields.io/badge/MPI%20%2B%20CUDA-Tesla%20T4-006F68?style=flat-square) · **CS426 · Parallel and Distributed Computing · Air University, Islamabad**
 
-The experimental paired-crop option corrected the original X06 pair and the 12 older missed swaps. It scored 96/96 during development and 9/12 on a new Swappir batch, tying both earlier rules on the fresh images. The default remains DeepGuard + medium crops. The Windows launcher supports offline review with `.\Demo.ps1 -Mode Scores`, the web app with `.\Demo.ps1` and a live research rerun with `.\Demo.ps1 -Mode Live` after setup.
+Register an image, search authorized collections for copies, then review matched images for possible manipulation. The vault runs locally. A private Kaggle job can score approved research images on a GPU.
 
-CS426 Assignment 3 · Parallel and Distributed Computing · Air University, Islamabad
+[Architecture](#architecture) · [Screenshots](#screenshots) · [Windows setup](#windows-setup) · [Linux setup](#linux-or-wsl) · [Detector details](docs/deepfake_model_provenance.md)
 
-A local web application for private image registration, scoped MPI matching, NVIDIA CUDA classifier jobs, and user-reviewed evidence reports.
+## Face-swap demo on a Tesla T4
 
-For automatic candidate-only GPU scoring, configure [Kaggle T4 batch processing](docs/KAGGLE_GPU.md) and use **Evidence → Run GPU Scan**. The wallet submits the batch and imports the verified results. This path is available for approved public research and synthetic inputs.
+**X06-swap.jpg scored 97.75%** in the paired-crop review. The wallet flagged the known swap as **Likely manipulated** at a 59% cutoff. The matching step found an exact copy in an authorized local Instagram collection. The GPU received the candidate without a genuine reference portrait.
 
-## Run locally
+[![Wallet evidence for X06 showing the T4, 59% cutoff and 97.75% score](docs/images/X06-Demo.png)](docs/images/X06-Demo.png)
 
-Use Python 3.12, Node.js 22.12 or newer, and an MPI runtime. On Linux or WSL, install Open MPI with your package manager. On Windows, use a native virtual environment and install Intel MPI via PyPI.
+The **100% match** means the two files contained identical bytes. The **97.75% score** is one classifier output. It cannot tell you the percentage of edited pixels or the detector's overall accuracy.
 
-**Linux or WSL**
+### How the detector performed
+
+| Paired review at 59% | Correct | Swaps caught | Genuine cleared | Misses | False alarms |
+|---|---:|---:|---:|---:|---:|
+| Development images used to refine the rule | 96/96 | 48/48 | 48/48 | 0 | 0 |
+| Swappir batch 8, held out for this comparison | 9/12 (75%) | 5/6 | 4/6 | 1 | 2 |
+
+The detector missed **X03-swap** (37.15%) and flagged **X02-real** (67.70%) and **X03-real** (72.95%). It cleared X06-real at 49.16%. Twelve examples from one source give limited evidence about new cameras, identities and swap methods. File names repeat across batches. The screenshot uses **batch 8**.
+
+[Replay instructions](docs/PAIRED_DEMO.md) · [Saved results HTML](docs/T4_RESULTS.html) · [Batch manifest](artifacts/gpu-automation/kaggle-paired-manifest.json)
+
+## Architecture
+
+![React browser, FastAPI server and encrypted storage connected to MPI workers, private GPU processing and evidence generation](docs/images/architecture.png)
+
+| Stage | What the wallet does |
+|---|---|
+| Account and vault | Authenticates users, checks ownership, validates JPEG, PNG and WebP uploads up to 10 MB, encrypts originals with AES-256-GCM and supports deletion and sign-out. |
+| Integrity | Records the image ID, time, SHA-256 and 64-bit perceptual hash. Checks the stored file against a sealed receipt and links audit records by hash. |
+| Distributed search | Rank 0 shares the query fingerprint, assigns work and gathers results. General Scan covers four simulated categories. Custom Scan restricts the scope. The wallet removes duplicates and distinguishes inaccessible sources from zero matches. |
+| Match rule | Exact SHA-256 matches qualify. Otherwise similarity is 100 × (1 − differing pHash bits / 64). A score of at least 60% qualifies for review. A similar image need not show the same person. |
+| GPU review | Supports CUDA image preprocessing, GPU inference, comparison with a trusted original and candidate-only detectors. Experimental paired review examines multiple face crops and reflections using GenD, DINOv3, GRACE and conditional DeepGuard review. Unsupported faces can remain unscored. |
+| Transfer and validation | With consent, the wallet submits a private Kaggle batch, polls its status and checks the HMAC, job ID, model and file hashes before importing results. Reconnect GPU checks availability. Queue delays and quota limits apply. |
+| Forensics and reporting | Shows available EXIF, camera, software, timestamps and GPS tag presence. Flags missing fields, omits coordinates from the PDF and offers a full-image evidence ZIP. Users review the report before consenting to a simulated NCCIA handoff. |
+
+## Screenshots
+
+**Vault verification** · The synthetic probe has separate exact and visual fingerprints. The receipt shows the integrity check.
+
+![Vault showing the file hashes and sealed integrity receipt](docs/images/verify.png)
+
+**General Scan** · Two MPI processes each checked 50 files across four simulated collections. One candidate per rank qualified.
+
+![Four categories and a table of per-rank work](docs/images/ranks.png)
+
+**Evidence review** · Download the private report, inspect the files and decide whether to record a simulated handoff. No real complaint is sent.
+
+![Report download, evidence ZIP and consent controls](docs/images/approval.png)
+
+## Windows setup
+
+Install Git, Python 3.12 and Node.js 22.12 or newer. Run the following in PowerShell.
+
+**1. Get the project**
+
+```powershell
+git clone https://github.com/ADANRAZA-debug/Projects.git
+Set-Location Projects/SecureDigitalWallet
+```
+
+**2. Install Python, MPI and frontend dependencies**
+
+```powershell
+py -3.12 -m venv .venv-win
+$walletPython = ".venv-win/Scripts/python.exe"
+& $walletPython -m pip install -r backend/requirements.txt impi-rt
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+```
+
+**3. Review saved results without GPU time**
+
+```powershell
+./Demo.ps1 -Mode Scores
+```
+
+Read the last score column for batch 8. This replays recorded predictions locally. It does not launch inference or create a saved case in a new vault.
+
+**4. Start the wallet**
+
+```powershell
+./Demo.ps1
+```
+
+Press Enter at the Kaggle prompt for local use. Leave PowerShell open. Visit [localhost](http://127.0.0.1:8000/), create a test account and sign in. Stop the server with Ctrl+C.
+
+1. Under **Vault**, register [demo-probe.png](artifacts/demo/demo-probe.png) and choose **Verify integrity**.
+2. Open **Distributed scans**, choose two ranks and run **General Scan**. Review the four categories, worker counts and matches.
+3. Choose **Custom Scan**, select only the desired sources and run the search again. The probe is a graphic. Use the general ViT classifier for graphics when configured, or use the face sample below for the T4 demo.
+4. Open **Audit trail** and select **Verify audit chain**.
+
+**5. Optional live Kaggle run**
+
+Use a GPU-enabled account with available quota. Stop the local server first. Run the following from the project folder. The initial login may open your browser. Keep credentials outside Git.
+
+```powershell
+& ./.venv-win/Scripts/python.exe -m pip install kaggle==2.2.5 six==1.17.0
+& ./.venv-win/Scripts/kaggle.exe auth login
+./Demo.ps1 -Mode Photos
+./Demo.ps1
+```
+
+Enter your Kaggle username when prompted. If the CLI stops before login, follow [Kaggle setup](docs/KAGGLE_GPU.md). The sample download requires internet and verifies the archived image hashes.
+
+1. Register `.wallet-work/balance/fresh-input/X06-swap.jpg` in **Vault**.
+2. In **Distributed scans → Authorized Instagram imports**, add the same file with permission. This demonstrates retrieval from a local dataset without crawling Instagram.
+3. Choose **Select only Instagram imports**, two ranks and **Run custom scan**. Open **Review matches**.
+4. In **Evidence**, choose **Face-swap review without original (paired crops, experimental)** and keep **59%**. Confirm permission only for synthetic or redistributable research samples. Click **Run GPU Scan** once.
+5. Wait for automatic import. Expand the candidate, inspect the score, select **Prepare PDF** and **Download PDF for review**. Repeat with X06-real.jpg for a control.
+
+For the entire 12-image batch, run `./Demo.ps1 -Mode Check` for a local preflight or `./Demo.ps1 -Mode Live` for a new GPU job after consent. Repeating this batch is a replay. Free T4 capacity and identical scores are not guaranteed.
+
+## Linux or WSL
+
+From the cloned SecureDigitalWallet directory, use Python 3.12 and Node.js 22.12+.
 
 ```sh
 sudo apt install openmpi-bin libopenmpi-dev
@@ -24,20 +128,6 @@ python -m pip install -r backend/requirements.txt
 npm --prefix frontend ci
 npm --prefix frontend run build
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
-```
-
-**Windows PowerShell**
-
-```powershell
-py -3.12 -m venv .venv-win
-$walletPython = ".venv-win/Scripts/python.exe"
-& $walletPython -m pip install -r backend/requirements.txt impi-rt
-$mpiBin = (Resolve-Path ".venv-win/Library/bin").Path
-$env:Path = "$mpiBin;$env:Path"
-$env:I_MPI_FABRICS = "shm"
-npm.cmd --prefix frontend ci
-npm.cmd --prefix frontend run build
-& $walletPython -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open [the local wallet](http://127.0.0.1:8000/). Use a new test account. Keep the vault database and evidence directory private and back up their installation key together. Keep old submissions and the handoff ZIP separate from the current source.
