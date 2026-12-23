@@ -1,22 +1,26 @@
-# Projects
-University projects in parallel computing, software security, networking and reverse engineering.
+![Adan Raza • Security engineering projects](SecureDigitalWallet/docs/images/portfolio.png)
 
-## Featured project · [SecureDigitalWallet](SecureDigitalWallet/)
+<p align="center"><a href="#featured-project">Featured project</a> &nbsp; · &nbsp; <a href="#project-directory">Project directory</a> &nbsp; · &nbsp; <a href="#other-public-repositories">More repositories</a></p>
 
-![Stack](https://img.shields.io/badge/MPI%20%2B%20CUDA-Tesla%20T4-006F68?style=flat-square)
+## Featured project
 
-Search encrypted image collections with MPI and review matches on a Tesla T4. The [X06 face-swap demo](SecureDigitalWallet/README.md#face-swap-demo-on-a-tesla-t4) scored **97.75%** on one known swap. The detector classified 9 of 12 held-out images correctly.
+**[SecureDigitalWallet](SecureDigitalWallet/)** · Image forensics
 
-[Architecture](SecureDigitalWallet/README.md#architecture) · [Screenshots](SecureDigitalWallet/README.md#screenshots) · [Run locally](SecureDigitalWallet/README.md#windows-setup)
+How can you find a copy of a photo and tell whether the face was changed? The wallet separates these questions. MPI searches authorized collections for matches. A CUDA worker then examines each qualifying image for manipulation.
 
+[![Wallet architecture from browser to encrypted storage, MPI search and GPU review](SecureDigitalWallet/docs/images/architecture.png)](SecureDigitalWallet/README.md#architecture)
 
-## Academic projects in this repository
+| [View the X06 demo](SecureDigitalWallet/README.md#face-swap-demo-on-a-tesla-t4) | [Check the evaluation](SecureDigitalWallet/README.md#how-the-detector-performed) | [Run it locally](SecureDigitalWallet/README.md#windows-setup) |
+| --- | --- | --- |
+| **97.75%** classifier score on one known swap | **9 of 12** held-out photos classified correctly | Replay saved results without a GPU |
 
-| Project | Focus |
-| --- | --- |
-| [SecureDigitalWallet](SecureDigitalWallet/README.md) | CS426 image vault with encrypted originals, distributed MPI matching, NVIDIA CUDA inference, pixel verification, and downloadable evidence. |
-| [PermissionCreep](PermissionCreep/) | JWT and OAuth permission analysis. |
-| [REVA-PRO](REVA-PRO/) | Reverse-engineering coursework project. |
+## Project directory
+
+| Project | What you can do | Technology |
+| --- | --- | --- |
+| [SecureDigitalWallet](SecureDigitalWallet/) | Verify an image, find copies and export a forensic report | FastAPI, MPI, CUDA |
+| [PermissionCreep](PermissionCreep/) | Inspect JWT and OAuth permissions in the browser | React, Vite |
+| [REVA-Pro](REVA-PRO/) | Explore reverse engineering and vulnerability assessment | YARA rules |
 
 ## Other public repositories
 

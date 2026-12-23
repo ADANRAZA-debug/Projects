@@ -1,18 +1,33 @@
-# SecureDigitalWallet
+![Secure Digital Wallet • CS426 • Parallel computing](docs/images/wallet.png)
 
-![Stack](https://img.shields.io/badge/MPI%20%2B%20CUDA-Tesla%20T4-006F68?style=flat-square) · **CS426 · Parallel and Distributed Computing · Air University, Islamabad**
+<p align="center"><a href="#face-swap-demo-on-a-tesla-t4">T4 demo</a> &nbsp; · &nbsp; <a href="#architecture">Architecture</a> &nbsp; · &nbsp; <a href="#screenshots">Screenshots</a> &nbsp; · &nbsp; <a href="#windows-setup">Windows</a> &nbsp; · &nbsp; <a href="#linux-or-wsl">Linux</a> &nbsp; · &nbsp; <a href="#technical-resources">Benchmarks</a></p>
 
-Register an image, search authorized collections for copies, then review matched images for possible manipulation. The vault runs locally. A private Kaggle job can score approved research images on a GPU.
+![Stack](https://img.shields.io/badge/MPI%20%2B%20CUDA-Tesla%20T4-006F68?style=flat-square) &nbsp; **Air University, Islamabad** · Parallel and Distributed Computing
 
-[Architecture](#architecture) · [Screenshots](#screenshots) · [Windows setup](#windows-setup) · [Linux setup](#linux-or-wsl) · [Detector details](docs/deepfake_model_provenance.md)
+The wallet tracks two separate findings for each image. **File matching** tells you whether a copy appeared in a selected collection. **Face-swap detection** checks the candidate for signs of manipulation, even when you have no genuine portrait for comparison.
+
+| Start here | What you need |
+| --- | --- |
+| [Inspect a completed GPU scan](#face-swap-demo-on-a-tesla-t4) | A browser. The screenshot and scores are below. |
+| [Replay saved predictions](#windows-setup) | Python and the project dependencies. No GPU time. |
+| [Run a new scan](#live-kaggle-scan) | A GPU-enabled Kaggle account, available quota and approved samples. |
 
 ## Face-swap demo on a Tesla T4
 
-**X06-swap.jpg scored 97.75%** in the paired-crop review. The wallet flagged the known swap as **Likely manipulated** at a 59% cutoff. The matching step found an exact copy in an authorized local Instagram collection. The GPU received the candidate without a genuine reference portrait.
+**X06-swap.jpg** · Swappir batch 8 · Paired crops without a reference original
+
+| File match | Manipulation score | Cutoff | Wallet decision |
+| :---: | :---: | :---: | :---: |
+| **100%** | **97.75%** | **59%** | **Likely manipulated** |
+
+The registered file and the authorized local Instagram import were copies of the same known swap. That explains the exact match. The GPU evaluated the candidate independently. The score describes one image and does not measure the fraction of pixels changed.
+
+<details>
+<summary><strong>Open the full wallet screenshot</strong> · GPU, score, model and metadata</summary>
 
 [![Wallet evidence for X06 showing the T4, 59% cutoff and 97.75% score](docs/images/X06-Demo.png)](docs/images/X06-Demo.png)
 
-The **100% match** means the two files contained identical bytes. The **97.75% score** is one classifier output. It cannot tell you the percentage of edited pixels or the detector's overall accuracy.
+</details>
 
 ### How the detector performed
 
@@ -21,7 +36,14 @@ The **100% match** means the two files contained identical bytes. The **97.75% s
 | Development images used to refine the rule | 96/96 | 48/48 | 48/48 | 0 | 0 |
 | Swappir batch 8, held out for this comparison | 9/12 (75%) | 5/6 | 4/6 | 1 | 2 |
 
-The detector missed **X03-swap** (37.15%) and flagged **X02-real** (67.70%) and **X03-real** (72.95%). It cleared X06-real at 49.16%. Twelve examples from one source give limited evidence about new cameras, identities and swap methods. File names repeat across batches. The screenshot uses **batch 8**.
+| Batch 8 error | Score | Outcome |
+| --- | ---: | --- |
+| X03-swap.jpg | 37.15% | Missed swap |
+| X02-real.jpg | 67.70% | False alarm |
+| X03-real.jpg | 72.95% | False alarm |
+
+> [!NOTE]
+> The genuine X06 control scored 49.16%. These 12 images came from one source. The results may change with other cameras, identities or swap methods. Use the batch number to distinguish repeated filenames.
 
 [Replay instructions](docs/PAIRED_DEMO.md) · [Saved results HTML](docs/T4_RESULTS.html) · [Batch manifest](artifacts/gpu-automation/kaggle-paired-manifest.json)
 
@@ -40,6 +62,8 @@ The detector missed **X03-swap** (37.15%) and flagged **X02-real** (67.70%) and 
 | Forensics and reporting | Shows available EXIF, camera, software, timestamps and GPS tag presence. Flags missing fields, omits coordinates from the PDF and offers a full-image evidence ZIP. Users review the report before consenting to a simulated NCCIA handoff. |
 
 ## Screenshots
+
+The synthetic probe below demonstrates file matching. The [X06 screenshot](docs/images/X06-Demo.png) shows the separate face-swap test.
 
 **Vault verification** · The synthetic probe has separate exact and visual fingerprints. The receipt shows the integrity check.
 
@@ -95,7 +119,10 @@ Press Enter at the Kaggle prompt for local use. Leave PowerShell open. Visit [lo
 3. Choose **Custom Scan**, select only the desired sources and run the search again. The probe is a graphic. Use the general ViT classifier for graphics when configured, or use the face sample below for the T4 demo.
 4. Open **Audit trail** and select **Verify audit chain**.
 
-**5. Optional live Kaggle run**
+## Live Kaggle scan
+
+> [!IMPORTANT]
+> Use synthetic or publicly redistributable research images only. Keep private portraits and credentials off remote workers.
 
 Use a GPU-enabled account with available quota. Stop the local server first. Run the following from the project folder. The initial login may open your browser. Keep credentials outside Git.
 
@@ -132,17 +159,24 @@ python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 
 Open [the local wallet](http://127.0.0.1:8000/). Use a new test account. Keep the vault database and evidence directory private and back up their installation key together. Keep old submissions and the handoff ZIP separate from the current source.
 
-## Demonstration
+## Additional workflows
 
-### Run GPU Scan from the wallet
+<details>
+<summary><strong>Run GPU Scan from the wallet</strong></summary>
 
 With Kaggle, a local NVIDIA CUDA worker or an approved Colab API runtime configured, open **Evidence**, choose the detector, approve processing, and click **Run GPU Scan**. **Classification cutoff (%)** defaults to 59% for the default GenD review and controls the label in that scan and its evidence PDF. Other detectors keep their published defaults. An override changes the label, while the detector's scoring and internal decision rules stay fixed. Use **Reconnect GPU** to check a disconnected runtime. A private Kaggle job returns a result authenticated with a per-job HMAC. Manual ZIP imports remain available for preview. [Kaggle setup](docs/KAGGLE_GPU.md) · [Approved Colab and local setup](docs/COLAB_AUTOMATION.md)
 
-### One-click Colab demo
+</details>
+
+<details>
+<summary><strong>One-click Colab demo</strong></summary>
 
 Open the [automated demo in Colab](https://colab.research.google.com/github/ADANRAZA-debug/Projects/blob/main/SecureDigitalWallet/kaggle/automated_wallet_demo.ipynb) and choose **Runtime → Run all**. The notebook requests a T4, creates a disposable wallet, runs MPI and CUDA, and checks the PDF preview's SHA-256. The final cell downloads the CUDA result, trial timings, pixel check, sensitivity plot, and PDF. For simulated NCCIA handoff, use an automatic GPU job from the wallet. [Notebook source](kaggle/automated_wallet_demo.ipynb) · [Archived T4 run](artifacts/demo/wallet-one-click-proof.zip)
 
-### Local dashboard demo
+</details>
+
+<details>
+<summary><strong>Local dashboard demo</strong></summary>
 
 1. Run `python -m scripts.export_demo_job` with the MPI environment active. It produces a synthetic probe, a job ZIP and an isolated demo database in `artifacts/demo/`.
 2. In the wallet, register and upload `artifacts/demo/demo-probe.png`. Verify its SHA-256, 64-bit pHash, and HMAC-authenticated integrity receipt.
@@ -155,7 +189,10 @@ Open the [automated demo in Colab](https://colab.research.google.com/github/ADAN
 
 Save an audit checkpoint with `python -m backend.audit > audit-checkpoint.json`. Keep that file separately from the wallet database. After restarting or restoring the wallet, run `python -m backend.audit --verify audit-checkpoint.json` with the same wallet key and database settings. Verification checks that the current chain still contains the independently retained record count and head hash.
 
-### Instagram photo demonstration
+</details>
+
+<details>
+<summary><strong>Instagram photo demonstration</strong></summary>
 
 1. Start the running app and execute `python -m scripts.verify_photo_workflow` in another terminal. It uploads two copies of the Instagram-origin archival JPEG, an edited derivative, and an unrelated NASA photograph into disposable demo accounts over the HTTP API. It runs exact, near, unrelated, and empty-source cases, plus a four-rank General Scan. The script outputs a JSON record and a GPU input ZIP under `artifacts/verification/`.
 2. To perform the steps manually, upload `datasets/photo_demo/instagram-archived.jpg` and `datasets/photo_demo/instagram-recompressed.jpg` through the Vault. In **Distributed scans**, add the archived file to **Authorized Instagram imports**, enter its recorded permalink, and confirm permission to use the copy. Select the recompressed query image, then choose **Select only Instagram imports** and run a two-rank Custom Scan. The byte hashes differ and the pHash score is 87.5%.
@@ -165,7 +202,10 @@ Save an audit checkpoint with `python -m backend.audit > audit-checkpoint.json`.
 
 After running the GPU worker, run its **Pixel-level verification and model sensitivity** cell to compare every RGB output against the CPU reference and display a pixel-level sensitivity heatmap. [Measured pixel check](artifacts/verification/pixel-proof.json) · [Heatmap](artifacts/verification/pixel-verification.jpg)
 
-### Genuine photos and face swaps
+</details>
+
+<details>
+<summary><strong>Genuine photos and face swaps</strong></summary>
 
 The paired test keeps the wallet's pinned model, bilinear RGB resize and 50% cutoff. It scores eight genuine photos and their eight corresponding InsightFace face swaps. The report identifies the verdict for every image. [Score table](benchmarks/face_swap_report.html) · [Raw scores and SHA-256 digests](benchmarks/face_swap_results.json)
 
@@ -178,7 +218,10 @@ python -m benchmarks.benchmark_face_swaps --html artifacts/face_swap_live.html -
 
 For a CUDA rerun on an NVIDIA Colab runtime, run the notebook's dependency and CUDA setup cells, upload `benchmarks/benchmark_face_swaps.py` into the notebook working directory, then run **Optional paired face-swap test**. It uses the wallet's CUDA kernel and writes separate GPU results. In the wallet, scores within five percentage points of the selected cutoff carry a manual-review notice in both the dashboard and evidence PDF.
 
-### Face swaps without a trusted original
+</details>
+
+<details>
+<summary><strong>Face swaps without a trusted original</strong></summary>
 
 Choose **Face swaps without original (GenD)** in Evidence and export the job. Open the [GenD CUDA notebook](kaggle/gend_multiview_cuda.ipynb), run the setup and source cells, then use **Optional wallet job** and import the results into the same wallet job. GenD aligns the largest face, scores three crops and their horizontal flips, averages their log-odds, and flags an aggregate score of 59% or higher. [Per-image results](benchmarks/gend_multiview_decisions.csv) · [GPU proof](benchmarks/gend_multiview_cuda.json)
 
@@ -190,15 +233,26 @@ For a still image, choose **Still photos without original (GenD + GRACE + DINOv3
 
 The [one-click held-out test](https://colab.research.google.com/github/ADANRAZA-debug/Projects/blob/main/SecureDigitalWallet/kaggle/gend_holdout_cuda.ipynb) runs the same reference-free CUDA worker on a frozen set of 24 genuine photos and 24 InsightFace swaps from [OpenRL/DeepFakeFace](https://huggingface.co/datasets/OpenRL/DeepFakeFace). The source IDs were excluded from the project's earlier OpenRL evaluations. Each image is scored independently at the existing 59% cutoff. On the Tesla T4 it got **41 of 48 correct (85.4%)**. It caught 19 swaps, missed four, and abstained on one with no supported face. Two genuine photos were flagged. The result measures this cohort and swap technique. [Every decision](benchmarks/gend_holdout_decisions.csv) · [T4 proof archive](benchmarks/gend_holdout_proof.zip)
 
-### DeepGuard face-swap jobs
+</details>
+
+<details>
+<summary><strong>DeepGuard face-swap jobs</strong></summary>
 
 Choose **Face swaps (DeepGuard B4)** in the Evidence tab before exporting a GPU job. Open [the face-swap comparison notebook](kaggle/face_swap_comparison.ipynb) with a Colab NVIDIA runtime. Run the setup cells, then either run the public paired comparison or upload the wallet export as `gpu_job.zip` and run the optional wallet export cell. Import the results into the original job ID. The General image classifier setting uses the original ViT notebook.
 
 DeepGuard scores two RGB views of each image, the full image and a crop around its largest detected face. Both views must reach the selected cutoff to flag a face swap. When their decisions differ, review the case manually. The report identifies images where face detection could not produce a crop. [Model checkpoint](https://huggingface.co/Sowaiba01/deepguard-ai/tree/d2527973ab262a4db398c6f1ff86a2a0f9b84747)
 
-### GRACE comparison
+</details>
+
+<details>
+<summary><strong>GRACE comparison</strong></summary>
 
 The standalone GRACE benchmark scores 48 still photos and 48 still frames from RTFS-10K. Each set has 24 genuine images and 24 face swaps. GRACE improved both recall and false alarms on RTFS compared with the wallet's two tested classifiers. On the still photos it falsely flagged 16 genuine images. This earlier standalone comparison used CPU inference. The wallet's current portrait-video and still-photo modes use GRACE together with GenD on CUDA. [Accuracy, false alarms, and methods](docs/TECHNICAL_REPORT.md#grace-on-fresh-images) · [Per-image CPU results](benchmarks/grace_fresh_comparison_cpu.json) · [Colab CUDA notebook](kaggle/grace_cuda_comparison.ipynb)
+
+</details>
+
+<details>
+<summary><strong>Reference comparison with SFace</strong></summary>
 
 The reference comparison checks a candidate face against a known original of the same image. It tests actual swaps and genuine crop-and-compression controls after the wallet's 60% pHash filter. A low face similarity score requests human review. This CPU benchmark is run separately with `python -m benchmarks.benchmark_reference_swaps` after installing OpenCV headless, PyTorch, and timm alongside the backend dependencies. [Reference comparison and limits](docs/TECHNICAL_REPORT.md#comparing-a-candidate-with-a-known-original)
 
@@ -207,6 +261,10 @@ Select **Compare with original (SFace)** in Evidence. Confirm the local export i
 In a 66-candidate Colab Tesla T4 comparison, the updated policy flagged 22 of 22 actual swaps, up from 21, and cut false alarms from nine to zero. The comparison included the original 18 scenarios, 24 fresh cases that revealed a borderline miss, and 24 held-out cases evaluated after the threshold was fixed. [GPU proof and per-image results](benchmarks/scene_check_cuda.json) · [Methods and limits](docs/TECHNICAL_REPORT.md#same-scene-verification)
 
 The script-generated ZIP is bound to the isolated demo database. To import that exact ZIP's results via the UI, point `DATABASE_PATH` to `artifacts/demo/wallet.db` and `PRIVATE_EVIDENCE_DIR` to `artifacts/demo/private` before starting FastAPI, then use the disposable account stored locally in `artifacts/demo/demo_login.json`. Do not include that file, the demo database, or the private folder in a submission.
+
+</details>
+
+## Technical resources
 
 [Technical report](docs/TECHNICAL_REPORT.md) · [Final audit and instructor demo](docs/FINAL_SUBMISSION_AUDIT.md) · [Dataset](datasets/README.md) · [MPI measurements](benchmarks/mpi_benchmark_results.csv) · [CUDA measurements](benchmarks/cuda_benchmark_results.csv) · [Synthetic evidence PDF](artifacts/demo/evidence-final.pdf)
 
